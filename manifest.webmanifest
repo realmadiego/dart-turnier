@@ -15,7 +15,7 @@
     { "src": "icons/icon-maske-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Mein Board", "url": "./#board" },
-    { "name": "Live", "url": "./#live" }
+    { "name": "Dart-Rechner", "url": "./#board" },
+    { "name": "Turnier", "url": "./#turnier" }
   ]
 }

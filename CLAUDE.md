@@ -3,7 +3,7 @@ Website und App «Dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 
 ## Dateien
 - `turnier.js`: reine Turnierlogik ohne Oberfläche (Spielplan, Tabelle, Setzliste, Board-Belegung, Zeitschätzung)
-- `index.html`: Website (Seiten über `#start`, `#turnier`, `#live`, `#board`, `#gruppen`, `#ko`, `#spielplan`, `#regeln`, `#leitung`, `#beamer`) und Datenspeicher
+- `index.html`: Website (Seiten über `#start`, `#turnier` mit Regeln, `#spielplan`, `#gruppen` mit K.-o.-Baum, `#resultate`, `#board`, `#leitung`, `#beamer`; `#live`, `#ko` und `#regeln` leiten weiter) und Datenspeicher
 - `speicher.js`: öffentlicher Speicher über Supabase (Lesen, Schreiben, Anmeldung), nur aktiv mit ausgefüllter `konfig.js`
 - `konfig.js`: Adresse und öffentlicher Schlüssel von Supabase, Link für den QR-Code
 - `supabase.sql`: Tabellen und Zugriffsregeln
@@ -19,10 +19,10 @@ Website und App «Dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 - Gleichstand: Siege, (Leg-Differenz bei Best of 3), Direktbegegnung, tiefere Restpunkte, Ausbullen (Knopf «Bull gewonnen», bei drei Spielern nacheinander: zuerst der Beste)
 
 ## Restpunkte
-Bei Gruppenspielen mit 1 Leg wird das Resultat direkt auf der Board-Karte erfasst: Sieger antippen, Restpunkte des Verlierers (1–501) eintragen, speichern. Korrekturen laufen über den Spielplan (Dialog `result()`).
+Bei Gruppenspielen mit 1 Leg wird das Resultat auf der Eingabekarte (`eingabe()`, Seite `#resultate`) erfasst: Sieger antippen, Restpunkte des Verlierers (1–501) eintragen, speichern. Korrekturen laufen über den Spielplan (Dialog `result()`).
 
 ## Fehlende Resultate
-`S.seit` hält fest, seit wann ein Spiel am Board steht (gepflegt in `T.fill()`). `fehlt()` zeigt der Leitung zuoberst die Spiele an den Boards, längste zuerst, und die mit «Später» zurückgestellten. Überfällig (rot) ab dem Anderthalbfachen der geplanten Dauer (`cfg.min` pro Leg).
+`S.seit` hält fest, seit wann ein Spiel am Board steht (gepflegt in `T.fill()`). Überfällig (roter Rand auf der Eingabekarte) ab dem Anderthalbfachen der geplanten Dauer (`cfg.min` pro Leg). `fehlt()` weist auf der Seite Leitung darauf hin.
 
 ## Website-Angaben
 Datum, Beginn, Ort, Startgeld, Kontakt und Text stehen in `S.info`, der Name in `S.name`. Die Leitung bearbeitet sie im Formular `webform()`. Leere Angaben werden nicht angezeigt. «Turnier zurücksetzen» lässt sie stehen.
@@ -30,7 +30,7 @@ Datum, Beginn, Ort, Startgeld, Kontakt und Text stehen in `S.info`, der Name in 
 ## Daten
 Der ganze Stand liegt in einem Dokument (`turnier/aktuell`). Spiele werden daraus abgeleitet, gespeichert sind nur Resultate. Mit Supabase dürfen mehrere Geräte gleichzeitig Resultate speichern: `speicher.js` schreibt nur auf die zuletzt gelesene Version, bei einem Konflikt überträgt `T.merge()` die eigenen Änderungen auf den neuen Stand. Auf claude.ai gewinnt weiterhin die letzte Speicherung.
 
-## Mein Board
+## Dart-Rechner
 `#board` zeigt nur das auf dem Gerät gewählte Board mit Dart-Rechner. Die Eingaben liegen bis zum Speichern in `localStorage` (`dart:spiele`). Zählen kann jedes Gerät, speichern nur ein als Leitung angemeldetes.
 
 ## Veröffentlichen
