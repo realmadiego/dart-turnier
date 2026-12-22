@@ -22,7 +22,7 @@ Website und App «Dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 Bei Gruppenspielen mit 1 Leg wird das Resultat auf der Eingabekarte (`eingabe()`, Seite `#resultate`) erfasst: Sieger antippen, Restpunkte des Verlierers (1–501) eintragen, speichern. Korrekturen laufen über den Spielplan (Dialog `result()`).
 
 ## Erster 180er
-`S.e180` = `{p, m, t}` (Spieler, Spiel, Zeit). Der Rechner erkennt 180er (`spiel().max`), `max180()` zeigt die Animation und speichert den ersten, aber nur auf einem Gerät der Leitung. Von Hand änderbar im Feld unter dem K.-o.-Baum. Ein Auslosen oder Zurücksetzen leert das Feld.
+`S.e180` = `{p, m, t}` (Spieler, Spiel, Zeit). Der Rechner erkennt 180er (`spiel().max`), `max180()` zeigt beim ersten die grosse, danach nur eine kleine Animation. Gespeichert wird der erste nur auf einem Gerät der Leitung; andere Geräte merken sich in `localStorage` (`dart:e180`), dass sie ihn schon gefeiert haben. Von Hand änderbar im Feld unter dem K.-o.-Baum. Ein Auslosen oder Zurücksetzen leert das Feld.
 
 ## Fehlende Resultate
 `S.seit` hält fest, seit wann ein Spiel am Board steht (gepflegt in `T.fill()`). Überfällig (roter Rand auf der Eingabekarte) ab dem Anderthalbfachen der geplanten Dauer (`cfg.min` pro Leg). `fehlt()` weist auf der Seite Leitung darauf hin.

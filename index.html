@@ -99,6 +99,7 @@ body.brett header,body.brett footer{display:none}body.brett main{padding-block:1
 /* Erster 180er und Feier im Rechner */
 .e180{display:flex;flex-wrap:wrap;gap:20px 36px;align-items:center;background:var(--soft);border-radius:24px;padding:28px}.e180 .za{font-size:clamp(76px,13vw,150px);font-weight:800;line-height:.85;letter-spacing:-.07em;color:var(--mut)}.e180>div{flex:1 1 280px;min-width:0}.e180 .na{font-size:clamp(24px,3.4vw,36px);font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-block:8px;overflow-wrap:anywhere}.e180 label{margin-top:16px}.e180 select{max-width:320px;margin-top:4px}.e180.da{background:var(--slate);color:#fff}.e180.da .za{color:#ff3b4d}.e180.da select{background:#2a2c31;color:#fff;border-color:#5a5e67}
 #m180{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;overflow:hidden;background:#0c0d0ff2;color:#fff;cursor:pointer;animation:auf .18s ease-out}#m180[hidden]{display:none}#m180 p{position:relative;margin:0}
+#m180.kl{inset:14px 0 auto;margin-inline:auto;width:fit-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:14px;padding:8px 24px 8px 18px;border-radius:20px;background:var(--red);font-size:20px;font-weight:600;overflow-wrap:anywhere;text-align:left;pointer-events:none;animation:plopp .45s cubic-bezier(.2,1.6,.4,1)}#m180.kl[hidden]{display:none}.kz{font-size:44px;font-weight:800;letter-spacing:-.06em;line-height:1}@keyframes plopp{from{transform:translateY(-90px) scale(.7);opacity:0}}
 .wo{font-size:clamp(150px,46vw,440px);font-weight:800;line-height:.86;letter-spacing:-.08em;animation:schlag .6s cubic-bezier(.2,1.5,.4,1) both}.we{font-size:clamp(28px,6vw,60px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin-top:18px!important;max-width:90vw;overflow-wrap:anywhere;animation:hoch .4s .3s both}.er1{background:#fff;color:#0c0d0f;border-radius:16px;padding:12px 22px;font-size:20px;font-weight:600;margin-top:24px!important;animation:hoch .4s .6s both}
 .ri,.fu{position:absolute;inset:0;pointer-events:none}.ri i,.fu i{position:absolute;left:50%;top:50%}.ri i{width:120vmax;height:120vmax;margin:-60vmax;border-radius:50%;border:5vmax solid #e0162b;animation:ring 1.5s ease-out both}.ri i:nth-child(2){border-color:#fff;animation-delay:.16s}.ri i:nth-child(3){animation-delay:.32s}
 .fu i{width:7vmin;height:1.5vmin;margin:-.75vmin 0;border-radius:9px;background:#ff3b4d;transform-origin:0 50%;opacity:0;animation:flug 1.1s calc(.12s + var(--d)) ease-out both}.fu i:nth-child(even){background:#fff}
@@ -112,11 +113,11 @@ body.brett header,body.brett footer{display:none}body.brett main{padding-block:1
 <footer><div class="in"><div><b id="f-name"></b><p id="f-info"></p></div><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav></div></footer>
 <dialog id="dlg"></dialog>
 <div id="m180" role="status" hidden></div>
-<script src="turnier.js?v=11"></script>
-<script src="rechner.js?v=11"></script>
-<script src="qr.js?v=11"></script>
-<script src="speicher.js?v=11"></script>
-<script src="konfig.js?v=11"></script>
+<script src="turnier.js?v=12"></script>
+<script src="rechner.js?v=12"></script>
+<script src="qr.js?v=12"></script>
+<script src="speicher.js?v=12"></script>
+<script src="konfig.js?v=12"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -237,11 +238,11 @@ ok(w,m,g,s){const p=+puffer;meld=Rechner.pruefe(p,s.rest[s.an],m.dbl);if(!meld)g
 bust(w,m,g){g.th.push({b:1});puffer=''},zurueck(w,m,g){g.th.pop();puffer='';mal=1},art(w){art=w;LS.set('art',w);puffer='';mal=1},
 save(w,m,g,s){const ps=[m.a,m.b],l=1-s.sieger,id=m.id;if(!edit||s.sieger===null)return;delete G[gk(id)];merkG();change(t=>{t.res[id]={w:ps[s.sieger],l:ps[l],wl:s.legs[s.sieger],ll:s.legs[l],rest:m.ph==='g'&&m.best===1&&t.cfg.rest?s.rest[l]:0,t:Date.now()};delete t.hold[id]});return true}};
 // 180er: feiern und den ersten im Turnier festhalten. «Zurück» nimmt einen falsch getippten wieder weg.
-function max180({m},vor,nach){const ps=[m.a,m.b],i=[0,1].find(i=>vor[i]!==nach[i]);if(i===undefined)return;const p=ps[i],e=S.e180;
-  if(nach[i]<vor[i]){$('#m180').hidden=true;if(edit&&e?.m===m.id&&e.p===p&&!nach[i])change(s=>{s.e180=null});return}
-  const erster=!e;if(erster&&edit)change(s=>{s.e180={p,m:m.id,t:Date.now()}});
-  const f=$('#m180');f.innerHTML=`<div class="ri" aria-hidden="true"><i></i><i></i><i></i></div><div class="fu" aria-hidden="true">${Array.from({length:18},(_,k)=>`<i style="--w:${k*20}deg;--d:${k%3*70}ms"></i>`).join('')}</div><p class="wo">180</p><p class="we">${nm(p)}</p>${erster?`<p class="er1">Erster 180er im Turnier!${edit?'':'<br>Melde dich bei der Turnierleitung.'}</p>`:''}`;
-  f.hidden=false;clearTimeout(max180.t);max180.t=setTimeout(()=>{f.hidden=true},erster?6000:3200)}
+function max180({m},vor,nach){const ps=[m.a,m.b],i=[0,1].find(i=>vor[i]!==nach[i]);if(i===undefined)return;const p=ps[i],e=S.e180,l=LS.get('e180'),hier=l&&l.tid===(S.tid||'')?l:null; // hier: auf diesem Gerät schon als erster gefeiert
+  if(nach[i]<vor[i]){$('#m180').hidden=true;if(hier?.m===m.id&&hier.p===p&&!nach[i])LS.set('e180',null);if(edit&&e?.m===m.id&&e.p===p&&!nach[i])change(s=>{s.e180=null});return}
+  const erster=!e&&!hier;if(erster)LS.set('e180',{tid:S.tid||'',m:m.id,p});if(!e&&!hier&&edit)change(s=>{s.e180={p,m:m.id,t:Date.now()}});
+  const f=$('#m180');f.className=erster?'':'kl';f.innerHTML=!erster?`<p class="kz">180</p><p>${nm(p)}</p>`:`<div class="ri" aria-hidden="true"><i></i><i></i><i></i></div><div class="fu" aria-hidden="true">${Array.from({length:18},(_,k)=>`<i style="--w:${k*20}deg;--d:${k%3*70}ms"></i>`).join('')}</div><p class="wo">180</p><p class="we">${nm(p)}</p><p class="er1">Erster 180er im Turnier!${edit?'':'<br>Melde dich bei der Turnierleitung.'}</p>`;
+  f.hidden=false;clearTimeout(max180.t);max180.t=setTimeout(()=>{f.hidden=true},erster?6000:2000)}
 function tippe(z,w){const x=amBrett();if(!x||!Object.hasOwn(Z,z)||(z!=='start'&&!x.g))return;meld='';const vor=x.g&&stand(x),fertig=Z[z](w,x.m,x.g,vor);merkG();if(!fertig)draw();if(vor&&!fertig)max180(x,vor.max,stand(x).max);$(`[data-z="${z}"]${w===undefined?'':`[data-w="${w}"]`}`)?.focus({preventScroll:true})}
 // Bildschirm am Board nicht einschlafen lassen
 let sperre=null;const wach=()=>{if(view()==='board'&&!document.hidden&&(!sperre||sperre.released))navigator.wakeLock?.request('screen').then(l=>{sperre=l}).catch(()=>{})};
@@ -358,7 +359,7 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c;
   if(c){D.cfg={...cfg(),[c]:t.type==='checkbox'?t.checked:+t.value};if(c==='groups'||c==='ko')D.touched=true;saveD();upd()}
   else if(t.id==='me'){me=t.value;LS.set('me',me);draw()}
   else if(t.dataset.ren&&t.value.trim())change(s=>{s.players.find(p=>p.id===t.dataset.ren).n=t.value.trim()});
-  else if(t.id==='e180')change(s=>{s.e180=t.value?{p:t.value,t:Date.now()}:null});
+  else if(t.id==='e180'){if(!t.value)LS.set('e180',null);change(s=>{s.e180=t.value?{p:t.value,t:Date.now()}:null})}
   else if(t.id==='liveb')change(s=>{s.cfg.boards=+t.value})});
 function quickSave(f){const id=f.dataset.q,m=find(id),d=R[id]||{},r=+d.r,er=f.querySelector('.er');
   if(!d.w){er.textContent='Bitte den Sieger antippen.';return}
