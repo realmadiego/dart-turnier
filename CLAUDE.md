@@ -8,6 +8,7 @@ Website für ein Dartturnier mit 30–40 Spielern und bis 8 Boards. Sprache: Hoc
 - `konfig.js`: Adresse und öffentlicher Schlüssel von Supabase, Link für den QR-Code
 - `supabase.sql`: Tabellen und Zugriffsregeln
 - `rechner.js`: Dart-Rechner ohne Oberfläche (Rest, Überwerfen, Double Out, Legs, Schnitt, Finish-Vorschlag)
+- `manifest.webmanifest`, `sw.js`, `icons/`: installierbare App mit Zwischenspeicher (nur mit ausgefüllter `konfig.js` aktiv)
 - `qr.js`: QR-Code als SVG, ohne Bibliothek
 - `test.js`: Simulation von 300 Turnieren, Start mit `node test.js`
 - `VEROEFFENTLICHEN.md`: Anleitung für den öffentlichen Link
@@ -30,7 +31,7 @@ Der ganze Stand liegt in einem Dokument (`turnier/aktuell`). Spiele werden darau
 `#board` zeigt nur das auf dem Gerät gewählte Board mit Dart-Rechner. Die Eingaben liegen bis zum Speichern in `localStorage` (`dart:spiele`). Zählen kann jedes Gerät, speichern nur ein als Leitung angemeldetes.
 
 ## Veröffentlichen
-Bei Änderungen an JavaScript-Dateien die Nummer `?v=` in `index.html` erhöhen, sonst mischen Browser alte und neue Dateien.
+Bei Änderungen an JavaScript-Dateien die Nummer `?v=` in `index.html` und in `sw.js` (`SPEICHER`, `DATEIEN`) erhöhen, sonst mischen Browser alte und neue Dateien.
 
 ## Zwei Betriebsarten
 - `konfig.js` leer: Live-Speicher von claude.ai (`window.claude.use("db")`), nur für angemeldete Personen. Fehlt er, bietet die App den lokalen Modus an.
