@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<title>Dart-Turnier</title>
-<meta name="claude:search" content="Website für ein Dartturnier mit Startseite, Regeln, Live-Spielen, Gruppen, K.-o.-Baum und Spielplan. Die Leitung trägt Spieler, Resultate und Angaben wie Datum und Ort ein, Besucher sehen ihr nächstes Spiel, eine Beamer-Ansicht zeigt alles gross. Rote Startseite mit grosser Dartscheibe, schwarze Board-Karten. Auch: Turnierplaner, darts tournament website, bracket.">
+<title>Dartduell</title>
+<meta name="claude:search" content="Dartduell, Website und App für Dartturniere mit Startseite, Regeln, Live-Spielen, Gruppen, K.-o.-Baum, Spielplan und Dart-Rechner pro Board. Die Leitung trägt Spieler und Resultate ein, Besucher sehen ihr nächstes Spiel, eine Beamer-Ansicht zeigt alles gross. Schwarze Startseite mit einer geteilten Dartscheibe in Rot und Weiss. Auch: Turnierplaner, darts tournament website, bracket.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111214">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dart-Turnier">
+<meta name="theme-color" content="#0c0d0f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dartduell">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1012);--ink:light-dark(#111214,#f3f4f5);--mut:light-dark(#5b5f66,#a5a9b1);--line:light-dark(#e2e3e6,#2b2d32);--soft:light-dark(#f3f3f5,#1a1b1f);--red:light-dark(#d50a2e,#a80b27);--red2:light-dark(#ba0425,#8f0520);--link:light-dark(#b90526,#ff8b98);--ok:light-dark(#00704a,#4fd6a0);--slate:light-dark(#111214,#1d1e22)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d0f);--ink:light-dark(#0c0d0f,#f4f5f6);--mut:light-dark(#5a5e66,#a3a8b1);--line:light-dark(#e6e7ea,#282a2f);--soft:light-dark(#f4f5f6,#17181b);--red:#e0162b;--red2:#b90f21;--link:light-dark(#c40f22,#ff8792);--ok:light-dark(#00704a,#4fd6a0);--slate:light-dark(#121316,#1a1b1f);--night:#0c0d0f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.big{font-weight:750;line-height:1.1;margin:0;letter-spacing:-.015em;text-wrap:balance}
-h1{font-size:clamp(32px,5vw,50px);font-stretch:115%;font-weight:800;overflow-wrap:anywhere}h2{font-size:26px;font-stretch:108%}h3{font-size:20px;font-stretch:108%}p{margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-weight:650;line-height:1.08;margin:0;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,60px);font-weight:700;letter-spacing:-.05em;line-height:1;overflow-wrap:anywhere}h2{font-size:28px;}h3{font-size:20px;}p{margin:0}
 .in{max-width:1240px;margin:auto;padding-inline:clamp(16px,3vw,36px)}
 button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:600;cursor:pointer;transition:background .15s,transform .1s}button:hover:enabled{background:var(--soft)}button:active:enabled{transform:scale(.98)}
@@ -22,14 +22,14 @@ select,input,textarea{width:100%;min-height:46px;padding:8px 12px;border:1px sol
 input[type=checkbox],input[type=radio]{width:22px;min-height:22px;height:22px;accent-color:var(--red);flex:none;margin:0}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}.mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .scroll{overflow-x:auto}[hidden]{display:none!important}
-header{background:var(--red);color:#fff;padding-block:28px 14px;position:relative;overflow:hidden}header :focus-visible,.boards :focus-visible{outline-color:#fff}
-header .in{position:relative}#deco svg{position:absolute;width:min(560px,90vw);right:max(-120px,calc(50vw - 760px));top:50%;translate:0 -50%;rotate:-9deg}
-#ph{margin-top:8px;font-weight:500;font-size:17px}#bar{height:6px;border-radius:9px;background:#0003;margin-top:12px;width:min(340px,70vw);overflow:hidden}#bar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .4s}
-#stat{font-size:14px;margin-top:12px;display:inline-block;background:var(--red2);border-radius:99px;padding:4px 12px;font-weight:500}#stat:empty{display:none}
+header{background:var(--night);color:#fff;position:relative;overflow:hidden;margin-top:-84px;padding-block:128px 36px}header :focus-visible,.boards :focus-visible{outline-color:#fff}
+header .in{position:relative}#deco svg{position:absolute;width:min(420px,72vw);right:max(-70px,calc(50vw - 660px));top:50%;translate:0 -42%}
+#ph{margin-top:8px;font-weight:500;font-size:17px}#bar{height:6px;border-radius:9px;background:#33363c;margin-top:14px;width:min(340px,70vw);overflow:hidden}#bar i{display:block;height:100%;background:#ff3b4d;border-radius:9px;transition:width .4s}
+#stat{font-size:14px;margin-top:12px;display:inline-block;background:#26282d;border-radius:99px;padding:5px 13px;font-weight:500}#stat.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:#3ddc97;margin-right:8px}#stat:empty{display:none}
 main{padding-block:32px 72px}section+section{margin-top:44px}
 #note{background:var(--soft);border-bottom:1px solid var(--line);padding-block:12px}
 .boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,264px),1fr));gap:14px}
-.bd{background:var(--slate);color:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.bd{background:var(--slate);color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:4px}
 .bd .t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#c3c6cc}.bd .t b{color:#fff;white-space:nowrap;font-size:16px}
 .bd .big{font-size:25px;overflow-wrap:anywhere}.bd .t+.big{margin-top:12px}.bd .vs{height:1px;background:#4a4d54;margin:7px 0}.bd .row{margin-top:auto;padding-top:12px}
 .bd button{background:#fff;color:#111214;border:0;flex:1}.bd button:hover:enabled{background:#e2e3e6}.bd button.alt{background:#34363c;color:#fff}.bd button.alt:hover{background:#44474e}
@@ -47,43 +47,43 @@ table{width:100%;border-collapse:collapse;margin-top:10px}th{font-size:13px;colo
 .sl{flex:1;display:flex;align-items:center;position:relative;padding-block:6px}.ko>div:not(:first-child) .sl::before,.ko>div:not(:last-child) .sl::after{content:"";position:absolute;width:14px;border:0 solid light-dark(#a9adb5,#5a5e67)}.ko .sl::before{right:100%;top:50%;border-top-width:2px!important}.ko .sl::after{left:100%;border-right-width:2px!important}.ko .sl:nth-child(odd)::after{top:50%;bottom:0;border-top-width:2px!important;border-top-right-radius:8px}.ko .sl:nth-child(even)::after{top:0;bottom:calc(50% - 2px);border-bottom-width:2px!important;border-bottom-right-radius:8px}
 .g small{display:inline-block;min-width:2.1em;margin-right:.5em;padding:0 .35em;border-radius:.4em;background:var(--ok);color:var(--bg);font-size:.8em;font-weight:700;text-align:center}.vor .g{border-style:dashed;color:var(--mut)}.th{position:absolute;inset:auto 0 0}.g{border:1px solid var(--line);border-radius:14px;background:var(--bg);width:100%;padding:0;text-align:left;font-weight:500;overflow:hidden;color:var(--ink)}.g>span{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;min-height:38px}.g>span+span{border-top:1px solid var(--line)}.g .w{font-weight:700;background:var(--soft)}.g i{font-style:normal;color:var(--mut)}
 .form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px}.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-top:14px}label{display:block;font-weight:500}.f input,.f select{margin-top:4px}label>small,.h{font-weight:400;color:var(--mut);font-size:14px}label.c{display:flex;gap:10px;align-items:center;min-height:44px}
-.est{background:var(--soft);border-radius:20px;padding:20px;margin-top:18px}.est .big{font-size:40px;font-stretch:112%;margin-block:2px 6px}
+.est{background:var(--soft);border-radius:20px;padding:20px;margin-top:18px}.est .big{font-size:40px;margin-block:2px 6px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:44px;align-items:center}.hero h2{font-size:clamp(30px,4.4vw,46px)}.hero p{max-width:52ch}.hero svg{width:100%;display:block}
-.banner{background:var(--ok);color:var(--bg);border-radius:20px;padding:20px 24px;margin-bottom:32px;justify-content:space-between}.banner button{background:var(--bg);color:var(--ink);border:0}
+.banner{background:var(--ok);color:var(--bg);border-radius:24px;padding:20px 24px;margin-bottom:32px;justify-content:space-between}.banner button{background:var(--bg);color:var(--ink);border:0}
 .login{max-width:400px;display:grid;gap:14px}.login input{margin-top:4px}
 dialog{border:0;border-radius:24px;padding:26px;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog .o{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px;min-height:50px;cursor:pointer}dialog .o:has(:checked){border-color:var(--link);background:var(--soft)}dialog .o b{margin-left:auto}dialog .row{margin-top:18px}dialog label.r{margin-top:16px}
 /* Beamer */
 body.bm header,body.bm #note{display:none}body.bm main{padding:0;max-width:none}
-.bw{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:clamp(14px,min(1.35vw,1.88vh),40px)}.bw>div{padding:1.8vw 2vw}.bw .l{background:var(--red);color:#fff}.bw .hd{display:flex;gap:1.2vw;align-items:center;justify-content:space-between}.bw .hd .qr{width:6em;min-width:96px;border-radius:.6em;display:block;flex:none}.bw .hd figure{margin:0;display:flex;gap:.8em;align-items:center;font-size:.8em;font-weight:600;max-width:60%;text-align:right}
+.bw{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:clamp(14px,min(1.35vw,1.88vh),40px)}.bw>div{padding:1.8vw 2vw}.bw .l{background:var(--night);color:#fff}.bw .l .bd{background:#1d1f23}.bw .l .bd .t b{background:var(--red);border-radius:.4em;padding:.05em .55em}.bw .hd{display:flex;gap:1.2vw;align-items:center;justify-content:space-between}.bw .hd .qr{width:6em;min-width:96px;border-radius:.6em;display:block;flex:none}.bw .hd figure{margin:0;display:flex;gap:.8em;align-items:center;font-size:.8em;font-weight:600;max-width:60%;text-align:right}
 .bw .boards{grid-template-columns:1fr 1fr;margin-top:1.2vw;gap:.7em}.bw .bd{padding:.75em 1em;border-radius:.9em}.bw .bd .big{font-size:1.4em}.bw .bd .t{font-size:.8em}.bw .bd .t b{font-size:1.25em}.bw .bd .t+.big{margin-top:.25em}.bw .bd .vs{margin:.2em 0}
 .bw .grid{grid-template-columns:1fr 1fr;gap:1.6vw}.bw h1{font-size:2em}.bw h2{font-size:1.5em}.bw h3{font-size:1.25em}.bw li{grid-template-columns:6.5em minmax(0,1fr) auto;padding:.4em 0}.bw li>span:first-child{font-size:.85em}.bw th{font-size:.72em}.bw td,.bw th{padding:.24em .25em}
-.bw .ctl{position:fixed;right:12px;bottom:12px;opacity:.35}.bw .ctl:hover,.bw .ctl:focus-within{opacity:1}
-.bw .g>span>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bw.kph{grid-template-columns:minmax(0,1fr) minmax(0,3.4fr)}.bw .ctl{right:auto;left:12px}.bw.kph h1{font-size:1.35em}.bw.kph figcaption{display:none}.bw.kph .hd .qr{width:5em;min-width:0}.bw.kph .boards{grid-template-columns:1fr}.bw.kph .bd{padding:.45em .8em;gap:0;font-size:.86em}.bw.gross .g{font-size:.66em;line-height:1.2}.bw.gross .sl{padding-block:.1em}.bw.kph .bd .big{font-size:1.1em}.bw.kph .bd .t:last-child{display:none}
+.bw .hd h1{display:flex;gap:.3em;align-items:center}.bw .hd h1 svg{width:1.15em;flex:none}.bw .ctl{position:fixed;right:12px;bottom:12px;opacity:.35}.bw .ctl:hover,.bw .ctl:focus-within{opacity:1}
+.bw .g>span>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bw.kph{grid-template-columns:minmax(0,1fr) minmax(0,3.4fr)}.bw .ctl{right:auto;left:12px}.bw .ctl button{background:#33363c;color:#fff;border-color:#ffffff24}.bw.kph h1{font-size:1.35em}.bw.kph figcaption{display:none}.bw.kph .hd .qr{width:5em;min-width:0}.bw.kph .boards{grid-template-columns:1fr}.bw.kph .bd{padding:.45em .8em;gap:0;font-size:.86em}.bw.gross .g{font-size:.66em;line-height:1.2}.bw.gross .sl{padding-block:.1em}.bw.kph .bd .big{font-size:1.1em}.bw.kph .bd .t:last-child{display:none}
 .bw .scroll{height:100%}.bw .scroll .ko{gap:1.8vw;min-width:0;padding:0;height:100%}.bw .scroll .ko>div{width:auto;flex:1 1 0;padding:0}.bw .sl{padding-block:.2em}.bw .sl::before,.bw .sl::after{width:.9vw!important}.bw .g{border-radius:.6em;font-size:.92em}.bw .g>span{min-height:0;padding:.22em .6em}.bw .h{font-size:.72em}.bvor{display:flex;flex-direction:column;height:calc(100vh - 3.6vw);gap:.8em}.bvor .scroll{flex:1;min-height:0;height:auto}.bvor h3{font-size:1em}.bvor .g{font-size:.8em}
-@media(max-width:820px){.two,.form,.hero,.bw,.bw.kph{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:300px;margin:auto}#deco svg{width:400px;right:-190px}}
-@media(max-width:480px){li{grid-template-columns:82px minmax(0,1fr) auto}.bw .grid,.bw .boards{grid-template-columns:1fr}header{padding-top:22px}}
+@media(max-width:820px){.two,.form,.hero,.bw,.bw.kph{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:300px;margin:auto}#deco svg{width:250px;right:-60px}}
+@media(max-width:480px){li{grid-template-columns:82px minmax(0,1fr) auto}.bw .grid,.bw .boards{grid-template-columns:1fr}header{padding-top:112px}}
 /* Website-Rahmen */
-.top{background:#111214;color:#fff;position:sticky;top:0;z-index:5}.top .in{display:flex;align-items:center;gap:24px;min-height:64px}.top :focus-visible,footer :focus-visible{outline-color:#fff}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:750;font-stretch:108%;font-size:18px;min-height:44px;margin-right:auto}.brand svg{width:34px;flex:none}.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#nav{display:flex;gap:2px}#nav a{color:#d6d8dc;text-decoration:none;font-weight:500;padding:10px 13px;border-radius:10px;white-space:nowrap}#nav a:hover{color:#fff;background:#ffffff1a}#nav a[aria-current=page]{color:#fff;box-shadow:inset 0 -3px #ff3355;border-radius:0}
+.top{position:sticky;top:0;z-index:5;height:84px;padding:12px clamp(8px,2vw,24px);color:#fff}.top .in{display:flex;align-items:center;gap:20px;height:60px;padding-inline:16px 8px;background:#17181bee;border:1px solid #ffffff24;border-radius:20px;backdrop-filter:blur(14px)}.top :focus-visible,footer :focus-visible{outline-color:#fff}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:-.04em;font-size:21px;min-height:44px;margin-right:auto;flex:none}.brand svg,footer svg{width:32px;flex:none;display:block}
+#nav{display:flex;gap:2px}#nav a{color:#c9ccd2;text-decoration:none;font-weight:500;font-size:15px;padding:10px 13px;border-radius:13px;white-space:nowrap}#nav a:hover{color:#fff;background:#ffffff14}#nav a[aria-current=page]{color:#0c0d0f;background:#fff}
 #mb{display:none;background:#2a2c31;color:#fff;border:0;flex:none}#mb:hover{background:#3a3d44}
-header{padding-block:36px 32px}body.home header{padding-block:clamp(44px,8vw,104px)}body.home h1{font-size:clamp(40px,7.4vw,88px);max-width:11ch;line-height:1}body.home #deco svg{width:min(720px,62vw);right:max(-110px,calc(50vw - 760px));rotate:-9deg}
-#when{font-size:clamp(18px,2vw,23px);font-weight:600;margin-top:20px;max-width:26ch}#when:empty{display:none}#cta{margin-top:30px}#cta:empty{display:none}#cta a{display:inline-flex;align-items:center;min-height:52px;padding:10px 24px;border-radius:14px;font-weight:700;text-decoration:none;background:#111214;color:#fff}#cta a+a{background:#fff;color:#111214}
+body.home header{padding-block:calc(84px + clamp(48px,8vw,112px)) clamp(48px,8vw,112px)}body.home h1{font-size:clamp(46px,8.4vw,112px);max-width:9ch;line-height:.94;letter-spacing:-.06em}body.home #deco svg{width:min(780px,60vw);right:max(-90px,calc(50vw - 760px));translate:0 -46%}
+#when{font-size:clamp(18px,2vw,23px);font-weight:600;margin-top:20px;max-width:26ch}#when:empty{display:none}#cta{margin-top:30px}#cta:empty{display:none}#cta a{display:inline-flex;align-items:center;min-height:54px;padding:10px 26px;border-radius:16px;font-weight:600;text-decoration:none;background:var(--red);color:#fff;transition:background .15s}#cta a:hover{background:var(--red2)}#cta a+a{background:#26282d;color:#fff}#cta a+a:hover{background:#383b42}
 main a{color:var(--link);font-weight:600;text-underline-offset:3px}main>section>h2,.head h2{font-size:clamp(26px,3.4vw,36px)}body.home section+section{margin-top:clamp(48px,7vw,88px)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:28px;margin:0}.facts dt{color:var(--mut);font-size:15px}.facts dd{margin:2px 0 0;font-size:22px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:22px}.steps>div{background:var(--soft);border-radius:20px;padding:24px}.steps>div:last-child{background:var(--slate);color:#fff}.steps p{margin-top:10px}
 .txt{max-width:66ch;white-space:pre-line;font-size:18px;margin-top:14px}.head{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:baseline;margin-bottom:18px}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px 56px}.rules ol,.rules ul{display:block;margin:12px 0 0;padding:0 0 0 1.3em;list-style:revert}.rules li{display:list-item;border:0;padding:5px 0}
 .web{border-top:1px solid var(--line);margin-top:48px;padding-top:36px}
-footer{background:#111214;color:#c9ccd2;padding-block:36px}footer .in{display:flex;flex-wrap:wrap;gap:14px 36px;justify-content:space-between}footer b{color:#fff;font-size:18px}footer nav{display:contents}footer .lk{display:flex;flex-wrap:wrap;gap:4px 22px}footer button{background:none;color:#fff;border-color:#5a5e67}footer button:hover:enabled{background:#ffffff1a}footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}
+footer{background:var(--night);color:#c9ccd2;padding-block:36px}footer .in{display:flex;flex-wrap:wrap;gap:14px 36px;justify-content:space-between}footer b{color:#fff;font-size:18px}footer nav{display:contents}footer .lk{display:flex;flex-wrap:wrap;gap:4px 22px}footer button{background:none;color:#fff;border-color:#5a5e67}footer button:hover:enabled{background:#ffffff1a}footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}
 body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}body.bm .top,body.bm footer{display:none}
-@media(max-width:900px){#mb{display:block}#nav{display:none;position:absolute;inset:100% 0 auto;background:#111214;padding:8px 16px 18px;flex-direction:column}#nav.open{display:flex}#nav a{font-size:19px;padding:12px 6px}#nav a[aria-current=page]{box-shadow:none;color:#ff8b98}}
-@media(max-width:820px){body.home #deco svg{width:430px;right:-215px;top:auto;bottom:-190px;translate:0}body.home header{padding-bottom:170px}}
+@media(max-width:900px){#mb{display:block}#nav{display:none;position:absolute;inset:calc(100% - 6px) clamp(8px,2vw,24px) auto;background:#17181b;border:1px solid #ffffff24;border-radius:20px;padding:10px;flex-direction:column}#nav.open{display:flex}#nav a{font-size:18px;padding:12px 14px}}
+@media(max-width:820px){body.home #deco svg{width:460px;right:-150px;top:auto;bottom:-215px;translate:0}body.home header{padding-bottom:285px}}
 /* Einzelnes Board mit Dart-Rechner */
 body.brett header,body.brett footer{display:none}body.brett main{padding-block:16px 24px;max-width:900px}
 .bz{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}.bz h1{font-size:28px;margin-right:auto}.bz p{color:var(--mut);width:100%;order:3}
-.wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;margin-top:18px}.wahl button{background:var(--slate);color:#fff;border:0;border-radius:20px;text-align:left;padding:18px;font-weight:500}.wahl button:hover:enabled{background:#34363c}.wahl b{display:block;font-size:26px;font-stretch:108%}
-.sc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sp{background:var(--soft);border-radius:20px;padding:14px 16px;border:3px solid transparent}.sp.an{background:var(--red);color:#fff}.sp .n{font-weight:700;font-size:19px;line-height:1.2;overflow-wrap:anywhere}.sp .r{font-size:clamp(60px,17vw,112px);font-weight:800;font-stretch:112%;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-block:6px 4px}.sp .i{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px}
+.wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;margin-top:18px}.wahl button{background:var(--slate);color:#fff;border:0;border-radius:20px;text-align:left;padding:18px;font-weight:500}.wahl button:hover:enabled{background:#34363c}.wahl b{display:block;font-size:26px;}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sp{background:var(--soft);border-radius:20px;padding:14px 16px;border:3px solid transparent}.sp.an{background:var(--red);color:#fff}.sp .n{font-weight:700;font-size:19px;line-height:1.2;overflow-wrap:anywhere}.sp .r{font-size:clamp(60px,17vw,112px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-block:6px 4px}.sp .i{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px}
 .auf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:48px;margin-block:10px}.auf span{min-width:52px;text-align:center;border:2px solid var(--line);border-radius:10px;padding:6px 8px;font-weight:700;font-size:18px;min-height:43px}.auf p{margin-left:auto;font-size:15px}.auf .z{font-size:30px;min-width:100px}
 .tp{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.tp.s{grid-template-columns:repeat(3,1fr)}.tp button{min-height:52px;padding:4px;font-size:20px;font-weight:700;background:var(--soft);border-color:transparent;touch-action:manipulation}.tp button:hover:enabled{background:var(--line)}.tp .b2{grid-column:span 2;font-size:17px}.tp .m[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tp .pri{background:var(--red);color:#fff}.tp .pri:hover:enabled{background:var(--red2)}
 .seg{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:4px;margin-top:14px;width:fit-content}.seg button{border:0;background:none;border-radius:10px}.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px #0003}
@@ -93,17 +93,17 @@ body.brett header,body.brett footer{display:none}body.brett main{padding-block:1
 @media(max-height:700px){.bz p{display:none}.bz h1{font-size:22px}.sp .r{font-size:46px}.sp .n{font-size:16px}.auf{min-height:40px}.tp{gap:5px}.tp button{min-height:44px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<div class="top"><div class="in"><a class="brand" href="#start"><i id="logo" aria-hidden="true" style="display:contents"></i><span id="brand">Dart-Turnier</span></a><button id="mb" aria-expanded="false" aria-controls="nav">Menü</button><nav id="nav" aria-label="Hauptmenü"></nav></div></div>
-<header><div id="deco" aria-hidden="true"></div><div class="in"><h1 id="ttl">Dart-Turnier</h1><p id="when"></p><p id="ph">Wird geladen …</p><div id="bar" hidden><i></i></div><p id="stat" role="status"></p><div id="cta" class="row"></div></div></header>
+<div class="top"><div class="in"><a class="brand" href="#start"><i id="logo" aria-hidden="true" style="display:contents"></i><span>dartduell</span></a><button id="mb" aria-expanded="false" aria-controls="nav">Menü</button><nav id="nav" aria-label="Hauptmenü"></nav></div></div>
+<header><div id="deco" aria-hidden="true"></div><div class="in"><h1 id="ttl">Dartduell</h1><p id="when"></p><p id="ph">Wird geladen …</p><div id="bar" hidden><i></i></div><p id="stat" role="status"></p><div id="cta" class="row"></div></div></header>
 <div id="note" hidden><div class="in row" id="notein"></div></div>
 <main class="in" id="view"></main>
 <footer><div class="in"><div><b id="f-name"></b><p id="f-info"></p></div><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav></div></footer>
 <dialog id="dlg"></dialog>
-<script src="turnier.js?v=5"></script>
-<script src="rechner.js?v=5"></script>
-<script src="qr.js?v=5"></script>
-<script src="speicher.js?v=5"></script>
-<script src="konfig.js?v=5"></script>
+<script src="turnier.js?v=6"></script>
+<script src="rechner.js?v=6"></script>
+<script src="qr.js?v=6"></script>
+<script src="speicher.js?v=6"></script>
+<script src="konfig.js?v=6"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -137,7 +137,7 @@ async function push(){
 function zusammen(b,fremd){const n=T.merge(b,S,fremd);if(n){n.w=WID;S=n;dirty=true}else{S=T.clone(fremd);dirty=false}basis=T.clone(fremd);base=fremd.rev}
 function change(fn){if(!edit)return;const vor=T.clone(S),n=T.clone(S);fn(n);T.fill(n);undo.push({vor,nach:T.clone(n)});if(undo.length>40)undo.shift();n.rev=S.rev+1;n.w=WID;S=n;dirty=true;backup();draw();push()}
 function back(){const u=undo.pop();if(!u)return;const o=T.merge(u.nach,u.vor,S);if(!o){draw();return}o.rev=S.rev+1;o.w=WID;S=o;dirty=true;backup();draw();push()}
-function status(){$('#stat').textContent=!ready?'':gesperrt?'Anmeldung abgelaufen. Eingaben sind auf diesem Gerät gesichert, bitte neu anmelden.':local?'Nur auf diesem Gerät gespeichert':stale&&dirty?'Keine Verbindung. Eingaben sind auf diesem Gerät gesichert.':stale?'Verbindung unterbrochen':dirty?'Wird gespeichert …':'Live verbunden'}
+function status(){$('#stat').classList.toggle('live',ready&&!local&&!gesperrt&&!stale);$('#stat').textContent=!ready?'':gesperrt?'Anmeldung abgelaufen. Eingaben sind auf diesem Gerät gesichert, bitte neu anmelden.':local?'Nur auf diesem Gerät gespeichert':stale&&dirty?'Keine Verbindung. Eingaben sind auf diesem Gerät gesichert.':stale?'Verbindung unterbrochen':dirty?'Wird gespeichert …':'Live verbunden'}
 
 /* Bausteine */
 const R={}; // angefangene Schnelleingaben pro Spiel
@@ -157,10 +157,16 @@ const group=(gi,ctl)=>{const rows=T.table(S,M,gi),wt=weiter(),rest=S.cfg.rest&&S
 const her=()=>Object.fromEntries(S.groups.flatMap((_,g)=>T.table(S,M,g).map((x,i)=>[x.id,T.letter(g)+(i+1)])));
 const game=(m,vor,h)=>`<button class="g" data-res="${m.id}" ${edit&&!vor&&m.a&&m.b?'':'disabled style="opacity:1"'}>${[m.a,m.b].map(p=>`<span class="${m.r&&m.r.w===p?'w':''}"><span>${h&&h[p]?`<small title="Rang ${h[p].slice(1)} der Gruppe ${h[p][0]}">${h[p]}</small>`:''}${nm(p)}</span><b>${score(m,p)}</b></span>`).join('')}</button>`;
 const tree=(vor,X=vor?T.preview(S,M):M,h=her())=>`<div class="scroll"><div class="ko ${vor?'vor':''}">${X.rounds.map((r,ri)=>`<div><h3>${r[0].label}</h3><p class="h">${mode(r[0])}</p><div class="c">${r.map(m=>`<div class="sl">${game(m,vor,ri?null:h)}</div>`).join('')}${r[0].n===1&&X.third?`<div class="th"><p class="h">Spiel um Platz 3</p>${game(X.third,vor)}</div>`:''}</div></div>`).join('')}</div></div>`;
-const dartboard=(deko)=>{const F=deko?['var(--red2)','var(--red)','var(--red)','var(--red2)','var(--red2)']:['#ecdfc3','#1d1e22','#007a50','#d50a2e','#111214'];const P=(r,a)=>[200+r*Math.sin(a),200-r*Math.cos(a)],n=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],w=Math.PI/20;
-  const seg=(i,a,b,c)=>{const s=i*2*w-w,e=s+2*w;return`<path fill="${c}" d="M${P(a,s)}A${a} ${a} 0 0 1 ${P(a,e)}L${P(b,e)}A${b} ${b} 0 0 0 ${P(b,s)}Z"/>`};
-  return`<svg viewBox="0 0 400 400" role="img" aria-label="Dartscheibe"><circle cx="200" cy="200" r="198" fill="${F[4]}"/>${n.map((x,i)=>{const d=i%2;return seg(i,16,158,d?F[0]:F[1])+seg(i,92,101,d?F[2]:F[3])+seg(i,149,158,d?F[2]:F[3])+`<text x="${P(179,i*2*w)[0]}" y="${P(179,i*2*w)[1]+8}" text-anchor="middle" font-weight="700" font-size="23" fill="${deko?F[1]:'#fff'}">${x}</text>`}).join('')}<circle cx="200" cy="200" r="16" fill="${F[2]}"/><circle cx="200" cy="200" r="7" fill="${F[3]}"/></svg>`};
-const emptyView=()=>`<div class="hero"><div><h2>Noch kein Turnier gestartet</h2><p style="margin:10px 0 18px">${edit?'Erfasse die Spieler, wähle die Boards und lose die Gruppen aus. Danach füllt sich diese Ansicht von selbst.':'Sobald die Leitung die Gruppen ausgelost hat, erscheinen hier alle Spiele und Ranglisten.'}</p>${edit?'<button class="pri" data-go="leitung">Turnier einrichten</button>':''}</div>${dartboard()}</div>`;
+// Marke: zwei verschobene Halbkreise, zugleich zwei D und eine Dartscheibe im Duell
+const marke=(l='#ff3347',re='#fff')=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="${l}" d="M47 5A40 40 0 0 0 47 85V60A15 15 0 0 1 47 30Z"/><path fill="${re}" d="M53 15A40 40 0 0 1 53 95V70A15 15 0 0 0 53 40Z"/></svg>`;
+// Geteilte Dartscheibe: jede Hälfte in eigenen Farben [hell, dunkel, Ring 1, Ring 2]
+const duell=()=>{const P=(r,a)=>[200+r*Math.sin(a),200-r*Math.cos(a)].map(x=>x.toFixed(1)),n=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],w=Math.PI/20;
+  const scheibe=(F,id)=>{const seg=(i,a,b,c)=>{const s=i*2*w-w,e=s+2*w;return`<path fill="${c}" d="M${P(a,s)}A${a} ${a} 0 0 1 ${P(a,e)}L${P(b,e)}A${b} ${b} 0 0 0 ${P(b,s)}Z"/>`};
+    return`<g clip-path="url(#${id})"><circle cx="200" cy="200" r="198" fill="#1d1f23"/>${n.map((x,i)=>{const d=i%2,t=P(179,i*2*w);return seg(i,16,158,F[d])+seg(i,92,101,F[3-d])+seg(i,149,158,F[3-d])+(i%10?`<text x="${t[0]}" y="${+t[1]+8}" text-anchor="middle" font-weight="650" font-size="22" fill="#fff">${x}</text>`:'')}).join('')}<circle cx="200" cy="200" r="16" fill="${F[3]}"/><circle cx="200" cy="200" r="7" fill="${F[1]}"/></g>`};
+  return`<svg viewBox="-8 -4 416 444" role="img" aria-label="Geteilte Dartscheibe"><defs><clipPath id="hl"><path d="M0 0H200V400H0Z"/></clipPath><clipPath id="hr"><path d="M200 0H400V400H200Z"/></clipPath></defs><g transform="translate(-5 0)">${scheibe(['#e0162b','#3a0a11','#ffffff','#ff6b78'],'hl')}</g><g transform="translate(5 36)">${scheibe(['#f4f5f6','#2f3238','#e0162b','#9ba0a9'],'hr')}</g></svg>`};
+// Name des Anlasses; ohne eigenen Namen steht die Marke
+const anlass=()=>S.name&&S.name!=='Dart-Turnier'?S.name:'';
+const emptyView=()=>`<div class="hero"><div><h2>Bald fliegen die Pfeile</h2><p style="margin:10px 0 18px">${edit?'Erfasse die Spieler, wähle die Boards und lose die Gruppen aus. Danach füllt sich diese Ansicht von selbst.':'Sobald die Leitung die Gruppen ausgelost hat, erscheinen hier alle Spiele und Ranglisten.'}</p>${edit?'<button class="pri" data-go="leitung">Turnier einrichten</button>':''}</div>${view()==='beamer'?'':duell()}</div>`;
 const champ=()=>S.phase==='ko'&&M.rounds.at(-1)?.[0].r?.w;
 const banner=()=>{const c=champ();if(c)return`<div class="banner row"><h2>${nm(c)} gewinnt das Turnier</h2></div>`;
   if(edit&&S.phase==='group'&&M.g.every(m=>m.r)){const t=S.groups.some((_,g)=>T.table(S,M,g).some(r=>r.tie));return`<div class="banner row"><div><h3>Gruppenphase fertig</h3><p>${t?'Es gibt noch einen Gleichstand. Schau zuerst bei den Gruppen nach.':`Die besten ${S.cfg.ko} kommen weiter.`}</p></div><button data-act="ko">K.-o.-Phase starten</button></div>`}return''};
@@ -176,7 +182,7 @@ const datum=()=>{const d=new Date(info('datum')+'T00:00');return isNaN(d)?'':d.t
 const zeige=k=>k==='datum'?datum():k==='zeit'&&info(k)?info(k)+' Uhr':info(k);
 const link=(k,t)=>`<a href="#${k}">${t}</a>`;
 const out=n=>n>=99?'Double Out in allen Spielen':n===0?'Single Out in allen Spielen':`Single Out, ab ${({4:'Viertelfinal',2:'Halbfinal',1:'Final'})[n]||'der letzten Runden'} Double Out`;
-const webform=()=>`<form id="web" class="web"><h2>Angaben auf der Website</h2><p class="mut" style="margin-top:6px">Sie erscheinen auf der Startseite. Leere Felder werden weggelassen.</p><div class="f"><label>Name des Turniers<input id="w-name" data-web="name" value="${esc(W.name??S.name)}"></label>${INFO.map(([k,t,y])=>`<label>${t}<input id="w-${k}" data-web="${k}" type="${y}" value="${esc(W[k]??info(k))}"></label>`).join('')}</div><label style="margin-top:16px">Über das Turnier<textarea id="w-text" data-web="text" rows="4" style="margin-top:4px">${esc(W.text??info('text'))}</textarea></label><div class="row" style="margin-top:14px"><button class="pri">Angaben speichern</button><span id="w-ok" class="mut" role="status">${Object.keys(W).length?'Noch nicht gespeichert':''}</span></div></form>`;
+const webform=()=>`<form id="web" class="web"><h2>Angaben auf der Website</h2><p class="mut" style="margin-top:6px">Sie erscheinen auf der Startseite. Leere Felder werden weggelassen.</p><div class="f"><label>Name des Turniers<input id="w-name" data-web="name" value="${esc(W.name??anlass())}" placeholder="z. B. Vereinsturnier 2027"></label>${INFO.map(([k,t,y])=>`<label>${t}<input id="w-${k}" data-web="${k}" type="${y}" value="${esc(W[k]??info(k))}"></label>`).join('')}</div><label style="margin-top:16px">Über das Turnier<textarea id="w-text" data-web="text" rows="4" style="margin-top:4px">${esc(W.text??info('text'))}</textarea></label><div class="row" style="margin-top:14px"><button class="pri">Angaben speichern</button><span id="w-ok" class="mut" role="status">${Object.keys(W).length?'Noch nicht gespeichert':''}</span></div></form>`;
 // Mein Board: ein Gerät pro Board, mit Dart-Rechner. Die Eingaben bleiben auf dem Gerät, bis das Resultat gespeichert wird.
 let brett=LS.get('brett'),art=LS.get('art')||'dart',mal=1,puffer='',meld='';
 const G=LS.get('spiele')||{},gk=id=>(S.tid||'')+':'+id,merkG=()=>{const k=Object.keys(G);while(k.length>12)delete G[k.shift()];LS.set('spiele',G)};
@@ -229,7 +235,7 @@ spielplan(){if(S.phase==='setup')return emptyView();return`<label for="q">Spiele
 leitung(){return edit?(S.phase==='setup'?setup():manage())+webform()+(cloud&&!local?'<p style="margin-top:32px"><button data-act="logout">Abmelden</button></p>':''):cloud?login():'<p>Nur die Turnierleitung kann hier etwas ändern.</p>'},
 beamer(){if(S.phase==='setup')return`<div style="padding:4vw">${emptyView()}<p style="margin-top:20px"><button data-go="live">Beamer-Ansicht verlassen</button></p></div>`;
   const gp=Math.ceil(S.groups.length/4),p=S.phase==='ko'?0:page%(gp+1),baum=S.phase!=='ko'&&p===gp;
-  return`<div class="bw ${S.phase==="ko"?"kph":""} ${(S.ko.length||S.cfg.ko)>16?"gross":""}"><div class="l"><div class="hd"><h1>${esc(S.name)}</h1>${qr()}</div>${champ()?`<h2 style="margin-top:.6em">${nm(champ())} gewinnt das Turnier</h2>`:''}<div class="boards">${S.live.map((x,i)=>x||S.phase==='group'?board(x,i):'').join('')}</div></div><div>${S.phase==='ko'?tree():baum?`<div class="bvor"><h2>K.-o.-Baum, vorläufig</h2>${tree(true)}</div>`:`<div class="grid">${S.groups.map((_,i)=>i).slice(p*4,p*4+4).map(i=>group(i)).join('')}</div>`}${S.phase==='ko'||baum?'':`<h2 style="margin-top:1em">Nächste Spiele</h2><ul>${nextList(5)}</ul>`}</div><div class="ctl row" style="padding:0"><button data-act="full">Vollbild</button><button data-go="live">Verlassen</button></div></div>`}};
+  return`<div class="bw ${S.phase==="ko"?"kph":""} ${(S.ko.length||S.cfg.ko)>16?"gross":""}"><div class="l"><div class="hd"><h1>${marke()}<span>${esc(anlass()||'Dartduell')}</span></h1>${qr()}</div>${champ()?`<h2 style="margin-top:.6em">${nm(champ())} gewinnt das Turnier</h2>`:''}<div class="boards">${S.live.map((x,i)=>x||S.phase==='group'?board(x,i):'').join('')}</div></div><div>${S.phase==='ko'?tree():baum?`<div class="bvor"><h2>K.-o.-Baum, vorläufig</h2>${tree(true)}</div>`:`<div class="grid">${S.groups.map((_,i)=>i).slice(p*4,p*4+4).map(i=>group(i)).join('')}</div>`}${S.phase==='ko'||baum?'':`<h2 style="margin-top:1em">Nächste Spiele</h2><ul>${nextList(5)}</ul>`}</div><div class="ctl row" style="padding:0"><button data-act="full">Vollbild</button><button data-go="live">Verlassen</button></div></div>`}};
 
 const login=()=>`<form id="login" class="login"><div><h2>Anmeldung für die Leitung</h2><p class="mut" style="margin-top:8px">Zuschauen geht ohne Anmeldung.</p></div><label>E-Mail<input id="l-mail" type="email" autocomplete="username" required></label><label>Passwort<input id="l-pw" type="password" autocomplete="current-password" required></label><p class="tie" id="l-err" role="alert"></p><button class="pri">Anmelden</button></form>`;
 // QR-Code nur, wenn der Link auch ohne Konto funktioniert
@@ -249,8 +255,8 @@ function list(){const el=$('#list');if(!el)return;const f=q.trim().toLowerCase()
   el.innerHTML=[...M.k,...M.g].filter(m=>!f||n(m.a).includes(f)||n(m.b).includes(f)).map(m=>{const b=onBoard(m),can=edit&&m.a&&m.b&&(m.ph==='k'||S.phase==='group');const s=m.r?`${score(m,m.a)}:${score(m,m.b)}${m.r.rest?', Rest '+m.r.rest:''}`:b>=0?`Board ${b+1}`:'offen';return line(m,can?`<button data-res="${m.id}">${s}</button>`:s)}).join('')||'<li><span></span><b class="mut">Kein Spiel gefunden</b></li>'}
 
 function draw(){M=T.model(S);const v=view(),bm=v==='beamer';document.body.classList.toggle('brett',v==='board'&&S.phase!=='setup'&&ready);document.body.classList.toggle('bm',bm);
-  const home=v==='start';document.body.classList.toggle('home',home);if(deko!==home){deko=home;$('#deco').innerHTML=dartboard(!home)}
-  $('#brand').textContent=$('#f-name').textContent=S.name;$('#ttl').textContent=home?S.name:TITEL[v]||VIEWS[v];$('#when').textContent=home?[datum(),info('ort')].filter(Boolean).join(', '):'';$('#stat').hidden=home&&!gesperrt;
+  const home=v==='start';document.body.classList.toggle('home',home);if(deko!==home){deko=home;$('#deco').innerHTML=home?duell():marke('#e0162b','#26282d')}
+  $('#f-name').textContent=anlass()||'Dartduell';$('#ttl').textContent=home?anlass()||'Dartduell':TITEL[v]||VIEWS[v];$('#when').textContent=home?[datum(),info('ort')].filter(Boolean).join(', ')||(anlass()?'':'Dein Dartturnier, live auf jedem Handy.'):'';$('#stat').hidden=home&&!gesperrt;
   $('#f-info').textContent=[datum(),zeige('zeit'),info('ort')].filter(Boolean).join(', ');$('#cta').innerHTML=home&&ready?(S.phase==='setup'?link('regeln','Modus und Regeln'):link('live',champ()?'Resultate ansehen':'Live verfolgen')+(champ()?'':link('board','Mein Board'))+link(S.phase==='ko'?'ko':'gruppen',S.phase==='ko'?'Zum K.-o.-Baum':'Zu den Gruppen')):'';
   $('#ph').textContent=home&&ready&&S.phase==='setup'?'':!ready?'Wird geladen …':S.phase==='setup'?'In Vorbereitung':champ()?'Turnier beendet':(S.phase==='group'?'Gruppenphase, ':'K.-o.-Phase, ')+`${T.matches(S,M).filter(m=>m.r).length} von ${T.matches(S,M).length} Spielen gespielt`;
   {const all=T.matches(S,M);$('#bar').hidden=!ready||home||v==='regeln'||S.phase==='setup';$('#bar i').style.width=(all.length?all.filter(m=>m.r).length/all.length*100:0)+'%'}
@@ -339,7 +345,7 @@ async function boot(){draw();const slow=setTimeout(()=>{if(!ready){$('#ph').text
     if(s.metadata.fromCache&&ready)return;
     const first=!ready;if(!s.metadata.fromCache||!edit)ready=true;S=r;base=r.rev;basis=T.clone(r);if(ready)first?draw():soft()},
   ()=>{clearTimeout(slow);stale=true;status();if(!ready)offline('Die Live-Daten konnten nicht geladen werden.')})}
-Object.assign(R,window.claude?.hot?.data?.R);Object.assign(W,window.claude?.hot?.data?.W);window.claude?.hot?.snapshot?.(()=>({R,W}));$('#logo').innerHTML=dartboard();
+Object.assign(R,window.claude?.hot?.data?.R);Object.assign(W,window.claude?.hot?.data?.W);window.claude?.hot?.snapshot?.(()=>({R,W}));$('#logo').innerHTML=marke();
 boot();
 }
 </script></body></html>

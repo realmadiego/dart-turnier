@@ -1,4 +1,4 @@
-# dart-turnier
+# Dartduell
 
 Website für ein Dartturnier mit 30 bis 40 Spielern und bis zu 8 Boards: Startseite, Live-Spiele, Gruppen, K.-o.-Baum, Spielplan, Regeln und Beamer-Ansicht.
 

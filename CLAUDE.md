@@ -1,5 +1,5 @@
-# Dart-Turnier-Website
-Website für ein Dartturnier mit 30–40 Spielern und bis 8 Boards. Sprache: Hochdeutsch, Schweizer Schreibweise (ss statt ß).
+# Dartduell
+Website und App «Dartduell» für ein Dartturnier mit 30–40 Spielern und bis 8 Boards. Sprache: Hochdeutsch, Schweizer Schreibweise (ss statt ß).
 
 ## Dateien
 - `turnier.js`: reine Turnierlogik ohne Oberfläche (Spielplan, Tabelle, Setzliste, Board-Belegung, Zeitschätzung)
@@ -40,4 +40,4 @@ Bei Änderungen an JavaScript-Dateien die Nummer `?v=` in `index.html` und in `s
 Beide Speicher haben dieselbe Schnittstelle: `ref.set()` und `ref.onSnapshot()`. `S.rev` zählt Änderungen, `S.w` kennzeichnet das schreibende Gerät.
 
 ## Design
-Schrift Archivo (breit für Titel), Dartscheiben-Rot, schwarze Board-Karten, Grün nur für Sieger und Weiterkommen. Hell und Dunkel über `light-dark()`. Die Beamer-Ansicht muss bei 1920×1080 mit 8 Boards und Fünfergruppen ohne Scrollen passen.
+Marke «Dartduell», im Logo klein geschrieben. Zeichen `marke()`: zwei verschobene Halbkreise (zwei D, geteilte Dartscheibe). Schrift Geist, enge Titel. Schwarzer Kopf mit geteilter Scheibe `duell()`, Rot `#e0162b` als Akzent, schwarze Board-Karten, Grün nur für Sieger und Weiterkommen. Hell und Dunkel über `light-dark()`. Der Anlass hat einen eigenen Namen (`S.name`), ohne ihn steht «Dartduell». Die Beamer-Ansicht muss bei 1920×1080 mit 8 Boards und Fünfergruppen ohne Scrollen passen.
