@@ -107,7 +107,7 @@ body.brett header,body.brett footer{display:none}body.brett main{padding-block:1
 @keyframes auf{from{opacity:0}}@keyframes schlag{from{transform:scale(2.6) rotate(-9deg);opacity:0}}@keyframes hoch{from{transform:translateY(26px);opacity:0}}@keyframes ring{from{transform:scale(0);opacity:1}to{transform:scale(1);opacity:0}}@keyframes flug{0%{transform:rotate(var(--w)) translateX(8vmin) scaleX(.3);opacity:1}100%{transform:rotate(var(--w)) translateX(78vmin) scaleX(1.6);opacity:0}}
 /* Startseite: die beiden Hälften der Dartscheibe finden zusammen */
 #deco svg{overflow:visible}.zu .hl,.zu .hr{animation:zusammen 1.5s cubic-bezier(.65,0,.15,1) .2s backwards paused}#deco.los g{animation-play-state:running}.zu .hl{--x:-38px;--y:-18px}.zu .hr{--x:38px;--y:18px}@keyframes zusammen{from{transform:translate(var(--x),var(--y))}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#deco.zu .hl,#deco.zu .hr{animation:auf 1s ease-out!important}}
 </style></head><body>
 <div class="top"><div class="in"><a class="brand" href="#start"><i id="logo" aria-hidden="true" style="display:contents"></i><span>dartduell</span></a><a id="eing" href="#resultate" hidden>Resultat eingeben</a><button id="mb" aria-expanded="false" aria-controls="nav">Menü</button><nav id="nav" aria-label="Hauptmenü"></nav></div></div>
 <header><div id="deco" aria-hidden="true"></div><div class="in"><h1 id="ttl">Dartduell</h1><p id="when"></p><p id="ph">Wird geladen …</p><div id="bar" hidden><i></i></div><p id="stat" role="status"></p><div id="cta" class="row"></div></div></header>
@@ -116,11 +116,11 @@ body.brett header,body.brett footer{display:none}body.brett main{padding-block:1
 <footer><div class="in"><div><b id="f-name"></b><p id="f-info"></p></div><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav></div></footer>
 <dialog id="dlg"></dialog>
 <div id="m180" role="status" hidden></div>
-<script src="turnier.js?v=15"></script>
-<script src="rechner.js?v=15"></script>
-<script src="qr.js?v=15"></script>
-<script src="speicher.js?v=15"></script>
-<script src="konfig.js?v=15"></script>
+<script src="turnier.js?v=16"></script>
+<script src="rechner.js?v=16"></script>
+<script src="qr.js?v=16"></script>
+<script src="speicher.js?v=16"></script>
+<script src="konfig.js?v=16"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -328,6 +328,8 @@ function draw(){M=T.model(S);const v=view(),bm=v==='beamer';document.body.classL
   $('#nav').innerHTML=['start','turnier','spielplan','gruppen','board',...(edit?['resultate']:[]),...(edit||gesperrt?['leitung']:[])].map(nav).join('');$('#eing').hidden=!ready||S.phase==='setup'||!!champ()||(!edit&&v==='board');$('#eing').href=edit?'#resultate':'#board';$('#eing').textContent=edit?'Resultat eingeben':'Spielen';
   $('#f-nav').innerHTML=[...(edit||cloud?['leitung']:[]),'beamer'].map(k=>link(k,VIEWS[k]==='Beamer'?'Beamer-Ansicht':edit?'Turnierleitung':'Anmeldung Leitung')).join('')+(cloud&&!alsApp()?'<button data-act="app">Als App installieren</button>':'');
   $('#view').innerHTML=ready?V[v]():'';list();status()}
+// Wer nach mindestens 5 Minuten zur offenen Startseite zurückkehrt, sieht sie wieder wie beim ersten Mal
+let fort=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)fort=Date.now();else if(fort&&Date.now()-fort>3e5&&view()==='start'){gezeigt=false;deko=null;draw()}});
 // Live-Änderungen warten, solange jemand in einem Feld ist
 function soft(){const a=document.activeElement;if(a?.id==='q'){M=T.model(S);list();return}if(a?.matches?.('#view input,#view textarea,#view select')){pend=true;return}draw()}
 addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!document.activeElement?.matches?.('#view input,#view textarea,#view select')){pend=false;draw()}},150));
