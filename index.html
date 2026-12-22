@@ -96,6 +96,13 @@ body.brett header,body.brett footer{display:none}body.brett main{padding-block:1
 .st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.st button{min-height:110px;font-size:22px;background:var(--slate);color:#fff;border:0;overflow-wrap:anywhere}.st button:hover:enabled{background:#34363c}
 @media(max-height:860px){body.brett main{padding-block:10px 12px}.bz{margin-bottom:8px;gap:2px 14px}.sp{padding:9px 14px}.sp .r{font-size:62px}.auf{margin-block:7px}.tp{gap:6px}.tp button{min-height:46px}.seg{margin-top:8px}}
 @media(max-height:700px){.bz p{display:none}.bz h1{font-size:22px}.sp .r{font-size:46px}.sp .n{font-size:16px}.auf{min-height:40px}.tp{gap:5px}.tp button{min-height:44px}}
+/* Erster 180er und Feier im Rechner */
+.e180{display:flex;flex-wrap:wrap;gap:20px 36px;align-items:center;background:var(--soft);border-radius:24px;padding:28px}.e180 .za{font-size:clamp(76px,13vw,150px);font-weight:800;line-height:.85;letter-spacing:-.07em;color:var(--mut)}.e180>div{flex:1 1 280px;min-width:0}.e180 .na{font-size:clamp(24px,3.4vw,36px);font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-block:8px;overflow-wrap:anywhere}.e180 label{margin-top:16px}.e180 select{max-width:320px;margin-top:4px}.e180.da{background:var(--slate);color:#fff}.e180.da .za{color:#ff3b4d}.e180.da select{background:#2a2c31;color:#fff;border-color:#5a5e67}
+#m180{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;overflow:hidden;background:#0c0d0ff2;color:#fff;cursor:pointer;animation:auf .18s ease-out}#m180[hidden]{display:none}#m180 p{position:relative;margin:0}
+.wo{font-size:clamp(150px,46vw,440px);font-weight:800;line-height:.86;letter-spacing:-.08em;animation:schlag .6s cubic-bezier(.2,1.5,.4,1) both}.we{font-size:clamp(28px,6vw,60px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin-top:18px!important;max-width:90vw;overflow-wrap:anywhere;animation:hoch .4s .3s both}.er1{background:#fff;color:#0c0d0f;border-radius:16px;padding:12px 22px;font-size:20px;font-weight:600;margin-top:24px!important;animation:hoch .4s .6s both}
+.ri,.fu{position:absolute;inset:0;pointer-events:none}.ri i,.fu i{position:absolute;left:50%;top:50%}.ri i{width:120vmax;height:120vmax;margin:-60vmax;border-radius:50%;border:5vmax solid #e0162b;animation:ring 1.5s ease-out both}.ri i:nth-child(2){border-color:#fff;animation-delay:.16s}.ri i:nth-child(3){animation-delay:.32s}
+.fu i{width:7vmin;height:1.5vmin;margin:-.75vmin 0;border-radius:9px;background:#ff3b4d;transform-origin:0 50%;opacity:0;animation:flug 1.1s calc(.12s + var(--d)) ease-out both}.fu i:nth-child(even){background:#fff}
+@keyframes auf{from{opacity:0}}@keyframes schlag{from{transform:scale(2.6) rotate(-9deg);opacity:0}}@keyframes hoch{from{transform:translateY(26px);opacity:0}}@keyframes ring{from{transform:scale(0);opacity:1}to{transform:scale(1);opacity:0}}@keyframes flug{0%{transform:rotate(var(--w)) translateX(8vmin) scaleX(.3);opacity:1}100%{transform:rotate(var(--w)) translateX(78vmin) scaleX(1.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="top"><div class="in"><a class="brand" href="#start"><i id="logo" aria-hidden="true" style="display:contents"></i><span>dartduell</span></a><a id="eing" href="#resultate" hidden>Resultat eingeben</a><button id="mb" aria-expanded="false" aria-controls="nav">Menü</button><nav id="nav" aria-label="Hauptmenü"></nav></div></div>
@@ -104,11 +111,12 @@ body.brett header,body.brett footer{display:none}body.brett main{padding-block:1
 <main class="in" id="view"></main>
 <footer><div class="in"><div><b id="f-name"></b><p id="f-info"></p></div><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav></div></footer>
 <dialog id="dlg"></dialog>
-<script src="turnier.js?v=10"></script>
-<script src="rechner.js?v=10"></script>
-<script src="qr.js?v=10"></script>
-<script src="speicher.js?v=10"></script>
-<script src="konfig.js?v=10"></script>
+<div id="m180" role="status" hidden></div>
+<script src="turnier.js?v=11"></script>
+<script src="rechner.js?v=11"></script>
+<script src="qr.js?v=11"></script>
+<script src="speicher.js?v=11"></script>
+<script src="konfig.js?v=11"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -228,13 +236,20 @@ ziffer(w){if(puffer.length<3)puffer=String(+(puffer+w))},loesch(){puffer=''},
 ok(w,m,g,s){const p=+puffer;meld=Rechner.pruefe(p,s.rest[s.an],m.dbl);if(!meld)g.th.push({s:p});puffer=''},
 bust(w,m,g){g.th.push({b:1});puffer=''},zurueck(w,m,g){g.th.pop();puffer='';mal=1},art(w){art=w;LS.set('art',w);puffer='';mal=1},
 save(w,m,g,s){const ps=[m.a,m.b],l=1-s.sieger,id=m.id;if(!edit||s.sieger===null)return;delete G[gk(id)];merkG();change(t=>{t.res[id]={w:ps[s.sieger],l:ps[l],wl:s.legs[s.sieger],ll:s.legs[l],rest:m.ph==='g'&&m.best===1&&t.cfg.rest?s.rest[l]:0,t:Date.now()};delete t.hold[id]});return true}};
-function tippe(z,w){const x=amBrett();if(!x||!Object.hasOwn(Z,z)||(z!=='start'&&!x.g))return;meld='';const fertig=Z[z](w,x.m,x.g,x.g&&stand(x));merkG();if(!fertig)draw();$(`[data-z="${z}"]${w===undefined?'':`[data-w="${w}"]`}`)?.focus({preventScroll:true})}
+// 180er: feiern und den ersten im Turnier festhalten. «Zurück» nimmt einen falsch getippten wieder weg.
+function max180({m},vor,nach){const ps=[m.a,m.b],i=[0,1].find(i=>vor[i]!==nach[i]);if(i===undefined)return;const p=ps[i],e=S.e180;
+  if(nach[i]<vor[i]){$('#m180').hidden=true;if(edit&&e?.m===m.id&&e.p===p&&!nach[i])change(s=>{s.e180=null});return}
+  const erster=!e;if(erster&&edit)change(s=>{s.e180={p,m:m.id,t:Date.now()}});
+  const f=$('#m180');f.innerHTML=`<div class="ri" aria-hidden="true"><i></i><i></i><i></i></div><div class="fu" aria-hidden="true">${Array.from({length:18},(_,k)=>`<i style="--w:${k*20}deg;--d:${k%3*70}ms"></i>`).join('')}</div><p class="wo">180</p><p class="we">${nm(p)}</p>${erster?`<p class="er1">Erster 180er im Turnier!${edit?'':'<br>Melde dich bei der Turnierleitung.'}</p>`:''}`;
+  f.hidden=false;clearTimeout(max180.t);max180.t=setTimeout(()=>{f.hidden=true},erster?6000:3200)}
+function tippe(z,w){const x=amBrett();if(!x||!Object.hasOwn(Z,z)||(z!=='start'&&!x.g))return;meld='';const vor=x.g&&stand(x),fertig=Z[z](w,x.m,x.g,vor);merkG();if(!fertig)draw();if(vor&&!fertig)max180(x,vor.max,stand(x).max);$(`[data-z="${z}"]${w===undefined?'':`[data-w="${w}"]`}`)?.focus({preventScroll:true})}
 // Bildschirm am Board nicht einschlafen lassen
 let sperre=null;const wach=()=>{if(view()==='board'&&!document.hidden&&(!sperre||sperre.released))navigator.wakeLock?.request('screen').then(l=>{sperre=l}).catch(()=>{})};
 document.addEventListener('visibilitychange',wach);
 addEventListener('keydown',e=>{if(view()!=='board'||art!=='summe'||dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;if(/^\d$/.test(e.key))tippe('ziffer',e.key);else if(e.key==='Enter'&&puffer){e.preventDefault();tippe('ok')}else if(e.key==='Backspace'){e.preventDefault();tippe('loesch')}});
 function regeln(){const c=S.cfg,rest=c.rest&&c.grpBest===1;return`<div class="rules"><section><h3>Gruppenphase</h3><ul>${S.phase!=='setup'?`<li>${S.players.length} Spieler in ${S.groups.length} ${S.groups.length===1?'Gruppe':'Gruppen'}</li>`:''}<li>501 Single Out, ${c.grpBest===1?'1 Leg':'Best of '+c.grpBest}</li><li>In der Gruppe spielt jeder gegen jeden.</li>${rest?'<li>Nach jedem Spiel werden die Restpunkte des Verlierers notiert.</li>':''}<li>Wer nicht antritt, verliert${rest?' mit 501 Restpunkten':' das Spiel'}.</li></ul></section><section style="margin:0"><h3>K.-o.-Phase</h3><ul><li>Die besten ${S.phase==='setup'?'Spieler jeder Gruppe':c.ko} kommen weiter.</li><li>501, ${c.koBest===1?'1 Leg':'Best of '+c.koBest}</li><li>${out(c.dbl)}</li><li>Wer verliert, scheidet aus.</li>${c.bronze?'<li>Die Verlierer der Halbfinals spielen um Platz 3.</li>':''}</ul></section><section style="margin:0"><h3>Rangliste bei Gleichstand</h3><ol><li>Anzahl Siege</li>${c.grpBest>1?'<li>Leg-Differenz</li>':''}<li>Direktbegegnung</li>${rest?'<li>Weniger Restpunkte</li>':''}<li>Ausbullen</li></ol></section><section style="margin:0"><h3>Board-Einteilung</h3><ul><li>Sobald ein Board frei wird, erscheint dort das nächste Spiel.</li><li>Niemand wird an zwei Boards gleichzeitig eingeteilt.</li><li>Bei «Mein nächstes Spiel» siehst du mit deinem Namen, wann du spielst.</li></ul></section></div>`}
-const meins=()=>`<label for="me">Mein nächstes Spiel</label><select id="me"><option value="">Name wählen</option>${[...S.players].sort((a,b)=>a.n.localeCompare(b.n,'de')).map(p=>`<option value="${p.id}" ${p.id===me?'selected':''}>${esc(p.n)}</option>`).join('')}</select>${mine()}`;
+const namen=w=>[...S.players].sort((a,b)=>a.n.localeCompare(b.n,'de')).map(p=>`<option value="${p.id}" ${p.id===w?'selected':''}>${esc(p.n)}</option>`).join('');
+const meins=()=>`<label for="me">Mein nächstes Spiel</label><select id="me"><option value="">Name wählen</option>${namen(me)}</select>${mine()}`;
 const V={
 board(){return S.phase==='setup'?emptyView():brettView()},
 // Startseite: Dartduell selbst, Turniere nur als Liste mit Link
@@ -255,7 +270,8 @@ resultate(){if(!edit)return cloud?login():'<p>Nur die Turnierleitung kann Result
 gruppen(){const ko=S.phase==='ko',n=M.g.filter(m=>!m.r).length,los=M.g.some(m=>m.r);
   const gr=`<section id="s-gruppen"><h2>Gruppen</h2>${S.phase==='setup'?'<p class="mut" style="margin-top:8px">Die Gruppen erscheinen hier, sobald sie ausgelost sind.</p>':`<p class="mut" style="margin:8px 0 22px;max-width:75ch">${weiterText()} Bei Gleichstand zählt ${S.cfg.grpBest>1?'die Leg-Differenz, dann ':''}die Direktbegegnung${S.cfg.rest&&S.cfg.grpBest===1?', dann weniger Restpunkte (Punkte, die in verlorenen Legs übrig blieben), zuletzt Ausbullen':''}.</p><div class="grid">${S.groups.map((_,i)=>group(i,true)).join('')}</div>`}</section>`;
   const baum=`<section id="s-ko"><h2>K.-o.-Baum</h2><p class="mut" id="vtext" style="margin:8px 0 24px;max-width:75ch">${ko?'':S.phase==='setup'?'So sieht der Baum aus, sobald das Turnier läuft. Die Grösse kann sich bis zum Start noch ändern.':`<b style="color:var(--ink)">Vorläufig.</b> ${los?'Die Namen folgen der aktuellen Rangliste und können sich mit jedem Gruppenspiel ändern.':'Die Namen erscheinen, sobald erste Gruppenspiele gespielt sind.'} ${n?`Noch ${n} ${n===1?'Gruppenspiel':'Gruppenspiele'}, danach stehen die besten ${S.cfg.ko} fest.`:''}`} «A1» steht für Rang 1 der Gruppe A.</p>${tree(!ko)}</section>`;
-  return banner()+(ko?baum+gr:`<p class="sprung">${link('ko','Direkt zum K.-o.-Baum')}</p>`+gr+baum)},
+  const e=S.e180,preis=S.phase==='setup'?'':`<section class="e180 ${e?'da':''}"><b class="za" aria-hidden="true">180</b><div><h2>Erster 180er Wurf</h2><p class="na">${e?nm(e.p):'Noch offen'}</p><p>Wer im Turnier die erste 180 wirft, gewinnt einen Preis.</p>${edit?`<label for="e180">Von Hand eintragen oder ändern</label><select id="e180"><option value="">Noch offen</option>${namen(e?.p)}</select>`:''}</div></section>`;
+  return banner()+(ko?baum+preis+gr:`<p class="sprung">${link('ko','Direkt zum K.-o.-Baum')}</p>`+gr+baum+preis)},
 spielplan(){if(S.phase==='setup')return emptyView();const last=T.matches(S,M).filter(m=>m.r).sort((a,b)=>(b.r.t||0)-(a.r.t||0)).slice(0,5);
   return`<section class="zwei"><div><h2>Als Nächstes</h2><ul>${nextList(5)}</ul></div>${last.length?`<div><h2>Letzte Resultate</h2><ul>${last.map(m=>`<li><span>${m.label}</span><b>${nm(m.r.w)} schlägt ${nm(m.r.l)}</b><span>${m.r.rest?'Rest '+m.r.rest:m.r.wl+':'+m.r.ll}</span></li>`).join('')}</ul></div>`:''}</section>
   <section><h2>Alle Spiele</h2>${edit?'<p class="mut" style="margin-top:6px">Tippe rechts auf das Resultat, um es einzutragen oder zu korrigieren.</p>':''}<label for="q" style="margin-top:16px">Spieler suchen</label><input id="q" value="${esc(q)}" placeholder="Name" style="max-width:360px" autocomplete="off"><ul id="list"></ul></section>`},
@@ -298,7 +314,7 @@ function draw(){M=T.model(S);const v=view(),bm=v==='beamer';document.body.classL
 function soft(){const a=document.activeElement;if(a?.id==='q'){M=T.model(S);list();return}if(a?.matches?.('#view input,#view textarea,#view select')){pend=true;return}draw()}
 addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!document.activeElement?.matches?.('#view input,#view textarea,#view select')){pend=false;draw()}},150));
 
-const dlg=$('#dlg');
+const dlg=$('#dlg');$('#m180').onclick=()=>{$('#m180').hidden=true};
 function result(id){const m=find(id);if(!m||!edit)return;if(m.ph==='g'&&S.phase==='ko')return;const need=(m.best+1)/2,needRest=m.ph==='g'&&m.best===1&&S.cfg.rest,o=[];
   for(let l=0;l<need;l++)o.push([m.a,m.b,need,l]);for(let l=need-1;l>=0;l--)o.push([m.b,m.a,need,l]);
   dlg.innerHTML=`<form method="dialog"><p class="mut">${m.label}, ${mode(m)}</p><h2 style="margin:4px 0 14px">Wer hat gewonnen?</h2>${o.map((x,i)=>`<label class="o"><input type="radio" name="w" value="${i}" ${m.r&&m.r.w===x[0]&&m.r.ll===x[3]?'checked':''}><span>${nm(x[0])}</span><b>${x[2]}:${x[3]}</b></label>`).join('')}${needRest?`<label class="r" for="rest">Restpunkte des Verlierers<input id="rest" type="number" inputmode="numeric" min="1" max="501" value="${m.r?.rest||''}"></label>`:''}<p class="tie" id="err" role="alert"></p><div class="row"><button class="pri" id="save" type="button">Speichern</button><button type="submit">Abbrechen</button>${m.r?'<button type="button" id="del">Resultat löschen</button>':''}</div></form>`;
@@ -342,6 +358,7 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c;
   if(c){D.cfg={...cfg(),[c]:t.type==='checkbox'?t.checked:+t.value};if(c==='groups'||c==='ko')D.touched=true;saveD();upd()}
   else if(t.id==='me'){me=t.value;LS.set('me',me);draw()}
   else if(t.dataset.ren&&t.value.trim())change(s=>{s.players.find(p=>p.id===t.dataset.ren).n=t.value.trim()});
+  else if(t.id==='e180')change(s=>{s.e180=t.value?{p:t.value,t:Date.now()}:null});
   else if(t.id==='liveb')change(s=>{s.cfg.boards=+t.value})});
 function quickSave(f){const id=f.dataset.q,m=find(id),d=R[id]||{},r=+d.r,er=f.querySelector('.er');
   if(!d.w){er.textContent='Bitte den Sieger antippen.';return}

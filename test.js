@@ -40,3 +40,7 @@ const erg=m=>{S.res[m.id]={w:m.a,l:m.b,wl:1,ll:0,rest:7}};erg(M.g[0]);A.equal(T.
 M.g.forEach(erg);const vor=T.preview(S,T.model(S));A(vor.third);T.startKo(S);A.deepEqual(vor.rounds[0].flatMap(m=>[m.a,m.b]),S.ko);console.log('Vorläufiger Baum ok')}
 {const s=T.start(Object.assign(T.empty(),{cfg:{...T.empty().cfg,boards:3}}),Array.from({length:32},(_,i)=>'X'+i));T.fill(s);const[a,b]=s.live;A.deepEqual(Object.keys(s.seit).sort(),[...s.live].sort());s.seit[a]=1;s.seit[b]=2;
 const m=T.clone(s),g=T.model(s).g.find(x=>x.id===a);m.res[a]={w:g.a,l:g.b,wl:1,ll:0,rest:5};T.fill(m);A(!m.seit[a]);A.equal(m.seit[b],2);const u=T.merge(s,m,s);A.equal(u.seit[b],2);A(!u.seit[a]);A.deepEqual(Object.keys(u.seit).sort(),u.live.filter(Boolean).sort());console.log('Zeit am Board ok')}
+{const R=require('./rechner.js'),d={v:20,m:3},L=(th,o)=>R.spiel({best:1,dbl:false,start:0,...o},th).max;
+A.deepEqual(L([d,d,d]),[1,0]);A.deepEqual(L([d,d]),[0,0]);A.deepEqual(L([{s:60},{s:180}]),[0,1]);A.deepEqual(L([{s:180},{s:1},{s:180},{s:1},d,d,d]),[2,0]);A.deepEqual(L([{s:180},{s:1},{s:141},{s:1},{s:180}]),[2,0]);
+const b=T.start(T.empty(),['a','b','c','d','e','f','g','h']);A.equal(b.e180,null);const m=T.clone(b),f=T.clone(b);m.e180={p:'p1',t:5};f.e180={p:'p2',t:3};
+A.equal(T.merge(b,m,f).e180.p,'p2');f.e180.t=9;A.equal(T.merge(b,m,f).e180.p,'p1');A.equal(T.merge(b,b,f).e180.p,'p2');const x=T.clone(m);x.e180=null;A.equal(T.merge(m,x,m).e180,null);console.log('180er ok')}

@@ -2,7 +2,7 @@
 const T = (() => {
   const clone = x => JSON.parse(JSON.stringify(x));
   const DEF = { boards: 7, groups: 8, ko: 16, grpBest: 1, rest: true, koBest: 3, dbl: 2, bronze: false, min: 8 };
-  const empty = () => ({ v: 1, rev: 0, name: 'Dart-Turnier', cfg: { ...DEF }, players: [], phase: 'setup', groups: [], res: {}, live: [], hold: {}, bonus: {}, ko: [], test: false });
+  const empty = () => ({ v: 1, rev: 0, name: 'Dart-Turnier', cfg: { ...DEF }, players: [], phase: 'setup', groups: [], res: {}, live: [], hold: {}, bonus: {}, ko: [], e180: null, test: false });
   const suggest = n => {
     let ko = 2; while (ko * 2 <= n * 0.6 && ko < 32) ko *= 2;
     return { groups: Math.max(1, Math.min(8, Math.floor(n / 4))), ko: Math.min(ko, 16) };
@@ -85,7 +85,7 @@ const T = (() => {
     S.players = names.map((n, i) => { seen[n] = (seen[n] || 0) + 1; return { id: 'p' + (i + 1), n: seen[n] > 1 ? `${n} (${seen[n]})` : n }; });
     S.groups = Array.from({ length: S.cfg.groups }, () => []);
     shuffle(S.players).forEach((p, i) => S.groups[i % S.cfg.groups].push(p.id));
-    S.tid = Math.random().toString(36).slice(2, 10); S.phase = 'group'; S.res = {}; S.hold = {}; S.bonus = {}; S.ko = []; S.live = []; S.seit = {}; return S;
+    S.tid = Math.random().toString(36).slice(2, 10); S.phase = 'group'; S.res = {}; S.hold = {}; S.bonus = {}; S.ko = []; S.live = []; S.seit = {}; S.e180 = null; return S;
   };
   const startKo = S => { S.ko = bracket(S, model(S)); S.phase = 'ko'; S.live = []; S.hold = {}; return S; };
   const add = (S, n) => { const id = 'p' + (Math.max(0, ...S.players.map(p => +p.id.slice(1))) + 1); S.players.push({ id, n }); S.groups.reduce((a, b) => b.length < a.length ? b : a).push(id); return S; };
@@ -100,11 +100,14 @@ const T = (() => {
     const out = clone(fremd), nimm = (z, b, m, k) => { if (eq(b?.[k], m?.[k])) return; if (m?.[k] === undefined) delete z[k]; else z[k] = clone(m[k]); };
     const alle = (a, b) => new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
     for (const k of alle(basis, mein)) {
-      if (['rev', 'w', 'live', 'seit'].includes(k)) continue;
+      if (['rev', 'w', 'live', 'seit', 'e180'].includes(k)) continue;
       if (['res', 'hold', 'bonus', 'info', 'cfg'].includes(k)) { out[k] ??= {}; for (const x of alle(basis[k], mein[k])) nimm(out[k], basis[k], mein[k], x); }
       else nimm(out, basis, mein, k);
     }
     out.live = Array.from({ length: Math.max(fremd.live.length, mein.live.length) }, (_, i) => (eq(basis.live[i], mein.live[i]) ? fremd : mein).live[i] ?? null);
+    // Erster 180er: melden ihn zwei Geräte gleichzeitig, zählt der frühere
+    const e = mein.e180 || null, f = fremd.e180 || null;
+    if (!eq(e, basis.e180 || null)) out.e180 = e && f && !basis.e180 && f.t < e.t ? clone(f) : clone(e);
     out.seit = { ...mein.seit, ...fremd.seit };
     out.rev = Math.max(mein.rev, fremd.rev) + 1;
     return fill(out);

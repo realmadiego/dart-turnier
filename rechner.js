@@ -3,7 +3,7 @@
    Eingaben: {v, m} = ein Dart (Feld 0–20 oder 25, Faktor 1–3), {s} = ganze Aufnahme, {b: 1} = Aufnahme überworfen */
 const Rechner = (() => {
   const spiel = ({ best, dbl, start }, liste) => {
-    const s = { rest: [501, 501], legs: [0, 0], an: start, darts: [], punkte: [0, 0], n: [0, 0], letzte: [null, null], sieger: null, neuesLeg: false };
+    const s = { rest: [501, 501], legs: [0, 0], an: start, darts: [], punkte: [0, 0], n: [0, 0], letzte: [null, null], sieger: null, neuesLeg: false, max: [0, 0] };
     let beginnt = start, vor = 501;
     for (const t of liste) {
       if (s.sieger !== null) break;
@@ -14,6 +14,7 @@ const Rechner = (() => {
       if (ueber) { s.punkte[p] -= vor - s.rest[p]; s.rest[p] = vor; } else { s.rest[p] = nach; s.punkte[p] += wert; }
       if (ueber || aus || ganz || s.darts.length === 3) {
         s.letzte[p] = ueber ? 'überworfen' : vor - s.rest[p]; s.darts = []; s.an = 1 - p;
+        if (s.letzte[p] === 180) s.max[p]++; // Anzahl 180er
         if (aus) {
           s.legs[p]++;
           if (s.legs[p] === (best + 1) / 2) { s.sieger = p; s.an = p; }
