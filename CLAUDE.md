@@ -3,10 +3,11 @@ Website für ein Dartturnier mit 30–40 Spielern und bis 8 Boards. Sprache: Hoc
 
 ## Dateien
 - `turnier.js`: reine Turnierlogik ohne Oberfläche (Spielplan, Tabelle, Setzliste, Board-Belegung, Zeitschätzung)
-- `index.html`: Website (Seiten über `#start`, `#live`, `#gruppen`, `#ko`, `#spielplan`, `#regeln`, `#leitung`, `#beamer`) und Datenspeicher
+- `index.html`: Website (Seiten über `#start`, `#live`, `#board`, `#gruppen`, `#ko`, `#spielplan`, `#regeln`, `#leitung`, `#beamer`) und Datenspeicher
 - `speicher.js`: öffentlicher Speicher über Supabase (Lesen, Schreiben, Anmeldung), nur aktiv mit ausgefüllter `konfig.js`
 - `konfig.js`: Adresse und öffentlicher Schlüssel von Supabase, Link für den QR-Code
 - `supabase.sql`: Tabellen und Zugriffsregeln
+- `rechner.js`: Dart-Rechner ohne Oberfläche (Rest, Überwerfen, Double Out, Legs, Schnitt, Finish-Vorschlag)
 - `qr.js`: QR-Code als SVG, ohne Bibliothek
 - `test.js`: Simulation von 300 Turnieren, Start mit `node test.js`
 - `VEROEFFENTLICHEN.md`: Anleitung für den öffentlichen Link
@@ -23,7 +24,13 @@ Bei Gruppenspielen mit 1 Leg wird das Resultat direkt auf der Board-Karte erfass
 Datum, Beginn, Ort, Startgeld, Kontakt und Text stehen in `S.info`, der Name in `S.name`. Die Leitung bearbeitet sie im Formular `webform()`. Leere Angaben werden nicht angezeigt. «Turnier zurücksetzen» lässt sie stehen.
 
 ## Daten
-Der ganze Stand liegt in einem Dokument (`turnier/aktuell`). Spiele werden daraus abgeleitet, gespeichert sind nur Resultate. Eine Person führt die Resultate: Schreiben zwei gleichzeitig, gewinnt die letzte Speicherung.
+Der ganze Stand liegt in einem Dokument (`turnier/aktuell`). Spiele werden daraus abgeleitet, gespeichert sind nur Resultate. Mit Supabase dürfen mehrere Geräte gleichzeitig Resultate speichern: `speicher.js` schreibt nur auf die zuletzt gelesene Version, bei einem Konflikt überträgt `T.merge()` die eigenen Änderungen auf den neuen Stand. Auf claude.ai gewinnt weiterhin die letzte Speicherung.
+
+## Mein Board
+`#board` zeigt nur das auf dem Gerät gewählte Board mit Dart-Rechner. Die Eingaben liegen bis zum Speichern in `localStorage` (`dart:spiele`). Zählen kann jedes Gerät, speichern nur ein als Leitung angemeldetes.
+
+## Veröffentlichen
+Bei Änderungen an JavaScript-Dateien die Nummer `?v=` in `index.html` erhöhen, sonst mischen Browser alte und neue Dateien.
 
 ## Zwei Betriebsarten
 - `konfig.js` leer: Live-Speicher von claude.ai (`window.claude.use("db")`), nur für angemeldete Personen. Fehlt er, bietet die App den lokalen Modus an.

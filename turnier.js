@@ -77,12 +77,29 @@ const T = (() => {
     S.players = names.map((n, i) => { seen[n] = (seen[n] || 0) + 1; return { id: 'p' + (i + 1), n: seen[n] > 1 ? `${n} (${seen[n]})` : n }; });
     S.groups = Array.from({ length: S.cfg.groups }, () => []);
     shuffle(S.players).forEach((p, i) => S.groups[i % S.cfg.groups].push(p.id));
-    S.phase = 'group'; S.res = {}; S.hold = {}; S.bonus = {}; S.ko = []; S.live = []; return S;
+    S.tid = Math.random().toString(36).slice(2, 10); S.phase = 'group'; S.res = {}; S.hold = {}; S.bonus = {}; S.ko = []; S.live = []; return S;
   };
   const startKo = S => { S.ko = bracket(S, model(S)); S.phase = 'ko'; S.live = []; S.hold = {}; return S; };
   const add = (S, n) => { const id = 'p' + (Math.max(0, ...S.players.map(p => +p.id.slice(1))) + 1); S.players.push({ id, n }); S.groups.reduce((a, b) => b.length < a.length ? b : a).push(id); return S; };
   // Ausbullen: Wer zuerst gewinnt, steht zuoberst; spätere Sieger landen darunter, aber vor den Verlierern
   const bull = (S, id) => { S.bonus[id] = Math.min(1, ...Object.values(S.bonus)) / 2; return S; };
+  // Führt gleichzeitige Änderungen zusammen: überträgt alles, was sich von basis zu mein geändert hat, auf fremd.
+  // null heisst: Dort läuft inzwischen ein anderes Turnier oder eine andere Phase, die eigene Änderung ist hinfällig.
+  const merge = (basis, mein, fremd) => {
+    const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    if (mein.tid !== basis.tid) return clone(mein);
+    if (fremd.tid !== basis.tid || (fremd.phase !== basis.phase && mein.phase === basis.phase)) return null;
+    const out = clone(fremd), nimm = (z, b, m, k) => { if (eq(b?.[k], m?.[k])) return; if (m?.[k] === undefined) delete z[k]; else z[k] = clone(m[k]); };
+    const alle = (a, b) => new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+    for (const k of alle(basis, mein)) {
+      if (['rev', 'w', 'live'].includes(k)) continue;
+      if (['res', 'hold', 'bonus', 'info', 'cfg'].includes(k)) { out[k] ??= {}; for (const x of alle(basis[k], mein[k])) nimm(out[k], basis[k], mein[k], x); }
+      else nimm(out, basis, mein, k);
+    }
+    out.live = Array.from({ length: Math.max(fremd.live.length, mein.live.length) }, (_, i) => (eq(basis.live[i], mein.live[i]) ? fremd : mein).live[i] ?? null);
+    out.rev = Math.max(mein.rev, fremd.rev) + 1;
+    return fill(out);
+  };
   const estimate = (n, c) => {
     const sizes = Array.from({ length: c.groups }, (_, i) => Math.floor(n / c.groups) + (i < n % c.groups ? 1 : 0));
     const games = sizes.reduce((s, x) => s + x * (x - 1) / 2, 0), max = Math.max(...sizes), rounds = max % 2 ? max : max - 1;
@@ -91,6 +108,6 @@ const T = (() => {
     for (let k = c.ko / 2; k >= 1; k /= 2) t += Math.ceil(k / c.boards) * legs(c.koBest);
     return { games, koGames, minutes: Math.round(t * c.min / 5) * 5, sizes };
   };
-  return { clone, empty, suggest, model, matches, table, ranking, open, fill, start, startKo, add, bull, estimate, letter, roundName };
+  return { clone, empty, suggest, model, matches, table, ranking, open, fill, start, startKo, add, bull, merge, estimate, letter, roundName };
 })();
 if (typeof module !== 'undefined') module.exports = T;

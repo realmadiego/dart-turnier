@@ -76,6 +76,18 @@ footer{background:#111214;color:#c9ccd2;padding-block:36px}footer .in{display:fl
 body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}body.bm .top,body.bm footer{display:none}
 @media(max-width:900px){#mb{display:block}#nav{display:none;position:absolute;inset:100% 0 auto;background:#111214;padding:8px 16px 18px;flex-direction:column}#nav.open{display:flex}#nav a{font-size:19px;padding:12px 6px}#nav a[aria-current=page]{box-shadow:none;color:#ff8b98}}
 @media(max-width:820px){body.home #deco svg{width:430px;right:-215px;top:auto;bottom:-190px;translate:0}body.home header{padding-bottom:170px}}
+/* Einzelnes Board mit Dart-Rechner */
+body.brett header,body.brett footer{display:none}body.brett main{padding-block:16px 24px;max-width:900px}
+.bz{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}.bz h1{font-size:28px;margin-right:auto}.bz p{color:var(--mut);width:100%;order:3}
+.wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;margin-top:18px}.wahl button{background:var(--slate);color:#fff;border:0;border-radius:20px;text-align:left;padding:18px;font-weight:500}.wahl button:hover:enabled{background:#34363c}.wahl b{display:block;font-size:26px;font-stretch:108%}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sp{background:var(--soft);border-radius:20px;padding:14px 16px;border:3px solid transparent}.sp.an{background:var(--red);color:#fff}.sp .n{font-weight:700;font-size:19px;line-height:1.2;overflow-wrap:anywhere}.sp .r{font-size:clamp(60px,17vw,112px);font-weight:800;font-stretch:112%;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-block:6px 4px}.sp .i{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px}
+.auf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:48px;margin-block:10px}.auf span{min-width:52px;text-align:center;border:2px solid var(--line);border-radius:10px;padding:6px 8px;font-weight:700;font-size:18px;min-height:43px}.auf p{margin-left:auto;font-size:15px}.auf .z{font-size:30px;min-width:100px}
+.tp{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.tp.s{grid-template-columns:repeat(3,1fr)}.tp button{min-height:52px;padding:4px;font-size:20px;font-weight:700;background:var(--soft);border-color:transparent;touch-action:manipulation}.tp button:hover:enabled{background:var(--line)}.tp .b2{grid-column:span 2;font-size:17px}.tp .m[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tp .pri{background:var(--red);color:#fff}.tp .pri:hover:enabled{background:var(--red2)}
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:4px;margin-top:14px;width:fit-content}.seg button{border:0;background:none;border-radius:10px}.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px #0003}
+.win1{background:var(--ok);color:var(--bg);border-radius:20px;padding:24px;margin-top:12px}.win1 h2{font-size:30px}.win1 p{font-size:19px;margin-block:8px 18px}.win1 button{background:var(--bg);color:var(--ink);border:0;min-height:54px}.win1 button.alt{background:none;color:inherit;border:2px solid currentColor}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.st button{min-height:110px;font-size:22px;background:var(--slate);color:#fff;border:0;overflow-wrap:anywhere}.st button:hover:enabled{background:#34363c}
+@media(max-height:860px){body.brett main{padding-block:10px 12px}.bz{margin-bottom:8px;gap:2px 14px}.sp{padding:9px 14px}.sp .r{font-size:62px}.auf{margin-block:7px}.tp{gap:6px}.tp button{min-height:46px}.seg{margin-top:8px}}
+@media(max-height:700px){.bz p{display:none}.bz h1{font-size:22px}.sp .r{font-size:46px}.sp .n{font-size:16px}.auf{min-height:40px}.tp{gap:5px}.tp button{min-height:44px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="top"><div class="in"><a class="brand" href="#start"><i id="logo" aria-hidden="true" style="display:contents"></i><span id="brand">Dart-Turnier</span></a><button id="mb" aria-expanded="false" aria-controls="nav">Menü</button><nav id="nav" aria-label="Hauptmenü"></nav></div></div>
@@ -84,19 +96,20 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}
 <main class="in" id="view"></main>
 <footer><div class="in"><div><b id="f-name"></b><p id="f-info"></p></div><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav></div></footer>
 <dialog id="dlg"></dialog>
-<script src="turnier.js"></script>
-<script src="qr.js"></script>
-<script src="speicher.js"></script>
-<script src="konfig.js"></script>
+<script src="turnier.js?v=2"></script>
+<script src="rechner.js?v=2"></script>
+<script src="qr.js?v=2"></script>
+<script src="speicher.js?v=2"></script>
+<script src="konfig.js?v=2"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k){try{return JSON.parse(localStorage.getItem('dart:'+k))}catch{return null}},set(k,v){try{localStorage.setItem('dart:'+k,JSON.stringify(v))}catch{}}};
-let S=T.empty(),M=T.model(S),ready=false,edit=false,local=false,ref=null,undo=[],dirty=false,saving=false,base=0,stale=false,page=0,pend=false,cloud=KONFIG.url&&KONFIG.schluessel?Speicher(KONFIG):null,gesperrt=false;
+let S=T.empty(),M=T.model(S),ready=false,edit=false,local=false,ref=null,undo=[],dirty=false,saving=false,base=0,basis=null,stale=false,page=0,pend=false,cloud=KONFIG.url&&KONFIG.schluessel?Speicher(KONFIG):null,gesperrt=false;
 let deko=null;
 const WID=Math.random().toString(36).slice(2,8); // kennzeichnet, welches Gerät einen Stand geschrieben hat
 let me=LS.get('me')||'',q='',D=LS.get('draft')||{names:'',cfg:null,touched:false};
-const VIEWS={start:'Start',live:'Live',gruppen:'Gruppen',ko:'K.-o.-Baum',spielplan:'Spielplan',regeln:'Regeln',leitung:'Leitung',beamer:'Beamer'};
+const VIEWS={start:'Start',live:'Live',board:'Mein Board',gruppen:'Gruppen',ko:'K.-o.-Baum',spielplan:'Spielplan',regeln:'Regeln',leitung:'Leitung',beamer:'Beamer'};
 const TITEL={live:'Live an den Boards',leitung:'Turnierleitung'},W={}; // W: angefangene Angaben zur Website
 const view=()=>{const h=location.hash.slice(1);return Object.hasOwn(VIEWS,h)?h:'start'};
 const nm=id=>id?esc(S.players.find(p=>p.id===id)?.n||'?'):'<i>offen</i>';
@@ -108,16 +121,19 @@ const names=()=>D.names.split(/\n|;|,/).map(s=>s.trim()).filter(Boolean);
 const cfg=()=>{const n=names().length;return{...T.empty().cfg,...S.cfg,...(D.cfg||{}),...(D.touched?{}:T.suggest(n||32))}};
 
 /* Speichern: zuerst auf dem Gerät, dann live. Es läuft immer nur ein Schreibvorgang. */
-const backup=()=>LS.set('state',{S,dirty,base,local});
+const backup=()=>LS.set('state',{S,dirty,base,basis,local});
 async function push(){
   if(local||!ref){backup();status();return}
   if(saving)return;saving=true;status();
   while(dirty){const s=T.clone(S);
-    try{await ref.set(s);base=s.rev;stale=false;if(S.rev===s.rev)dirty=false}catch(e){stale=true;status();if(e?.code==='invalid_argument'||e?.code==='revoked')break;if(e?.code==='verboten'||e?.code==='abgelehnt'){gesperrt=true;edit=false;backup();draw();break}await new Promise(r=>setTimeout(r,4000))}
+    try{await ref.set(s);base=s.rev;basis=s;stale=false;if(S.rev===s.rev)dirty=false}catch(e){if(e?.code==='konflikt'){zusammen(basis||T.empty(),e.stand);draw();continue}
+      stale=true;status();if(e?.code==='invalid_argument'||e?.code==='revoked')break;if(e?.code==='verboten'||e?.code==='abgelehnt'){gesperrt=true;edit=false;backup();draw();break}await new Promise(r=>setTimeout(r,4000))}
     backup()}
   saving=false;status()}
-function change(fn){if(!edit)return;undo.push(T.clone(S));if(undo.length>40)undo.shift();const n=T.clone(S);fn(n);T.fill(n);n.rev=S.rev+1;n.w=WID;S=n;dirty=true;backup();draw();push()}
-function back(){const o=undo.pop();if(!o)return;o.rev=S.rev+1;o.w=WID;S=o;dirty=true;backup();draw();push()}
+// Ein anderes Gerät war schneller: eigene Änderungen auf dessen Stand übertragen
+function zusammen(b,fremd){const n=T.merge(b,S,fremd);if(n){n.w=WID;S=n;dirty=true}else{S=T.clone(fremd);dirty=false}basis=T.clone(fremd);base=fremd.rev}
+function change(fn){if(!edit)return;const vor=T.clone(S),n=T.clone(S);fn(n);T.fill(n);undo.push({vor,nach:T.clone(n)});if(undo.length>40)undo.shift();n.rev=S.rev+1;n.w=WID;S=n;dirty=true;backup();draw();push()}
+function back(){const u=undo.pop();if(!u)return;const o=T.merge(u.nach,u.vor,S);if(!o){draw();return}o.rev=S.rev+1;o.w=WID;S=o;dirty=true;backup();draw();push()}
 function status(){$('#stat').textContent=!ready?'':gesperrt?'Anmeldung abgelaufen. Eingaben sind auf diesem Gerät gesichert, bitte neu anmelden.':local?'Nur auf diesem Gerät gespeichert':stale&&dirty?'Keine Verbindung. Eingaben sind auf diesem Gerät gesichert.':stale?'Verbindung unterbrochen':dirty?'Wird gespeichert …':'Live verbunden'}
 
 /* Bausteine */
@@ -153,7 +169,41 @@ const zeige=k=>k==='datum'?datum():k==='zeit'&&info(k)?info(k)+' Uhr':info(k);
 const link=(k,t)=>`<a href="#${k}">${t}</a>`;
 const out=n=>n>=99?'Double Out in allen Spielen':n===0?'Single Out in allen Spielen':`Single Out, ab ${({4:'Viertelfinal',2:'Halbfinal',1:'Final'})[n]||'der letzten Runden'} Double Out`;
 const webform=()=>`<form id="web" class="web"><h2>Angaben auf der Website</h2><p class="mut" style="margin-top:6px">Sie erscheinen auf der Startseite. Leere Felder werden weggelassen.</p><div class="f"><label>Name des Turniers<input id="w-name" data-web="name" value="${esc(W.name??S.name)}"></label>${INFO.map(([k,t,y])=>`<label>${t}<input id="w-${k}" data-web="${k}" type="${y}" value="${esc(W[k]??info(k))}"></label>`).join('')}</div><label style="margin-top:16px">Über das Turnier<textarea id="w-text" data-web="text" rows="4" style="margin-top:4px">${esc(W.text??info('text'))}</textarea></label><div class="row" style="margin-top:14px"><button class="pri">Angaben speichern</button><span id="w-ok" class="mut" role="status">${Object.keys(W).length?'Noch nicht gespeichert':''}</span></div></form>`;
+// Mein Board: ein Gerät pro Board, mit Dart-Rechner. Die Eingaben bleiben auf dem Gerät, bis das Resultat gespeichert wird.
+let brett=LS.get('brett'),art=LS.get('art')||'dart',mal=1,puffer='',meld='';
+const G=LS.get('spiele')||{},gk=id=>(S.tid||'')+':'+id,merkG=()=>{const k=Object.keys(G);while(k.length>12)delete G[k.shift()];LS.set('spiele',G)};
+const amBrett=()=>{const m=brett!==null&&find(S.live[brett]);return m&&{m,g:G[gk(m.id)]}};
+const stand=({m,g})=>Rechner.spiel({best:m.best,dbl:m.dbl,start:g.start},g.th);
+const boardwahl=()=>`<h1>Mein Board</h1><p class="mut" style="margin-top:8px">An welchem Board spielst du? Dieses Gerät zeigt danach nur noch dieses Board.</p><div class="wahl">${Array.from({length:S.cfg.boards},(_,i)=>{const m=find(S.live[i]);return`<button data-brett="${i}"><b>Board ${i+1}</b>${m?`${nm(m.a)} – ${nm(m.b)}`:'Zurzeit frei'}</button>`}).join('')}</div>`;
+function brettView(){if(brett===null||brett>=S.cfg.boards)return boardwahl();
+  const x=amBrett(),kopf=t=>`<div class="bz"><h1>Board ${brett+1}</h1><button data-brett="">Board wechseln</button><p>${t}</p></div>`;
+  if(!x)return kopf(champ()?'Turnier beendet':'Zurzeit frei')+'<p style="font-size:20px">Sobald ein Spiel für dieses Board bereit ist, erscheint es hier von selbst.</p>';
+  const {m,g}=x,ps=[m.a,m.b],k=kopf(`${m.label}, ${mode(m)}`);
+  if(!g)return k+`<h2>Wer beginnt?</h2><div class="st">${ps.map((p,i)=>`<button data-z="start" data-w="${i}">${nm(p)}</button>`).join('')}</div>`;
+  const s=stand(x),fertig=s.sieger!==null,rest=s.rest[s.an],d=s.darts,zahl=n=>n.toFixed(1).replace('.',',');
+  const feld=i=>`<div class="sp ${s.an===i&&!fertig?'an':''}"><div class="n">${nm(ps[i])}</div><div class="r">${s.rest[i]}</div><div class="i">${m.best>1?`<b>Legs ${s.legs[i]}</b>`:''}<span>Schnitt ${zahl(s.schnitt[i])}</span>${s.letzte[i]!==null?`<span>Zuletzt ${s.letzte[i]}</span>`:''}</div></div>`;
+  const sc=`<div class="sc">${feld(0)}${feld(1)}</div>`;
+  if(fertig){const l=1-s.sieger,mitRest=m.ph==='g'&&m.best===1&&S.cfg.rest;return k+sc+`<div class="win1"><h2>${nm(ps[s.sieger])} gewinnt${m.best>1?` ${s.legs[s.sieger]}:${s.legs[l]}`:''}</h2><p>${mitRest?`Rest von ${nm(ps[l])}: <b>${s.rest[l]}</b>. `:''}${edit?'':'Bitte melde dieses Resultat der Turnierleitung. Speichern kann nur ein angemeldetes Gerät.'}</p><div class="row">${edit?'<button data-z="save">Resultat speichern</button>':''}<button class="alt" data-z="zurueck">Letzte Eingabe zurück</button></div></div>`}
+  const w=Rechner.weg(rest,3-d.length,m.dbl),tip=w.length?`<p>Zum Beenden: <b>${w.join(', ')}</b></p>`:m.dbl&&rest<=170?'<p>Kein Finish in dieser Aufnahme</p>':'',ein=art==='dart'||d.length;
+  const info=meld?`<p class="tie" role="alert">${meld}</p>`:tip;
+  return k+sc+(ein?`<div class="auf">${[0,1,2].map(i=>`<span>${d[i]?Rechner.name(d[i].v,d[i].m):''}</span>`).join('')}${info}</div><div class="tp"><button class="m b2" data-z="mal" data-w="2" aria-pressed="${mal===2}">Double</button><button data-z="wurf" data-w="0" aria-label="Kein Treffer">0</button><button class="m b2" data-z="mal" data-w="3" aria-pressed="${mal===3}">Triple</button>${Array.from({length:20},(_,i)=>`<button data-z="wurf" data-w="${i+1}">${Rechner.name(i+1,mal)}</button>`).join('')}<button data-z="wurf" data-w="25">25</button><button class="b2" data-z="wurf" data-w="50">Bull (50)</button><button class="b2" data-z="zurueck" ${g.th.length?'':'disabled'}>Zurück</button></div>`
+  :`<div class="auf"><span class="z">${puffer||'0'}</span>${info}</div><div class="tp s">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-z="ziffer" data-w="${n}">${n}</button>`).join('')}<button data-z="${puffer?'loesch':'zurueck'}" ${puffer||g.th.length?'':'disabled'}>${puffer?'Löschen':'Zurück'}</button><button data-z="ziffer" data-w="0">0</button><button class="pri" data-z="ok">Eingeben</button><button data-z="bust" style="grid-column:1/-1">Überworfen</button></div>`)
+  +`<div class="row"><div class="seg" role="group" aria-label="Art der Eingabe"><button data-z="art" data-w="dart" aria-pressed="${!!ein}">Pro Dart</button><button data-z="art" data-w="summe" aria-pressed="${!ein}" ${d.length?'disabled':''}>Pro Aufnahme (3 Darts)</button></div></div>`}
+const Z={
+start(w,m){G[gk(m.id)]={start:+w,th:[]};wach()},
+mal(w){mal=mal===+w?1:+w},
+wurf(w,m,g,s){const v=+w;g.th.push(v===50?{v:25,m:2}:{v,m:v===0||v===25?1:mal});mal=1},
+ziffer(w){if(puffer.length<3)puffer=String(+(puffer+w))},loesch(){puffer=''},
+ok(w,m,g,s){const p=+puffer;meld=Rechner.pruefe(p,s.rest[s.an],m.dbl);if(!meld)g.th.push({s:p});puffer=''},
+bust(w,m,g){g.th.push({b:1});puffer=''},zurueck(w,m,g){g.th.pop();puffer='';mal=1},art(w){art=w;LS.set('art',w);puffer='';mal=1},
+save(w,m,g,s){const ps=[m.a,m.b],l=1-s.sieger,id=m.id;if(!edit||s.sieger===null)return;delete G[gk(id)];merkG();change(t=>{t.res[id]={w:ps[s.sieger],l:ps[l],wl:s.legs[s.sieger],ll:s.legs[l],rest:m.ph==='g'&&m.best===1&&t.cfg.rest?s.rest[l]:0,t:Date.now()};delete t.hold[id]});return true}};
+function tippe(z,w){const x=amBrett();if(!x||!Object.hasOwn(Z,z)||(z!=='start'&&!x.g))return;meld='';const fertig=Z[z](w,x.m,x.g,x.g&&stand(x));merkG();if(!fertig)draw();$(`[data-z="${z}"]${w===undefined?'':`[data-w="${w}"]`}`)?.focus({preventScroll:true})}
+// Bildschirm am Board nicht einschlafen lassen
+let sperre=null;const wach=()=>{if(view()==='board'&&!document.hidden&&(!sperre||sperre.released))navigator.wakeLock?.request('screen').then(l=>{sperre=l}).catch(()=>{})};
+document.addEventListener('visibilitychange',wach);
+addEventListener('keydown',e=>{if(view()!=='board'||art!=='summe'||dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;if(/^\d$/.test(e.key))tippe('ziffer',e.key);else if(e.key==='Enter'&&puffer){e.preventDefault();tippe('ok')}else if(e.key==='Backspace'){e.preventDefault();tippe('loesch')}});
 const V={
+board(){return S.phase==='setup'?emptyView():brettView()},
 start(){const c=S.cfg,lauf=S.phase!=='setup',f=INFO.filter(([k])=>zeige(k)),lv=S.live.map((x,i)=>[x,i]).filter(x=>x[0]);
   return (champ()?banner():'')+(lv.length?`<section><div class="head"><h2>Jetzt an den Boards</h2>${link('live','Alle Spiele und Resultate')}</div><div class="boards">${lv.slice(0,4).map(([x,i])=>board(x,i)).join('')}</div></section>`:'')
   +(f.length?`<section><h2 style="margin-bottom:20px">Auf einen Blick</h2><dl class="facts">${f.map(([k,t])=>`<div><dt>${t}</dt><dd>${esc(zeige(k))}</dd></div>`).join('')}</dl></section>`:edit?`<section class="me"><h3>Datum und Ort fehlen noch</h3><p style="margin:8px 0 16px">Trage die Angaben ein, damit sie hier auf der Startseite stehen. Diesen Hinweis siehst nur du.</p><button class="pri" data-go="leitung">Angaben eintragen</button></section>`:'')
@@ -162,7 +212,7 @@ start(){const c=S.cfg,lauf=S.phase!=='setup',f=INFO.filter(([k])=>zeige(k)),lv=S
 regeln(){const c=S.cfg,rest=c.rest&&c.grpBest===1;return`<div class="rules"><section><h2>Gruppenphase</h2><ul><li>501 Single Out, ${c.grpBest===1?'1 Leg':'Best of '+c.grpBest}</li><li>In der Gruppe spielt jeder gegen jeden.</li>${rest?'<li>Nach jedem Spiel werden die Restpunkte des Verlierers notiert.</li>':''}<li>Wer nicht antritt, verliert${rest?' mit 501 Restpunkten':' das Spiel'}.</li></ul></section><section style="margin:0"><h2>K.-o.-Phase</h2><ul><li>501, ${c.koBest===1?'1 Leg':'Best of '+c.koBest}</li><li>${out(c.dbl)}</li><li>Wer verliert, scheidet aus.</li>${c.bronze?'<li>Die Verlierer der Halbfinals spielen um Platz 3.</li>':''}</ul></section><section style="margin:0"><h2>Rangliste bei Gleichstand</h2><ol><li>Anzahl Siege</li>${c.grpBest>1?'<li>Leg-Differenz</li>':''}<li>Direktbegegnung</li>${rest?'<li>Weniger Restpunkte</li>':''}<li>Ausbullen</li></ol></section><section style="margin:0"><h2>Board-Einteilung</h2><ul><li>Sobald ein Board frei wird, erscheint dort das nächste Spiel.</li><li>Niemand wird an zwei Boards gleichzeitig eingeteilt.</li><li>Unter ${link('live','Live')} siehst du mit deinem Namen, wann du spielst.</li></ul></section></div>`},
 live(){if(S.phase==='setup')return emptyView();const last=T.matches(S,M).filter(m=>m.r).sort((a,b)=>(b.r.t||0)-(a.r.t||0)).slice(0,5);
   const box=`<div class="me"><label for="me">Mein nächstes Spiel</label><select id="me"><option value="">Name wählen</option>${[...S.players].sort((a,b)=>a.n.localeCompare(b.n,'de')).map(p=>`<option value="${p.id}" ${p.id===me?'selected':''}>${esc(p.n)}</option>`).join('')}</select>${mine()}</div>`;
-  return banner()+(edit?'':`<section>${box}</section>`)+`<section><h2 style="margin-bottom:12px">An den Boards</h2><div class="boards">${S.live.map((x,i)=>board(x,i,true)).join('')}</div></section><section class="${edit?'two':''}"><div><h2>Nächste Spiele</h2><ul>${nextList(8)}</ul>${last.length?`<h2 style="margin-top:30px">Letzte Resultate</h2><ul>${last.map(m=>`<li><span>${m.label}</span><b>${nm(m.r.w)} schlägt ${nm(m.r.l)}</b><span>${m.r.rest?'Rest '+m.r.rest:m.r.wl+':'+m.r.ll}</span></li>`).join('')}</ul>`:''}</div>${edit?`<div>${box}</div>`:''}</section>`},
+  return banner()+(edit?'':`<section>${box}</section>`)+`<section><div class="head" style="margin-bottom:12px"><h2>An den Boards</h2>${link('board','Mein Board mit Dart-Rechner')}</div><div class="boards">${S.live.map((x,i)=>board(x,i,true)).join('')}</div></section><section class="${edit?'two':''}"><div><h2>Nächste Spiele</h2><ul>${nextList(8)}</ul>${last.length?`<h2 style="margin-top:30px">Letzte Resultate</h2><ul>${last.map(m=>`<li><span>${m.label}</span><b>${nm(m.r.w)} schlägt ${nm(m.r.l)}</b><span>${m.r.rest?'Rest '+m.r.rest:m.r.wl+':'+m.r.ll}</span></li>`).join('')}</ul>`:''}</div>${edit?`<div>${box}</div>`:''}</section>`},
 gruppen(){if(S.phase==='setup')return emptyView();const x=S.cfg.ko%S.groups.length,d=Math.floor(S.cfg.ko/S.groups.length);return(S.phase==='group'?banner():'')+`<p class="mut" style="margin-bottom:20px;max-width:75ch">Grün markierte Ränge kommen weiter${x?`, dazu die ${x} besten auf Rang ${d+1}`:''}. Bei Gleichstand zählt ${S.cfg.grpBest>1?'die Leg-Differenz, dann ':''}die Direktbegegnung${S.cfg.rest&&S.cfg.grpBest===1?', dann weniger Restpunkte (Punkte, die in verlorenen Legs übrig blieben), zuletzt Ausbullen':''}.</p><div class="grid">${S.groups.map((_,i)=>group(i,true)).join('')}</div>`},
 ko(){if(S.phase==='setup')return emptyView();if(S.phase==='group'){const n=M.g.filter(m=>!m.r).length;return banner()||`<h2>Der Turnierbaum folgt nach den Gruppen</h2><p style="margin-top:10px">Noch ${n} ${n===1?'Gruppenspiel':'Gruppenspiele'}. Danach spielen die besten ${S.cfg.ko} im K.-o. weiter.</p>`}return banner()+tree()},
 spielplan(){if(S.phase==='setup')return emptyView();return`<label for="q">Spieler suchen</label><input id="q" value="${esc(q)}" placeholder="Name" style="max-width:360px" autocomplete="off"><ul id="list"></ul>`},
@@ -188,14 +238,14 @@ function manage(){return banner()+`<div class="form"><div><h2>Spieler</h2><p cla
 function list(){const el=$('#list');if(!el)return;const f=q.trim().toLowerCase(),n=id=>(S.players.find(p=>p.id===id)?.n||'').toLowerCase();
   el.innerHTML=[...M.k,...M.g].filter(m=>!f||n(m.a).includes(f)||n(m.b).includes(f)).map(m=>{const b=onBoard(m),can=edit&&m.a&&m.b&&(m.ph==='k'||S.phase==='group');const s=m.r?`${score(m,m.a)}:${score(m,m.b)}${m.r.rest?', Rest '+m.r.rest:''}`:b>=0?`Board ${b+1}`:'offen';return line(m,can?`<button data-res="${m.id}">${s}</button>`:s)}).join('')||'<li><span></span><b class="mut">Kein Spiel gefunden</b></li>'}
 
-function draw(){M=T.model(S);const v=view(),bm=v==='beamer';document.body.classList.toggle('bm',bm);
+function draw(){M=T.model(S);const v=view(),bm=v==='beamer';document.body.classList.toggle('brett',v==='board'&&S.phase!=='setup'&&ready);document.body.classList.toggle('bm',bm);
   const home=v==='start';document.body.classList.toggle('home',home);if(deko!==home){deko=home;$('#deco').innerHTML=dartboard(!home)}
   $('#brand').textContent=$('#f-name').textContent=S.name;$('#ttl').textContent=home?S.name:TITEL[v]||VIEWS[v];$('#when').textContent=home?[datum(),info('ort')].filter(Boolean).join(', '):'';$('#stat').hidden=home&&!gesperrt;
-  $('#f-info').textContent=[datum(),zeige('zeit'),info('ort')].filter(Boolean).join(', ');$('#cta').innerHTML=home&&ready?(S.phase==='setup'?link('regeln','Modus und Regeln'):link('live',champ()?'Resultate ansehen':'Live verfolgen')+link(S.phase==='ko'?'ko':'gruppen',S.phase==='ko'?'Zum K.-o.-Baum':'Zu den Gruppen')):'';
+  $('#f-info').textContent=[datum(),zeige('zeit'),info('ort')].filter(Boolean).join(', ');$('#cta').innerHTML=home&&ready?(S.phase==='setup'?link('regeln','Modus und Regeln'):link('live',champ()?'Resultate ansehen':'Live verfolgen')+(champ()?'':link('board','Mein Board'))+link(S.phase==='ko'?'ko':'gruppen',S.phase==='ko'?'Zum K.-o.-Baum':'Zu den Gruppen')):'';
   $('#ph').textContent=home&&ready&&S.phase==='setup'?'':!ready?'Wird geladen …':S.phase==='setup'?'In Vorbereitung':champ()?'Turnier beendet':(S.phase==='group'?'Gruppenphase, ':'K.-o.-Phase, ')+`${T.matches(S,M).filter(m=>m.r).length} von ${T.matches(S,M).length} Spielen gespielt`;
   {const all=T.matches(S,M);$('#bar').hidden=!ready||home||v==='regeln'||S.phase==='setup';$('#bar i').style.width=(all.length?all.filter(m=>m.r).length/all.length*100:0)+'%'}
   const nav=k=>`<a href="#${k}" data-go="${k}" ${k===v?'aria-current="page"':''}>${VIEWS[k]}</a>`;
-  $('#nav').innerHTML=['start','live','gruppen','ko','spielplan','regeln',...(edit||gesperrt?['leitung']:[])].map(nav).join('');
+  $('#nav').innerHTML=['start','live','board','gruppen','ko','spielplan','regeln',...(edit||gesperrt?['leitung']:[])].map(nav).join('');
   $('#f-nav').innerHTML=[...(edit||cloud?['leitung']:[]),'beamer'].map(k=>link(k,VIEWS[k]==='Beamer'?'Beamer-Ansicht':edit?'Turnierleitung':'Anmeldung Leitung')).join('');
   $('#view').innerHTML=ready?V[v]():'';list();status()}
 // Live-Änderungen warten, solange jemand in einem Feld ist
@@ -224,6 +274,8 @@ full(){(document.fullscreenElement?document.exitFullscreen():document.documentEl
 logout(){cloud.logout();location.reload()},
 local(){local=true;edit=true;gesperrt=false;ready=true;const b=LS.get('state');if(b?.local&&b.S)S=b.S;$('#note').hidden=true;draw()}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.z){tippe(d.z,d.w);return}
+  if(d.brett!==undefined){brett=d.brett===''?null:+d.brett;LS.set('brett',brett);puffer=meld='';mal=1;wach();draw();scrollTo(0,0);return}
   if(d.win){const f=b.closest('form');(R[f.dataset.q]??={}).w=d.win;f.querySelectorAll('.win').forEach(x=>x.setAttribute('aria-pressed',x===b));f.querySelector('.er').textContent='';f.querySelector('[data-rest]').focus();return}
   if(d.go)go(d.go);else if(d.res)result(d.res);else if(d.act)A[d.act]();else if(d.hold)change(s=>{s.hold[d.hold]=Math.max(0,...Object.values(s.hold))+1;s.live=s.live.map(x=>x===d.hold?null:x)});
   else if(d.up)change(s=>T.bull(s,d.up))});
@@ -263,10 +315,10 @@ async function boot(){draw();const slow=setTimeout(()=>{if(!ready){$('#ph').text
   if(local)return;
   ref.onSnapshot(s=>{if(local||s.metadata.fromCache&&!s.exists)return;const r=s.exists?T.clone(s.data()):T.empty();
     if(!s.metadata.fromCache){clearTimeout(slow);$('#note').hidden=true;if(!dirty)stale=false;
-      if(!ready&&edit){const b=LS.get('state');if(b?.dirty&&!b.local&&b.base===r.rev&&b.S.rev>r.rev){S=b.S;base=b.base;dirty=true;ready=true;draw();push();return}}}
+      if(!ready&&edit){const b=LS.get('state');if(b?.dirty&&!b.local&&(b.base===r.rev?b.S.rev>r.rev:b.basis)){S=b.S;if(b.base===r.rev){base=b.base;basis=r;dirty=true}else zusammen(b.basis,r);ready=true;draw();push();return}}}
     if(s.metadata.hasPendingWrites||dirty||(ready&&r.rev===S.rev&&r.w===S.w&&!s.metadata.fromCache)){status();return}
     if(s.metadata.fromCache&&ready)return;
-    const first=!ready;if(!s.metadata.fromCache||!edit)ready=true;S=r;base=r.rev;if(ready)first?draw():soft()},
+    const first=!ready;if(!s.metadata.fromCache||!edit)ready=true;S=r;base=r.rev;basis=T.clone(r);if(ready)first?draw():soft()},
   ()=>{clearTimeout(slow);stale=true;status();if(!ready)offline('Die Live-Daten konnten nicht geladen werden.')})}
 Object.assign(R,window.claude?.hot?.data?.R);Object.assign(W,window.claude?.hot?.data?.W);window.claude?.hot?.snapshot?.(()=>({R,W}));$('#logo').innerHTML=dartboard();
 boot();

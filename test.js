@@ -14,3 +14,23 @@ let S=T.empty();S.players=[1,2,3].map(i=>({id:'p'+i,n:''+i}));S.groups=[['p1','p
 Object.values(S.res).forEach(r=>{r.rest=40});const rows=()=>T.table(S,T.model(S),0);A(rows().every(x=>x.tie));T.bull(S,'p2');T.bull(S,'p3');A.deepEqual(rows().map(x=>x.id),['p2','p3','p1']);A(rows().every(x=>!x.tie));
 // QR-Code: Grösse je nach Länge, zu lange Adressen werden abgelehnt
 const QR=require('./qr.js');A.equal(QR.matrix('https://a.ch/').length,21);A.equal(QR.matrix('x'.repeat(213)).length,57);A.equal(QR.matrix('x'.repeat(214)),null);console.log('Ausbullen und QR ok');
+// Dart-Rechner
+const R=require('./rechner.js'),d=(v,m=1)=>({v,m}),sp=(l,o)=>R.spiel({best:1,dbl:false,start:0,...o},l);
+let x=sp([d(20,3),d(20,3),d(20,3),{s:100}]);A.deepEqual([x.rest,x.an,x.letzte,x.schnitt],[[321,401],0,[180,100],[180,100]]);
+const bis=r=>[{s:180},{s:0},{s:180},{s:41},{s:141-r},{s:0}]; // Spieler 0 steht auf r, Spieler 1 auf 460
+x=sp([...bis(40),d(20),d(20)]);A.deepEqual([x.sieger,x.rest],[0,[0,460]]);
+x=sp([...bis(40),d(20),d(20)],{dbl:true});A.deepEqual([x.sieger,x.rest[0],x.an,x.letzte[0]],[null,40,1,'überworfen']);
+x=sp([...bis(40),d(20,2)],{dbl:true});A.equal(x.sieger,0);x=sp([...bis(50),d(25,2)],{dbl:true});A.equal(x.sieger,0);
+x=sp([...bis(40),d(19),d(20)],{dbl:true});A.deepEqual([x.rest[0],x.an],[40,1]);x=sp([...bis(10),d(5),d(6)]);A.deepEqual([x.rest[0],x.an],[10,1]);
+x=sp([...bis(40),{s:40}],{best:3});A.deepEqual([x.sieger,x.legs,x.rest,x.an,x.neuesLeg],[null,[1,0],[501,501],1,true]);
+A.deepEqual(R.weg(170,3,true),['T20','T20','Bull']);A.deepEqual(R.weg(169,3,true),[]);A.deepEqual(R.weg(180,3,false),['T20','T20','T20']);A.deepEqual(R.weg(40,2,true),['D20']);
+A(R.pruefe(179,501,false));A(R.pruefe(181,501,false));A(R.pruefe(169,169,true));A.equal(R.pruefe(170,170,true),'');A.equal(R.pruefe(0,501,false),'');
+for(let r=2;r<=170;r++)for(const dbl of[true,false]){const w=R.weg(r,3,dbl);if(w.length)A.equal(w.reduce((s,t)=>s+(t==='Bull'?50:{D:2,T:3}[t[0]]?{D:2,T:3}[t[0]]*t.slice(1):+t),0),r)}
+// Acht Boards speichern gleichzeitig vom selben Stand aus: kein Resultat geht verloren
+let B=T.empty();T.fill(T.start(Object.assign(B,{cfg:{...B.cfg,boards:8}}),Array.from({length:32},(_,i)=>'S'+i)));let srv=T.clone(B);const lv=B.live.slice();
+lv.forEach((id,i)=>{const m=T.clone(B),g=T.model(B).g.find(q=>q.id===id);m.res[id]={w:g.a,l:g.b,wl:1,ll:0,rest:i+1};T.fill(m);srv=T.merge(B,m,srv)});
+A.deepEqual(Object.keys(srv.res).sort(),lv.slice().sort());A.equal(srv.live.filter(Boolean).length,new Set(srv.live.filter(Boolean)).size);
+{const M=T.model(srv),p=srv.live.filter(Boolean).flatMap(id=>{const m=M.g.find(q=>q.id===id);return[m.a,m.b]});A.equal(new Set(p).size,p.length)}
+// Rückgängig nimmt nur die eigene Änderung zurück, Veraltetes aus einem alten Turnier wird verworfen
+{const n=T.clone(srv);n.res[lv[0]].rest=99;const u=T.merge(n,srv,Object.assign(T.clone(n),{res:{...n.res,neu:{w:1}}}));A.equal(u.res[lv[0]].rest,srv.res[lv[0]].rest);A(u.res.neu)}
+A.equal(T.merge(B,srv,T.start(T.clone(B),['a','b','c','d'])),null);console.log('Rechner und gleichzeitiges Speichern ok');

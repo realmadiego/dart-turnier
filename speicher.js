@@ -41,8 +41,13 @@ const Speicher = (K, { takt = 3000 } = {}) => {
     async set(stand) {
       schreibt++;
       try {
-        const z = await ruf(PFAD + '&select=version', { method: 'PATCH', token: await token(), headers: { Prefer: 'return=representation' }, body: JSON.stringify({ stand }) });
-        if (!z.length) throw fehler('verboten'); // Zugriffsregel hat die Zeile ausgeblendet
+        const z = await ruf(PFAD + '&select=version&version=eq.' + version, { method: 'PATCH', token: await token(), headers: { Prefer: 'return=representation' }, body: JSON.stringify({ stand }) });
+        if (!z.length) {
+          // Entweder war ein anderes Gerät schneller, oder die Zugriffsregel hat die Zeile ausgeblendet
+          const [n] = await ruf(PFAD + '&select=stand,version');
+          if (!n || n.version === version) throw fehler('verboten');
+          version = n.version; letzter = n.stand; throw Object.assign(fehler('konflikt'), { stand: n.stand });
+        }
         version = z[0].version; letzter = stand;
       } finally { schreibt--; runde++; }
     },

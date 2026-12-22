@@ -15,5 +15,6 @@ Zuschauer öffnen den Link oder scannen den QR-Code am Beamer. Nur die Leitung m
 
 Gut zu wissen:
 - Die Namen der Spieler sind für alle sichtbar, die den Link haben.
-- Eine Person führt die Resultate. Schreiben zwei gleichzeitig, gewinnt die letzte Speicherung.
+- Mehrere angemeldete Geräte können gleichzeitig Resultate speichern, zum Beispiel eines pro Board.
+- Wer als Leitung angemeldet ist, darf alles, auch das Turnier zurücksetzen. Melde nur Geräte an, die du im Blick hast.
 - Gratis-Projekte pausieren bei Supabase nach längerer Inaktivität. Öffne das Projekt am Vortag und prüfe, ob es läuft.
