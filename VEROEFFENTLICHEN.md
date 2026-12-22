@@ -1,0 +1,19 @@
+# Öffentlicher Link ohne Login
+
+Zuschauer öffnen den Link oder scannen den QR-Code am Beamer. Nur die Leitung meldet sich an.
+
+1. **Supabase-Projekt anlegen** auf supabase.com, am besten mit Region Zürich oder Frankfurt.
+2. **Tabellen anlegen:** Im SQL-Editor den Inhalt von `supabase.sql` einfügen und ausführen.
+3. **Konto für die Leitung anlegen:** Unter Authentication einen Benutzer mit E-Mail und Passwort hinzufügen und als bestätigt markieren. Danach im SQL-Editor freischalten:
+   ```sql
+   insert into public.leitung select id from auth.users where email = 'DEINE@ADRESSE.ch';
+   ```
+   Kommt später jemand dazu, wiederholst du diesen Schritt.
+4. **Schlüssel eintragen:** In `konfig.js` die Projekt-Adresse und den öffentlichen Schlüssel («anon» oder «publishable») eintragen. Der Schlüssel «service_role» oder «secret» darf nie in diese Datei, denn er umgeht alle Regeln.
+5. **GitHub Pages einschalten:** Die Änderung an `konfig.js` ins Repository speichern. Dann im Repository unter Settings → Pages als Quelle «Deploy from a branch» wählen, Branch `main`, Ordner `/ (root)`. Im Gratis-Konto geht das nur, wenn das Repository öffentlich ist. Nach wenigen Minuten zeigt GitHub dort die Adresse an. Jede Änderung auf `main` erscheint danach von selbst.
+6. **Vor dem Turnier ausprobieren:** Unter «Leitung» anmelden, 32 Testspieler einfügen, starten und am Handy ohne Anmeldung mitschauen. Danach «Turnier zurücksetzen».
+
+Gut zu wissen:
+- Die Namen der Spieler sind für alle sichtbar, die den Link haben.
+- Eine Person führt die Resultate. Schreiben zwei gleichzeitig, gewinnt die letzte Speicherung.
+- Gratis-Projekte pausieren bei Supabase nach längerer Inaktivität. Öffne das Projekt am Vortag und prüfe, ob es läuft.

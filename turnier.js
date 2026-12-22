@@ -1,0 +1,96 @@
+/* Turnierlogik ohne Oberfläche und ohne Datenspeicher. */
+const T = (() => {
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const DEF = { boards: 7, groups: 8, ko: 16, grpBest: 1, rest: true, koBest: 3, dbl: 2, bronze: false, min: 8 };
+  const empty = () => ({ v: 1, rev: 0, name: 'Dart-Turnier', cfg: { ...DEF }, players: [], phase: 'setup', groups: [], res: {}, live: [], hold: {}, bonus: {}, ko: [], test: false });
+  const suggest = n => {
+    let ko = 2; while (ko * 2 <= n * 0.6 && ko < 32) ko *= 2;
+    return { groups: Math.max(1, Math.min(8, Math.floor(n / 4))), ko: Math.min(ko, 16) };
+  };
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // Jeder gegen jeden, als Runden
+  const roundRobin = ids => {
+    const a = [...ids], out = []; if (a.length % 2) a.push(null);
+    for (let r = 0; r < a.length - 1; r++) {
+      const round = [];
+      for (let i = 0; i < a.length / 2; i++) { const x = a[i], y = a[a.length - 1 - i]; if (x && y) round.push(r % 2 ? [y, x] : [x, y]); }
+      out.push(round); a.splice(1, 0, a.pop());
+    }
+    return out;
+  };
+  const roundName = n => ({ 1: 'Final', 2: 'Halbfinal', 4: 'Viertelfinal', 8: 'Achtelfinal', 16: 'Sechzehntelfinal' })[n] || 'K.-o.-Runde';
+  const letter = i => String.fromCharCode(65 + i);
+  // Alle Spiele werden aus Gruppen, Setzliste und Resultaten abgeleitet
+  const model = S => {
+    const mark = m => { const r = S.res[m.id]; m.r = r && m.a && m.b && ((r.w === m.a && r.l === m.b) || (r.w === m.b && r.l === m.a)) ? r : null; return m; };
+    const per = S.groups.map(roundRobin), g = [], k = [];
+    for (let r = 0; r < Math.max(0, ...per.map(p => p.length)); r++) per.forEach((p, gi) => (p[r] || []).forEach(([a, b]) =>
+      g.push(mark({ id: `g${gi}_${[a, b].sort().join('_')}`, ph: 'g', gi, a, b, best: S.cfg.grpBest, dbl: false, label: 'Gruppe ' + letter(gi) }))));
+    const rounds = [];
+    if (S.ko.length) {
+      let slots = S.ko;
+      while (slots.length > 1) {
+        const n = slots.length / 2, round = [];
+        for (let i = 0; i < n; i++) round.push(mark({ id: `k${n}_${i}`, ph: 'k', n, a: slots[2 * i], b: slots[2 * i + 1], best: S.cfg.koBest, dbl: n <= S.cfg.dbl, label: roundName(n) }));
+        rounds.push(round); slots = round.map(m => m.r ? m.r.w : null);
+      }
+      const semi = rounds.find(r => r[0].n === 2);
+      const third = S.cfg.bronze && semi ? mark({ id: 'k3', ph: 'k', n: 1, a: semi[0].r?.l || null, b: semi[1].r?.l || null, best: S.cfg.koBest, dbl: S.cfg.dbl >= 1, label: 'Spiel um Platz 3' }) : null;
+      rounds.forEach(r => { if (r[0].n === 1 && third) k.push(third); k.push(...r); });
+      return { g, k, rounds, third };
+    }
+    return { g, k, rounds, third: null };
+  };
+  const matches = (S, M) => S.phase === 'ko' ? M.k : M.g;
+  const table = (S, M, gi) => {
+    const rows = S.groups[gi].map((id, i) => ({ id, i, gi, p: 0, w: 0, d: 0, rest: 0, h: 0, bonus: S.bonus[id] || 0 }));
+    const by = Object.fromEntries(rows.map(r => [r.id, r])), ms = M.g.filter(m => m.gi === gi && m.r);
+    ms.forEach(({ r }) => { const w = by[r.w], l = by[r.l]; w.p++; l.p++; w.w++; w.d += r.wl - r.ll; l.d -= r.wl - r.ll; l.rest += r.rest || 0; });
+    const same = (a, b) => a.w === b.w && a.d === b.d;
+    rows.forEach(x => { x.h = ms.filter(({ r }) => r.w === x.id && same(by[r.l], x)).length; });
+    const cmp = (a, b) => b.w - a.w || b.d - a.d || b.h - a.h || (S.cfg.rest ? a.rest - b.rest : 0) || b.bonus - a.bonus;
+    rows.sort((a, b) => cmp(a, b) || a.i - b.i);
+    rows.forEach((x, i) => { x.pos = i; x.tie = x.p > 0 && [rows[i - 1], rows[i + 1]].some(y => y && y.p && cmp(x, y) === 0); });
+    return rows;
+  };
+  const ranking = (S, M) => S.groups.flatMap((_, gi) => table(S, M, gi)).sort((a, b) =>
+    a.pos - b.pos || b.w / (b.p || 1) - a.w / (a.p || 1) || b.d / (b.p || 1) - a.d / (a.p || 1) || a.rest / (a.p || 1) - b.rest / (b.p || 1) || a.gi - b.gi);
+  const seedOrder = n => { let a = [1]; while (a.length < n) { const L = a.length * 2 + 1; a = a.flatMap(x => [x, L - x]); } return a; };
+  const bracket = (S, M) => {
+    const q = ranking(S, M).slice(0, S.cfg.ko), pairs = [], o = seedOrder(q.length);
+    for (let i = 0; i < o.length; i += 2) pairs.push([q[o[i] - 1], q[o[i + 1] - 1]]);
+    // Gruppengegner in der ersten Runde trennen
+    pairs.forEach(p => { if (p[0].gi !== p[1].gi) return; const s = pairs.find(x => x !== p && x[1].gi !== p[0].gi && p[1].gi !== x[0].gi); if (s) [p[1], s[1]] = [s[1], p[1]]; });
+    return pairs.flat().map(x => x.id);
+  };
+  const open = (S, M) => matches(S, M).filter(m => !m.r && m.a && m.b).map((m, i) => [m, i]).sort((x, y) => (S.hold[x[0].id] || 0) - (S.hold[y[0].id] || 0) || x[1] - y[1]).map(x => x[0]);
+  // Freie Boards mit dem nächsten Spiel belegen; niemand spielt doppelt
+  const fill = S => {
+    if (S.phase === 'setup') { S.live = []; return S; }
+    const o = open(S, model(S)), busy = new Set(), used = new Set(), live = [];
+    for (let i = 0; i < S.cfg.boards; i++) { const m = o.find(x => x.id === S.live[i]); live[i] = null; if (m && !busy.has(m.a) && !busy.has(m.b)) { live[i] = m.id; busy.add(m.a).add(m.b); used.add(m.id); } }
+    for (let i = 0; i < S.cfg.boards; i++) if (!live[i]) { const m = o.find(x => !used.has(x.id) && !busy.has(x.a) && !busy.has(x.b)); if (m) { live[i] = m.id; busy.add(m.a).add(m.b); used.add(m.id); } }
+    S.live = live; return S;
+  };
+  const start = (S, names) => {
+    const seen = {};
+    S.players = names.map((n, i) => { seen[n] = (seen[n] || 0) + 1; return { id: 'p' + (i + 1), n: seen[n] > 1 ? `${n} (${seen[n]})` : n }; });
+    S.groups = Array.from({ length: S.cfg.groups }, () => []);
+    shuffle(S.players).forEach((p, i) => S.groups[i % S.cfg.groups].push(p.id));
+    S.phase = 'group'; S.res = {}; S.hold = {}; S.bonus = {}; S.ko = []; S.live = []; return S;
+  };
+  const startKo = S => { S.ko = bracket(S, model(S)); S.phase = 'ko'; S.live = []; S.hold = {}; return S; };
+  const add = (S, n) => { const id = 'p' + (Math.max(0, ...S.players.map(p => +p.id.slice(1))) + 1); S.players.push({ id, n }); S.groups.reduce((a, b) => b.length < a.length ? b : a).push(id); return S; };
+  // Ausbullen: Wer zuerst gewinnt, steht zuoberst; spätere Sieger landen darunter, aber vor den Verlierern
+  const bull = (S, id) => { S.bonus[id] = Math.min(1, ...Object.values(S.bonus)) / 2; return S; };
+  const estimate = (n, c) => {
+    const sizes = Array.from({ length: c.groups }, (_, i) => Math.floor(n / c.groups) + (i < n % c.groups ? 1 : 0));
+    const games = sizes.reduce((s, x) => s + x * (x - 1) / 2, 0), max = Math.max(...sizes), rounds = max % 2 ? max : max - 1;
+    const legs = b => b === 1 ? 1 : b === 3 ? 2.5 : 4;
+    let t = Math.max(Math.ceil(games / c.boards), rounds) * legs(c.grpBest), koGames = c.ko - 1 + (c.bronze && c.ko > 2 ? 1 : 0);
+    for (let k = c.ko / 2; k >= 1; k /= 2) t += Math.ceil(k / c.boards) * legs(c.koBest);
+    return { games, koGames, minutes: Math.round(t * c.min / 5) * 5, sizes };
+  };
+  return { clone, empty, suggest, model, matches, table, ranking, open, fill, start, startKo, add, bull, estimate, letter, roundName };
+})();
+if (typeof module !== 'undefined') module.exports = T;

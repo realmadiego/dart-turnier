@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Dart-Turnier</title>
+<meta name="claude:search" content="Website für ein Dartturnier mit Startseite, Regeln, Live-Spielen, Gruppen, K.-o.-Baum und Spielplan. Die Leitung trägt Spieler, Resultate und Angaben wie Datum und Ort ein, Besucher sehen ihr nächstes Spiel, eine Beamer-Ansicht zeigt alles gross. Rote Startseite mit grosser Dartscheibe, schwarze Board-Karten. Auch: Turnierplaner, darts tournament website, bracket.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1012);--ink:light-dark(#111214,#f3f4f5);--mut:light-dark(#5b5f66,#a5a9b1);--line:light-dark(#e2e3e6,#2b2d32);--soft:light-dark(#f3f3f5,#1a1b1f);--red:light-dark(#d50a2e,#a80b27);--red2:light-dark(#ba0425,#8f0520);--link:light-dark(#b90526,#ff8b98);--ok:light-dark(#00704a,#4fd6a0);--slate:light-dark(#111214,#1d1e22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-weight:750;line-height:1.1;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-stretch:115%;font-weight:800;overflow-wrap:anywhere}h2{font-size:26px;font-stretch:108%}h3{font-size:20px;font-stretch:108%}p{margin:0}
+.in{max-width:1240px;margin:auto;padding-inline:clamp(16px,3vw,36px)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:600;cursor:pointer;transition:background .15s,transform .1s}button:hover:enabled{background:var(--soft)}button:active:enabled{transform:scale(.98)}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}button.pri:hover:enabled{background:var(--red2)}button:disabled{opacity:.45;cursor:default}
+select,input,textarea{width:100%;min-height:46px;padding:8px 12px;border:1px solid light-dark(#8b8f97,#6d7179);border-radius:12px;background:var(--bg);font-size:16px}
+input[type=checkbox],input[type=radio]{width:22px;min-height:22px;height:22px;accent-color:var(--red);flex:none;margin:0}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}.mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+header{background:var(--red);color:#fff;padding-block:28px 14px;position:relative;overflow:hidden}header :focus-visible,.boards :focus-visible{outline-color:#fff}
+header .in{position:relative}#deco svg{position:absolute;width:min(560px,90vw);right:max(-120px,calc(50vw - 760px));top:50%;translate:0 -50%;rotate:-9deg}
+#ph{margin-top:8px;font-weight:500;font-size:17px}#bar{height:6px;border-radius:9px;background:#0003;margin-top:12px;width:min(340px,70vw);overflow:hidden}#bar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .4s}
+#stat{font-size:14px;margin-top:12px;display:inline-block;background:var(--red2);border-radius:99px;padding:4px 12px;font-weight:500}#stat:empty{display:none}
+main{padding-block:32px 72px}section+section{margin-top:44px}
+#note{background:var(--soft);border-bottom:1px solid var(--line);padding-block:12px}
+.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,264px),1fr));gap:14px}
+.bd{background:var(--slate);color:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.bd .t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#c3c6cc}.bd .t b{color:#fff;white-space:nowrap;font-size:16px}
+.bd .big{font-size:25px;overflow-wrap:anywhere}.bd .t+.big{margin-top:12px}.bd .vs{height:1px;background:#4a4d54;margin:7px 0}.bd .row{margin-top:auto;padding-top:12px}
+.bd button{background:#fff;color:#111214;border:0;flex:1}.bd button:hover:enabled{background:#e2e3e6}.bd button.alt{background:#34363c;color:#fff}.bd button.alt:hover{background:#44474e}
+.bd button.win{flex:none;background:#2a2c31;color:#fff;text-align:left;border:2px solid transparent;margin-top:4px;padding:11px 14px;font-size:21px}.bd button.win:hover{background:#3a3d44}.bd button.win[aria-pressed=true]{background:#007a50;border-color:#fff}
+.rp{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:center;margin-top:10px}.rp input{background:#fff;color:#111214;border:0;font-size:20px;font-weight:600;text-align:center}.er{color:#ffb0b8;font-size:15px}.er:empty{display:none}
+.bd.off{background:var(--soft);color:var(--mut)}.bd.off .t,.bd.off .t b{color:inherit}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:44px}
+ul{list-style:none;margin:12px 0 0;padding:0}li{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:10px;padding:11px 0;border-top:1px solid var(--line);align-items:center}li>span:first-child{color:var(--mut);font-size:14px}li b{font-weight:600;overflow-wrap:anywhere}li button{padding:6px 14px}
+.me{background:var(--soft);border-radius:20px;padding:22px}.me label{margin-bottom:8px}.me .big{font-size:27px;margin:16px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:36px 32px}
+table{width:100%;border-collapse:collapse;margin-top:10px}th{font-size:13px;color:var(--mut);font-weight:500;text-align:right}td,th{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}td:nth-child(2),th:nth-child(2){text-align:left;width:99%;overflow-wrap:anywhere}td:nth-child(2){font-weight:600;padding-left:10px}th:nth-child(2){padding-left:10px}td:first-child{color:var(--mut);text-align:center}td:first-child span{display:inline-grid;place-items:center;min-width:1.75em;height:1.75em;border-radius:.55em}tr.q td:first-child span{background:var(--ok);color:var(--bg);font-weight:700}tr.m td{background:var(--soft)}tr.m td:nth-child(2){text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--link);text-underline-offset:4px}
+.tie{font-size:14px;color:var(--link);font-weight:500}.tie button{min-height:44px;padding:4px 12px;font-size:14px;color:var(--ink)}
+.nx{font-size:15px;margin-top:12px}.nx div{padding:3px 0}
+.ko{display:flex;gap:28px;min-width:min-content;min-height:360px;padding-bottom:12px}.ko>div{width:220px;flex:none;display:flex;flex-direction:column}.ko .c{position:relative;flex:1;display:flex;flex-direction:column;margin-top:10px}
+.sl{flex:1;display:flex;align-items:center;position:relative;padding-block:6px}.ko>div:not(:first-child) .sl::before,.ko>div:not(:last-child) .sl::after{content:"";position:absolute;width:14px;border:0 solid light-dark(#a9adb5,#5a5e67)}.ko .sl::before{right:100%;top:50%;border-top-width:2px!important}.ko .sl::after{left:100%;border-right-width:2px!important}.ko .sl:nth-child(odd)::after{top:50%;bottom:0;border-top-width:2px!important;border-top-right-radius:8px}.ko .sl:nth-child(even)::after{top:0;bottom:calc(50% - 2px);border-bottom-width:2px!important;border-bottom-right-radius:8px}
+.th{position:absolute;inset:auto 0 0}.g{border:1px solid var(--line);border-radius:14px;background:var(--bg);width:100%;padding:0;text-align:left;font-weight:500;overflow:hidden;color:var(--ink)}.g>span{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;min-height:38px}.g>span+span{border-top:1px solid var(--line)}.g .w{font-weight:700;background:var(--soft)}.g i{font-style:normal;color:var(--mut)}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px}.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-top:14px}label{display:block;font-weight:500}.f input,.f select{margin-top:4px}label>small,.h{font-weight:400;color:var(--mut);font-size:14px}label.c{display:flex;gap:10px;align-items:center;min-height:44px}
+.est{background:var(--soft);border-radius:20px;padding:20px;margin-top:18px}.est .big{font-size:40px;font-stretch:112%;margin-block:2px 6px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:44px;align-items:center}.hero h2{font-size:clamp(30px,4.4vw,46px)}.hero p{max-width:52ch}.hero svg{width:100%;display:block}
+.banner{background:var(--ok);color:var(--bg);border-radius:20px;padding:20px 24px;margin-bottom:32px;justify-content:space-between}.banner button{background:var(--bg);color:var(--ink);border:0}
+.login{max-width:400px;display:grid;gap:14px}.login input{margin-top:4px}
+dialog{border:0;border-radius:24px;padding:26px;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog .o{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px;min-height:50px;cursor:pointer}dialog .o:has(:checked){border-color:var(--link);background:var(--soft)}dialog .o b{margin-left:auto}dialog .row{margin-top:18px}dialog label.r{margin-top:16px}
+/* Beamer */
+body.bm header,body.bm #note{display:none}body.bm main{padding:0;max-width:none}
+.bw{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:clamp(14px,min(1.35vw,1.88vh),40px)}.bw>div{padding:1.8vw 2vw}.bw .l{background:var(--red);color:#fff}.bw .hd{display:flex;gap:1.2vw;align-items:center;justify-content:space-between}.bw .hd .qr{width:6em;min-width:96px;border-radius:.6em;display:block;flex:none}.bw .hd figure{margin:0;display:flex;gap:.8em;align-items:center;font-size:.8em;font-weight:600;max-width:60%;text-align:right}
+.bw .boards{grid-template-columns:1fr 1fr;margin-top:1.2vw;gap:.7em}.bw .bd{padding:.75em 1em;border-radius:.9em}.bw .bd .big{font-size:1.4em}.bw .bd .t{font-size:.8em}.bw .bd .t b{font-size:1.25em}.bw .bd .t+.big{margin-top:.25em}.bw .bd .vs{margin:.2em 0}
+.bw .grid{grid-template-columns:1fr 1fr;gap:1.6vw}.bw h1{font-size:2em}.bw h2{font-size:1.5em}.bw h3{font-size:1.25em}.bw li{grid-template-columns:6.5em minmax(0,1fr) auto;padding:.4em 0}.bw li>span:first-child{font-size:.85em}.bw th{font-size:.72em}.bw td,.bw th{padding:.24em .25em}
+.bw .ctl{position:fixed;right:12px;bottom:12px;opacity:.35}.bw .ctl:hover,.bw .ctl:focus-within{opacity:1}
+.bw .g>span>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bw.kph{grid-template-columns:minmax(0,1fr) minmax(0,3.4fr)}.bw.kph .ctl{right:auto;left:12px}.bw.kph h1{font-size:1.35em}.bw.kph figcaption{display:none}.bw.kph .hd .qr{width:5em;min-width:0}.bw.kph .boards{grid-template-columns:1fr}.bw.kph .bd{padding:.45em .8em;gap:0;font-size:.86em}.bw.gross .g{font-size:.66em;line-height:1.2}.bw.gross .sl{padding-block:.1em}.bw.kph .bd .big{font-size:1.1em}.bw.kph .bd .t:last-child{display:none}
+.bw .scroll{height:100%}.bw .scroll .ko{gap:1.8vw;min-width:0;padding:0;height:100%}.bw .scroll .ko>div{width:auto;flex:1 1 0;padding:0}.bw .sl{padding-block:.2em}.bw .sl::before,.bw .sl::after{width:.9vw!important}.bw .g{border-radius:.6em;font-size:.92em}.bw .g>span{min-height:0;padding:.22em .6em}.bw .h{font-size:.72em}
+@media(max-width:820px){.two,.form,.hero,.bw,.bw.kph{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:300px;margin:auto}#deco svg{width:400px;right:-190px}}
+@media(max-width:480px){li{grid-template-columns:82px minmax(0,1fr) auto}.bw .grid,.bw .boards{grid-template-columns:1fr}header{padding-top:22px}}
+/* Website-Rahmen */
+.top{background:#111214;color:#fff;position:sticky;top:0;z-index:5}.top .in{display:flex;align-items:center;gap:24px;min-height:64px}.top :focus-visible,footer :focus-visible{outline-color:#fff}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:750;font-stretch:108%;font-size:18px;min-height:44px;margin-right:auto}.brand svg{width:34px;flex:none}.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nav{display:flex;gap:2px}#nav a{color:#d6d8dc;text-decoration:none;font-weight:500;padding:10px 13px;border-radius:10px;white-space:nowrap}#nav a:hover{color:#fff;background:#ffffff1a}#nav a[aria-current=page]{color:#fff;box-shadow:inset 0 -3px #ff3355;border-radius:0}
+#mb{display:none;background:#2a2c31;color:#fff;border:0;flex:none}#mb:hover{background:#3a3d44}
+header{padding-block:36px 32px}body.home header{padding-block:clamp(44px,8vw,104px)}body.home h1{font-size:clamp(40px,7.4vw,88px);max-width:11ch;line-height:1}body.home #deco svg{width:min(720px,62vw);right:max(-110px,calc(50vw - 760px));rotate:-9deg}
+#when{font-size:clamp(18px,2vw,23px);font-weight:600;margin-top:20px;max-width:26ch}#when:empty{display:none}#cta{margin-top:30px}#cta:empty{display:none}#cta a{display:inline-flex;align-items:center;min-height:52px;padding:10px 24px;border-radius:14px;font-weight:700;text-decoration:none;background:#111214;color:#fff}#cta a+a{background:#fff;color:#111214}
+main a{color:var(--link);font-weight:600;text-underline-offset:3px}main>section>h2,.head h2{font-size:clamp(26px,3.4vw,36px)}body.home section+section{margin-top:clamp(48px,7vw,88px)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:28px;margin:0}.facts dt{color:var(--mut);font-size:15px}.facts dd{margin:2px 0 0;font-size:22px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:22px}.steps>div{background:var(--soft);border-radius:20px;padding:24px}.steps>div:last-child{background:var(--slate);color:#fff}.steps p{margin-top:10px}
+.txt{max-width:66ch;white-space:pre-line;font-size:18px;margin-top:14px}.head{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px 56px}.rules ol,.rules ul{display:block;margin:12px 0 0;padding:0 0 0 1.3em;list-style:revert}.rules li{display:list-item;border:0;padding:5px 0}
+.web{border-top:1px solid var(--line);margin-top:48px;padding-top:36px}
+footer{background:#111214;color:#c9ccd2;padding-block:36px}footer .in{display:flex;flex-wrap:wrap;gap:14px 36px;justify-content:space-between}footer b{color:#fff;font-size:18px}footer nav{display:contents}footer .lk{display:flex;flex-wrap:wrap;gap:4px 22px}footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}
+body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}body.bm .top,body.bm footer{display:none}
+@media(max-width:900px){#mb{display:block}#nav{display:none;position:absolute;inset:100% 0 auto;background:#111214;padding:8px 16px 18px;flex-direction:column}#nav.open{display:flex}#nav a{font-size:19px;padding:12px 6px}#nav a[aria-current=page]{box-shadow:none;color:#ff8b98}}
+@media(max-width:820px){body.home #deco svg{width:430px;right:-215px;top:auto;bottom:-190px;translate:0}body.home header{padding-bottom:170px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="top"><div class="in"><a class="brand" href="#start"><i id="logo" aria-hidden="true" style="display:contents"></i><span id="brand">Dart-Turnier</span></a><button id="mb" aria-expanded="false" aria-controls="nav">Menü</button><nav id="nav" aria-label="Hauptmenü"></nav></div></div>
+<header><div id="deco" aria-hidden="true"></div><div class="in"><h1 id="ttl">Dart-Turnier</h1><p id="when"></p><p id="ph">Wird geladen …</p><div id="bar" hidden><i></i></div><p id="stat" role="status"></p><div id="cta" class="row"></div></div></header>
+<div id="note" hidden><div class="in row" id="notein"></div></div>
+<main class="in" id="view"></main>
+<footer><div class="in"><div><b id="f-name"></b><p id="f-info"></p></div><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav></div></footer>
+<dialog id="dlg"></dialog>
+<script src="turnier.js"></script>
+<script src="qr.js"></script>
+<script src="speicher.js"></script>
+<script src="konfig.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS={get(k){try{return JSON.parse(localStorage.getItem('dart:'+k))}catch{return null}},set(k,v){try{localStorage.setItem('dart:'+k,JSON.stringify(v))}catch{}}};
+let S=T.empty(),M=T.model(S),ready=false,edit=false,local=false,ref=null,undo=[],dirty=false,saving=false,base=0,stale=false,page=0,pend=false,cloud=KONFIG.url&&KONFIG.schluessel?Speicher(KONFIG):null,gesperrt=false;
+let deko=null;
+const WID=Math.random().toString(36).slice(2,8); // kennzeichnet, welches Gerät einen Stand geschrieben hat
+let me=LS.get('me')||'',q='',D=LS.get('draft')||{names:'',cfg:null,touched:false};
+const VIEWS={start:'Start',live:'Live',gruppen:'Gruppen',ko:'K.-o.-Baum',spielplan:'Spielplan',regeln:'Regeln',leitung:'Leitung',beamer:'Beamer'};
+const TITEL={live:'Live an den Boards',leitung:'Turnierleitung'},W={}; // W: angefangene Angaben zur Website
+const view=()=>{const h=location.hash.slice(1);return Object.hasOwn(VIEWS,h)?h:'start'};
+const nm=id=>id?esc(S.players.find(p=>p.id===id)?.n||'?'):'<i>offen</i>';
+const find=id=>[...M.g,...M.k].find(m=>m.id===id),onBoard=m=>S.live.indexOf(m.id);
+const mode=m=>`501 ${m.dbl?'Double':'Single'} Out, ${m.best===1?'1 Leg':'Best of '+m.best}`;
+const score=(m,id)=>m.r?(m.r.w===id?m.r.wl:m.r.ll):'';
+const queue=()=>T.open(S,M).filter(m=>onBoard(m)<0);
+const names=()=>D.names.split(/\n|;|,/).map(s=>s.trim()).filter(Boolean);
+const cfg=()=>{const n=names().length;return{...T.empty().cfg,...S.cfg,...(D.cfg||{}),...(D.touched?{}:T.suggest(n||32))}};
+
+/* Speichern: zuerst auf dem Gerät, dann live. Es läuft immer nur ein Schreibvorgang. */
+const backup=()=>LS.set('state',{S,dirty,base,local});
+async function push(){
+  if(local||!ref){backup();status();return}
+  if(saving)return;saving=true;status();
+  while(dirty){const s=T.clone(S);
+    try{await ref.set(s);base=s.rev;stale=false;if(S.rev===s.rev)dirty=false}catch(e){stale=true;status();if(e?.code==='invalid_argument'||e?.code==='revoked')break;if(e?.code==='verboten'||e?.code==='abgelehnt'){gesperrt=true;edit=false;backup();draw();break}await new Promise(r=>setTimeout(r,4000))}
+    backup()}
+  saving=false;status()}
+function change(fn){if(!edit)return;undo.push(T.clone(S));if(undo.length>40)undo.shift();const n=T.clone(S);fn(n);T.fill(n);n.rev=S.rev+1;n.w=WID;S=n;dirty=true;backup();draw();push()}
+function back(){const o=undo.pop();if(!o)return;o.rev=S.rev+1;o.w=WID;S=o;dirty=true;backup();draw();push()}
+function status(){$('#stat').textContent=!ready?'':gesperrt?'Anmeldung abgelaufen. Eingaben sind auf diesem Gerät gesichert, bitte neu anmelden.':local?'Nur auf diesem Gerät gespeichert':stale&&dirty?'Keine Verbindung. Eingaben sind auf diesem Gerät gesichert.':stale?'Verbindung unterbrochen':dirty?'Wird gespeichert …':'Live verbunden'}
+
+/* Bausteine */
+const R={}; // angefangene Schnelleingaben pro Spiel
+const quick=m=>edit&&m.ph==='g'&&m.best===1&&S.cfg.rest;
+const board=(id,i,ctl)=>{const m=id&&find(id);if(!m)return`<div class="bd off"><div class="t"><b>Board ${i+1}</b></div><div class="big">Frei</div></div>`;
+  if(ctl&&quick(m)){const d=R[id]||{},w=p=>`<button type="button" class="win big" data-win="${p}" aria-pressed="${d.w===p}">${nm(p)}</button>`;
+    return`<form class="bd" data-q="${id}"><div class="t"><b>Board ${i+1}</b><span>${m.label}</span></div><p class="t">Sieger antippen</p>${w(m.a)}${w(m.b)}<label class="rp" for="r-${id}">Restpunkte Verlierer<input id="r-${id}" data-rest type="number" inputmode="numeric" min="1" max="501" value="${esc(d.r||'')}"></label><p class="er" role="alert"></p><div class="row"><button>Speichern</button><button type="button" class="alt" data-hold="${id}">Später</button></div></form>`}
+  return`<div class="bd"><div class="t"><b>Board ${i+1}</b><span>${m.label}</span></div><div class="big">${nm(m.a)}</div><div class="vs"></div><div class="big">${nm(m.b)}</div><div class="t">${mode(m)}</div>${ctl&&edit?`<div class="row"><button data-res="${m.id}">Resultat</button><button class="alt" data-hold="${m.id}">Später</button></div>`:''}</div>`};
+const line=(m,x='')=>`<li><span>${m.label}</span><b>${nm(m.a)} – ${nm(m.b)}</b><span>${x}</span></li>`;
+const nextList=n=>queue().slice(0,n).map(m=>line(m)).join('')||'<li><span></span><b class="mut">Keine weiteren Spiele bereit</b></li>';
+const group=(gi,ctl)=>{const rows=T.table(S,M,gi),dir=Math.floor(S.cfg.ko/S.groups.length),rest=S.cfg.rest&&S.cfg.grpBest===1,done=M.g.every(m=>m.gi!==gi||m.r),nx=M.g.filter(m=>m.gi===gi&&!m.r).sort((a,b)=>(onBoard(b)>=0)-(onBoard(a)>=0));
+  return`<div><h3>Gruppe ${T.letter(gi)}</h3><table><thead><tr><th>Rang</th><th>Name</th><th>Spiele</th><th>Siege</th><th>${rest?'Rest':'Legs'}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i<dir&&rows.some(x=>x.p)?'q':''} ${r.id===me?'m':''}"><td><span>${i+1}</span></td><td>${nm(r.id)}${done&&r.tie?`<div class="tie">Gleichstand ${ctl&&edit&&S.phase==='group'?`<button data-up="${r.id}">Bull gewonnen</button>`:''}</div>`:''}</td><td>${r.p}</td><td>${r.w}</td><td>${rest?r.rest:(r.d>0?'+':'')+r.d}</td></tr>`).join('')}</tbody></table>${ctl&&nx.length?`<div class="nx"><b>Nächste Spiele</b>${nx.slice(0,3).map(m=>`<div>${nm(m.a)} – ${nm(m.b)}${onBoard(m)>=0?` <b>(Board ${onBoard(m)+1})</b>`:''}</div>`).join('')}</div>`:''}</div>`};
+const game=m=>`<button class="g" data-res="${m.id}" ${edit&&m.a&&m.b?'':'disabled style="opacity:1"'}>${[m.a,m.b].map(p=>`<span class="${m.r&&m.r.w===p?'w':''}"><span>${nm(p)}</span><b>${score(m,p)}</b></span>`).join('')}</button>`;
+const tree=()=>`<div class="scroll"><div class="ko">${M.rounds.map(r=>`<div><h3>${r[0].label}</h3><p class="h">${mode(r[0])}</p><div class="c">${r.map(m=>`<div class="sl">${game(m)}</div>`).join('')}${r[0].n===1&&M.third?`<div class="th"><p class="h">Spiel um Platz 3</p>${game(M.third)}</div>`:''}</div></div>`).join('')}</div></div>`;
+const dartboard=(deko)=>{const F=deko?['var(--red2)','var(--red)','var(--red)','var(--red2)','var(--red2)']:['#ecdfc3','#1d1e22','#007a50','#d50a2e','#111214'];const P=(r,a)=>[200+r*Math.sin(a),200-r*Math.cos(a)],n=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],w=Math.PI/20;
+  const seg=(i,a,b,c)=>{const s=i*2*w-w,e=s+2*w;return`<path fill="${c}" d="M${P(a,s)}A${a} ${a} 0 0 1 ${P(a,e)}L${P(b,e)}A${b} ${b} 0 0 0 ${P(b,s)}Z"/>`};
+  return`<svg viewBox="0 0 400 400" role="img" aria-label="Dartscheibe"><circle cx="200" cy="200" r="198" fill="${F[4]}"/>${n.map((x,i)=>{const d=i%2;return seg(i,16,158,d?F[0]:F[1])+seg(i,92,101,d?F[2]:F[3])+seg(i,149,158,d?F[2]:F[3])+`<text x="${P(179,i*2*w)[0]}" y="${P(179,i*2*w)[1]+8}" text-anchor="middle" font-weight="700" font-size="23" fill="${deko?F[1]:'#fff'}">${x}</text>`}).join('')}<circle cx="200" cy="200" r="16" fill="${F[2]}"/><circle cx="200" cy="200" r="7" fill="${F[3]}"/></svg>`};
+const emptyView=()=>`<div class="hero"><div><h2>Noch kein Turnier gestartet</h2><p style="margin:10px 0 18px">${edit?'Erfasse die Spieler, wähle die Boards und lose die Gruppen aus. Danach füllt sich diese Ansicht von selbst.':'Sobald die Leitung die Gruppen ausgelost hat, erscheinen hier alle Spiele und Ranglisten.'}</p>${edit?'<button class="pri" data-go="leitung">Turnier einrichten</button>':''}</div>${dartboard()}</div>`;
+const champ=()=>S.phase==='ko'&&M.rounds.at(-1)?.[0].r?.w;
+const banner=()=>{const c=champ();if(c)return`<div class="banner row"><h2>${nm(c)} gewinnt das Turnier</h2></div>`;
+  if(edit&&S.phase==='group'&&M.g.every(m=>m.r)){const t=S.groups.some((_,g)=>T.table(S,M,g).some(r=>r.tie));return`<div class="banner row"><div><h3>Gruppenphase fertig</h3><p>${t?'Es gibt noch einen Gleichstand. Schau zuerst bei den Gruppen nach.':`Die besten ${S.cfg.ko} kommen weiter.`}</p></div><button data-act="ko">K.-o.-Phase starten</button></div>`}return''};
+const mine=()=>{if(!S.players.some(p=>p.id===me))return'<p class="mut" style="margin-top:10px">Wähle deinen Namen, dann siehst du dein nächstes Spiel.</p>';
+  const all=T.matches(S,M),o=T.open(S,M).filter(m=>m.a===me||m.b===me),lv=o.find(m=>onBoard(m)>=0),m=lv||queue().find(x=>x.a===me||x.b===me),gi=S.groups.findIndex(g=>g.includes(me)),pos=T.table(S,M,gi).findIndex(r=>r.id===me)+1,op=x=>nm(x.a===me?x.b:x.a);
+  const n=m&&!lv?queue().indexOf(m):0;
+  return`<p class="big">${lv?`Board ${onBoard(lv)+1}: jetzt gegen ${op(lv)}`:m?`Nächstes Spiel gegen ${op(m)}`:champ()===me?'Turniersieg!':S.phase==='ko'&&(!S.ko.includes(me)||all.some(x=>x.r?.l===me))?'Ausgeschieden':'Warten auf das nächste Spiel'}</p>${m&&!lv?`<p>${n?`Noch ${n} ${n===1?'Spiel':'Spiele'} vorher in der Warteschlange`:'Als Nächstes an der Reihe'}</p>`:''}<p class="mut">Gruppe ${T.letter(gi)}, Rang ${pos}${S.phase==='group'?`, noch ${o.length} ${o.length===1?'Spiel':'Spiele'}`:''}</p>`};
+
+// Angaben zur Website: gespeichert in S.info, leere Felder erscheinen nicht
+const INFO=[['datum','Datum','date'],['zeit','Beginn','time'],['ort','Ort','text'],['startgeld','Startgeld','text'],['kontakt','Kontakt','text']];
+const info=k=>String(S.info?.[k]??'');
+const datum=()=>{const d=new Date(info('datum')+'T00:00');return isNaN(d)?'':d.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const zeige=k=>k==='datum'?datum():k==='zeit'&&info(k)?info(k)+' Uhr':info(k);
+const link=(k,t)=>`<a href="#${k}">${t}</a>`;
+const out=n=>n>=99?'Double Out in allen Spielen':n===0?'Single Out in allen Spielen':`Single Out, ab ${({4:'Viertelfinal',2:'Halbfinal',1:'Final'})[n]||'der letzten Runden'} Double Out`;
+const webform=()=>`<form id="web" class="web"><h2>Angaben auf der Website</h2><p class="mut" style="margin-top:6px">Sie erscheinen auf der Startseite. Leere Felder werden weggelassen.</p><div class="f"><label>Name des Turniers<input id="w-name" data-web="name" value="${esc(W.name??S.name)}"></label>${INFO.map(([k,t,y])=>`<label>${t}<input id="w-${k}" data-web="${k}" type="${y}" value="${esc(W[k]??info(k))}"></label>`).join('')}</div><label style="margin-top:16px">Über das Turnier<textarea id="w-text" data-web="text" rows="4" style="margin-top:4px">${esc(W.text??info('text'))}</textarea></label><div class="row" style="margin-top:14px"><button class="pri">Angaben speichern</button><span id="w-ok" class="mut" role="status">${Object.keys(W).length?'Noch nicht gespeichert':''}</span></div></form>`;
+const V={
+start(){const c=S.cfg,lauf=S.phase!=='setup',f=INFO.filter(([k])=>zeige(k)),lv=S.live.map((x,i)=>[x,i]).filter(x=>x[0]);
+  return (champ()?banner():'')+(lv.length?`<section><div class="head"><h2>Jetzt an den Boards</h2>${link('live','Alle Spiele und Resultate')}</div><div class="boards">${lv.slice(0,4).map(([x,i])=>board(x,i)).join('')}</div></section>`:'')
+  +(f.length?`<section><h2 style="margin-bottom:20px">Auf einen Blick</h2><dl class="facts">${f.map(([k,t])=>`<div><dt>${t}</dt><dd>${esc(zeige(k))}</dd></div>`).join('')}</dl></section>`:edit?`<section class="me"><h3>Datum und Ort fehlen noch</h3><p style="margin:8px 0 16px">Trage die Angaben ein, damit sie hier auf der Startseite stehen. Diesen Hinweis siehst nur du.</p><button class="pri" data-go="leitung">Angaben eintragen</button></section>`:'')
+  +(info('text')?`<section><h2>Über das Turnier</h2><p class="txt">${esc(info('text'))}</p></section>`:'')
+  +`<section><div class="head" style="margin:0"><h2>So läuft das Turnier</h2>${link('regeln','Alle Regeln')}</div><div class="steps"><div><h3>Gruppenphase</h3><p>${lauf?`${S.players.length} Spieler in ${S.groups.length} ${S.groups.length===1?'Gruppe':'Gruppen'}. `:'Die Gruppen werden ausgelost. '}Jeder spielt gegen jeden, 501 Single Out, ${c.grpBest===1?'1 Leg':'Best of '+c.grpBest}.</p></div><div><h3>K.-o.-Phase</h3><p>${lauf?`Die besten ${c.ko} kommen weiter.`:'Die Besten jeder Gruppe kommen weiter.'} Gespielt wird ${c.koBest===1?'1 Leg':'Best of '+c.koBest}, wer verliert, scheidet aus.</p></div><div><h3>Final</h3><p>Die letzten zwei spielen um den Turniersieg${c.dbl>=1?', mit Double Out':''}.${c.bronze?' Dazu gibt es ein Spiel um Platz 3.':''}</p></div></div></section>`},
+regeln(){const c=S.cfg,rest=c.rest&&c.grpBest===1;return`<div class="rules"><section><h2>Gruppenphase</h2><ul><li>501 Single Out, ${c.grpBest===1?'1 Leg':'Best of '+c.grpBest}</li><li>In der Gruppe spielt jeder gegen jeden.</li>${rest?'<li>Nach jedem Spiel werden die Restpunkte des Verlierers notiert.</li>':''}<li>Wer nicht antritt, verliert${rest?' mit 501 Restpunkten':' das Spiel'}.</li></ul></section><section style="margin:0"><h2>K.-o.-Phase</h2><ul><li>501, ${c.koBest===1?'1 Leg':'Best of '+c.koBest}</li><li>${out(c.dbl)}</li><li>Wer verliert, scheidet aus.</li>${c.bronze?'<li>Die Verlierer der Halbfinals spielen um Platz 3.</li>':''}</ul></section><section style="margin:0"><h2>Rangliste bei Gleichstand</h2><ol><li>Anzahl Siege</li>${c.grpBest>1?'<li>Leg-Differenz</li>':''}<li>Direktbegegnung</li>${rest?'<li>Weniger Restpunkte</li>':''}<li>Ausbullen</li></ol></section><section style="margin:0"><h2>Board-Einteilung</h2><ul><li>Sobald ein Board frei wird, erscheint dort das nächste Spiel.</li><li>Niemand wird an zwei Boards gleichzeitig eingeteilt.</li><li>Unter ${link('live','Live')} siehst du mit deinem Namen, wann du spielst.</li></ul></section></div>`},
+live(){if(S.phase==='setup')return emptyView();const last=T.matches(S,M).filter(m=>m.r).sort((a,b)=>(b.r.t||0)-(a.r.t||0)).slice(0,5);
+  const box=`<div class="me"><label for="me">Mein nächstes Spiel</label><select id="me"><option value="">Name wählen</option>${[...S.players].sort((a,b)=>a.n.localeCompare(b.n,'de')).map(p=>`<option value="${p.id}" ${p.id===me?'selected':''}>${esc(p.n)}</option>`).join('')}</select>${mine()}</div>`;
+  return banner()+(edit?'':`<section>${box}</section>`)+`<section><h2 style="margin-bottom:12px">An den Boards</h2><div class="boards">${S.live.map((x,i)=>board(x,i,true)).join('')}</div></section><section class="${edit?'two':''}"><div><h2>Nächste Spiele</h2><ul>${nextList(8)}</ul>${last.length?`<h2 style="margin-top:30px">Letzte Resultate</h2><ul>${last.map(m=>`<li><span>${m.label}</span><b>${nm(m.r.w)} schlägt ${nm(m.r.l)}</b><span>${m.r.rest?'Rest '+m.r.rest:m.r.wl+':'+m.r.ll}</span></li>`).join('')}</ul>`:''}</div>${edit?`<div>${box}</div>`:''}</section>`},
+gruppen(){if(S.phase==='setup')return emptyView();const x=S.cfg.ko%S.groups.length,d=Math.floor(S.cfg.ko/S.groups.length);return(S.phase==='group'?banner():'')+`<p class="mut" style="margin-bottom:20px;max-width:75ch">Grün markierte Ränge kommen weiter${x?`, dazu die ${x} besten auf Rang ${d+1}`:''}. Bei Gleichstand zählt ${S.cfg.grpBest>1?'die Leg-Differenz, dann ':''}die Direktbegegnung${S.cfg.rest&&S.cfg.grpBest===1?', dann weniger Restpunkte (Punkte, die in verlorenen Legs übrig blieben), zuletzt Ausbullen':''}.</p><div class="grid">${S.groups.map((_,i)=>group(i,true)).join('')}</div>`},
+ko(){if(S.phase==='setup')return emptyView();if(S.phase==='group'){const n=M.g.filter(m=>!m.r).length;return banner()||`<h2>Der Turnierbaum folgt nach den Gruppen</h2><p style="margin-top:10px">Noch ${n} ${n===1?'Gruppenspiel':'Gruppenspiele'}. Danach spielen die besten ${S.cfg.ko} im K.-o. weiter.</p>`}return banner()+tree()},
+spielplan(){if(S.phase==='setup')return emptyView();return`<label for="q">Spieler suchen</label><input id="q" value="${esc(q)}" placeholder="Name" style="max-width:360px" autocomplete="off"><ul id="list"></ul>`},
+leitung(){return edit?(S.phase==='setup'?setup():manage())+webform()+(cloud&&!local?'<p style="margin-top:32px"><button data-act="logout">Abmelden</button></p>':''):cloud?login():'<p>Nur die Turnierleitung kann hier etwas ändern.</p>'},
+beamer(){if(S.phase==='setup')return`<div style="padding:4vw">${emptyView()}<p style="margin-top:20px"><button data-go="live">Beamer-Ansicht verlassen</button></p></div>`;
+  const pages=S.phase==='ko'?1:Math.ceil(S.groups.length/4),p=page%pages;
+  return`<div class="bw ${S.phase==="ko"?"kph":""} ${S.ko.length>16?"gross":""}"><div class="l"><div class="hd"><h1>${esc(S.name)}</h1>${qr()}</div>${champ()?`<h2 style="margin-top:.6em">${nm(champ())} gewinnt das Turnier</h2>`:''}<div class="boards">${S.live.map((x,i)=>x||S.phase==='group'?board(x,i):'').join('')}</div></div><div>${S.phase==='ko'?tree():`<div class="grid">${S.groups.map((_,i)=>i).slice(p*4,p*4+4).map(i=>group(i)).join('')}</div>`}${S.phase==='ko'?'':`<h2 style="margin-top:1em">Nächste Spiele</h2><ul>${nextList(5)}</ul>`}</div><div class="ctl row" style="padding:0"><button data-act="full">Vollbild</button><button data-go="live">Verlassen</button></div></div>`}};
+
+const login=()=>`<form id="login" class="login"><div><h2>Anmeldung für die Leitung</h2><p class="mut" style="margin-top:8px">Zuschauen geht ohne Anmeldung.</p></div><label>E-Mail<input id="l-mail" type="email" autocomplete="username" required></label><label>Passwort<input id="l-pw" type="password" autocomplete="current-password" required></label><p class="tie" id="l-err" role="alert"></p><button class="pri">Anmelden</button></form>`;
+// QR-Code nur, wenn der Link auch ohne Konto funktioniert
+const qr=()=>{const l=KONFIG.link||(cloud&&!local?location.href.split('#')[0]:''),s=l&&QR.svg(l,'QR-Code zur Live-Ansicht');return s?`<figure><figcaption>Live auf dem Handy mitverfolgen</figcaption>${s}</figure>`:''};
+const opt=(o,v)=>o.map(([k,t])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${t}</option>`).join('');
+const nums=(a,b)=>Array.from({length:b-a+1},(_,i)=>[a+i,a+i]);
+function est(){const n=names().length,c=cfg(),bad=n<4?'Erfasse mindestens 4 Spieler.':n/c.groups<2?'Zu viele Gruppen für diese Spielerzahl.':c.ko>n?'Mehr K.-o.-Plätze als Spieler.':'';
+  if(bad)return[bad,`<p>${bad}</p>`];const e=T.estimate(n,c),s=[...new Set(e.sizes)];
+  return['',`<p>Geschätzte Dauer</p><p class="big">${Math.floor(e.minutes/60)} h ${e.minutes%60} min</p><p class="h">${e.games} Gruppenspiele und ${e.koGames} K.-o.-Spiele, ${c.groups} Gruppen mit ${s.sort().join(' oder ')} Spielern. Ohne Pausen gerechnet.</p>`]}
+function setup(){const c=cfg(),[bad,h]=est();return`<div class="form"><div><h2>Spieler</h2><p class="mut" style="margin:6px 0 12px">Ein Name pro Zeile. Eine Liste aus Excel kannst du direkt einfügen.</p><textarea id="names" rows="15" aria-label="Spielernamen">${esc(D.names)}</textarea><div class="row" style="margin-top:10px"><b id="cnt">${names().length} Spieler</b><button data-act="demo">32 Testspieler einfügen</button></div></div>
+<div><h2>Turnier</h2><div class="f"><label>Boards<select data-c="boards" id="c-boards">${opt(nums(1,8),c.boards)}</select></label><label>Gruppen<select data-c="groups" id="c-groups">${opt(nums(1,12),c.groups)}</select></label><label>Gruppenphase, Single Out<select data-c="grpBest" id="c-grp">${opt([[1,'501, 1 Leg'],[3,'501, Best of 3']],c.grpBest)}</select></label><label>Plätze im K.-o.<select data-c="ko" id="c-ko">${opt([2,4,8,16,32].map(x=>[x,x]),c.ko)}</select></label><label>K.-o.-Spiele<select data-c="koBest" id="c-kob">${opt([[1,'501, 1 Leg'],[3,'501, Best of 3'],[5,'501, Best of 5']],c.koBest)}</select></label><label>Double Out ab<select data-c="dbl" id="c-dbl">${opt([[99,'erster K.-o.-Runde'],[4,'Viertelfinal'],[2,'Halbfinal'],[1,'Final'],[0,'nie']],c.dbl)}</select></label><label>Minuten pro Leg<select data-c="min" id="c-min">${opt([5,6,8,10,12,15].map(x=>[x,x]),c.min)}</select></label></div>
+<label class="c" style="margin-top:12px"><input type="checkbox" data-c="rest" id="c-rest" ${c.rest?'checked':''}>Restpunkte des Verlierers erfassen</label><p class="h">Entscheidet bei Gleichstand, wenn die Gruppenspiele nur 1 Leg haben.</p><label class="c"><input type="checkbox" data-c="bronze" id="c-br" ${c.bronze?'checked':''}>Spiel um Platz 3</label>
+<div class="est" id="est">${h}</div><button class="pri" id="go" data-act="start" style="margin-top:16px;width:100%" ${bad?'disabled':''}>Gruppen auslosen und starten</button></div></div>`}
+function manage(){return banner()+`<div class="form"><div><h2>Spieler</h2><p class="mut" style="margin:6px 0 12px">Namen kannst du jederzeit korrigieren.</p>${S.phase==='group'?`<form class="row" id="late" style="margin-bottom:16px;flex-wrap:nowrap"><input id="latename" aria-label="Name nachmelden" placeholder="Name nachmelden"><button>Hinzufügen</button></form>`:''}<div class="f" style="gap:8px">${S.players.map(p=>`<input id="n-${p.id}" data-ren="${p.id}" value="${esc(p.n)}" aria-label="Spielername">`).join('')}</div></div>
+<div><h2>Ablauf</h2><div class="f"><label>Boards in Betrieb<select id="liveb">${opt(nums(1,8),S.cfg.boards)}</select></label></div><p class="h" style="margin-top:6px">Bei weniger Boards wandern die Spiele zurück in die Warteschlange.</p><div class="row" style="margin-top:18px"><button data-act="undo" ${undo.length?'':'disabled'}>Letzte Änderung rückgängig</button>${S.test&&T.open(S,M).length?'<button data-act="dice">Restliche Spiele auswürfeln</button>':''}${S.phase==='ko'?'<button data-act="nogo">Zurück zur Gruppenphase</button>':''}<button data-act="reset">Turnier zurücksetzen</button></div><p class="h" style="margin-top:18px">Resultate korrigierst du im Spielplan. Tritt jemand nicht an, trage den Gegner als Sieger mit Rest 501 ein.</p></div></div>`}
+function list(){const el=$('#list');if(!el)return;const f=q.trim().toLowerCase(),n=id=>(S.players.find(p=>p.id===id)?.n||'').toLowerCase();
+  el.innerHTML=[...M.k,...M.g].filter(m=>!f||n(m.a).includes(f)||n(m.b).includes(f)).map(m=>{const b=onBoard(m),can=edit&&m.a&&m.b&&(m.ph==='k'||S.phase==='group');const s=m.r?`${score(m,m.a)}:${score(m,m.b)}${m.r.rest?', Rest '+m.r.rest:''}`:b>=0?`Board ${b+1}`:'offen';return line(m,can?`<button data-res="${m.id}">${s}</button>`:s)}).join('')||'<li><span></span><b class="mut">Kein Spiel gefunden</b></li>'}
+
+function draw(){M=T.model(S);const v=view(),bm=v==='beamer';document.body.classList.toggle('bm',bm);
+  const home=v==='start';document.body.classList.toggle('home',home);if(deko!==home){deko=home;$('#deco').innerHTML=dartboard(!home)}
+  $('#brand').textContent=$('#f-name').textContent=S.name;$('#ttl').textContent=home?S.name:TITEL[v]||VIEWS[v];$('#when').textContent=home?[datum(),info('ort')].filter(Boolean).join(', '):'';$('#stat').hidden=home&&!gesperrt;
+  $('#f-info').textContent=[datum(),zeige('zeit'),info('ort')].filter(Boolean).join(', ');$('#cta').innerHTML=home&&ready?(S.phase==='setup'?link('regeln','Modus und Regeln'):link('live',champ()?'Resultate ansehen':'Live verfolgen')+link(S.phase==='ko'?'ko':'gruppen',S.phase==='ko'?'Zum K.-o.-Baum':'Zu den Gruppen')):'';
+  $('#ph').textContent=home&&ready&&S.phase==='setup'?'':!ready?'Wird geladen …':S.phase==='setup'?'In Vorbereitung':champ()?'Turnier beendet':(S.phase==='group'?'Gruppenphase, ':'K.-o.-Phase, ')+`${T.matches(S,M).filter(m=>m.r).length} von ${T.matches(S,M).length} Spielen gespielt`;
+  {const all=T.matches(S,M);$('#bar').hidden=!ready||home||v==='regeln'||S.phase==='setup';$('#bar i').style.width=(all.length?all.filter(m=>m.r).length/all.length*100:0)+'%'}
+  const nav=k=>`<a href="#${k}" data-go="${k}" ${k===v?'aria-current="page"':''}>${VIEWS[k]}</a>`;
+  $('#nav').innerHTML=['start','live','gruppen','ko','spielplan','regeln',...(edit||gesperrt?['leitung']:[])].map(nav).join('');
+  $('#f-nav').innerHTML=[...(edit||cloud?['leitung']:[]),'beamer'].map(k=>link(k,VIEWS[k]==='Beamer'?'Beamer-Ansicht':edit?'Turnierleitung':'Anmeldung Leitung')).join('');
+  $('#view').innerHTML=ready?V[v]():'';list();status()}
+// Live-Änderungen warten, solange jemand in einem Feld ist
+function soft(){const a=document.activeElement;if(a?.id==='q'){M=T.model(S);list();return}if(a?.matches?.('#view input,#view textarea,#view select')){pend=true;return}draw()}
+addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!document.activeElement?.matches?.('#view input,#view textarea,#view select')){pend=false;draw()}},150));
+
+const dlg=$('#dlg');
+function result(id){const m=find(id);if(!m||!edit)return;if(m.ph==='g'&&S.phase==='ko')return;const need=(m.best+1)/2,needRest=m.ph==='g'&&m.best===1&&S.cfg.rest,o=[];
+  for(let l=0;l<need;l++)o.push([m.a,m.b,need,l]);for(let l=need-1;l>=0;l--)o.push([m.b,m.a,need,l]);
+  dlg.innerHTML=`<form method="dialog"><p class="mut">${m.label}, ${mode(m)}</p><h2 style="margin:4px 0 14px">Wer hat gewonnen?</h2>${o.map((x,i)=>`<label class="o"><input type="radio" name="w" value="${i}" ${m.r&&m.r.w===x[0]&&m.r.ll===x[3]?'checked':''}><span>${nm(x[0])}</span><b>${x[2]}:${x[3]}</b></label>`).join('')}${needRest?`<label class="r" for="rest">Restpunkte des Verlierers<input id="rest" type="number" inputmode="numeric" min="1" max="501" value="${m.r?.rest||''}"></label>`:''}<p class="tie" id="err" role="alert"></p><div class="row"><button class="pri" id="save" type="button">Speichern</button><button type="submit">Abbrechen</button>${m.r?'<button type="button" id="del">Resultat löschen</button>':''}</div></form>`;
+  const save=()=>{const c=dlg.querySelector('[name=w]:checked'),r=needRest?+$('#rest').value:0;if(!c){$('#err').textContent='Bitte den Sieger wählen.';return}if(needRest&&!(Number.isInteger(r)&&r>=1&&r<=501)){$('#err').textContent='Bitte eine Zahl von 1 bis 501 eingeben.';return}
+    const x=o[c.value];dlg.close();change(s=>{s.res[id]={w:x[0],l:x[1],wl:x[2],ll:x[3],rest:r,t:Date.now()};delete s.hold[id]})};
+  $('#save').onclick=save;dlg.querySelector('form').onsubmit=e=>{if(e.submitter?.type!=='submit'||document.activeElement?.id==='rest'){e.preventDefault();save()}};
+  if(m.r)$('#del').onclick=()=>{dlg.close();change(s=>{delete s.res[id]})};dlg.showModal()}
+function ask(t,p,b,fn){dlg.innerHTML=`<form method="dialog"><h2>${t}</h2><p style="margin-top:10px">${p}</p><div class="row"><button class="pri" type="button" id="yes">${b}</button><button>Abbrechen</button></div></form>`;$('#yes').onclick=()=>{dlg.close();fn()};dlg.showModal()}
+
+const saveD=()=>LS.set('draft',D),go=v=>{if(location.hash.slice(1)===v)draw();else location.hash=v;scrollTo(0,0)};
+const A={
+demo(){D.names='Marco,Sandra,Reto,Luca,Nadine,Beat,Tim,Fabienne,Kevin,Simon,Andrea,Pascal,Jan,Corinne,Dominik,Stefan,Nina,Roger,Patrick,Lea,Michael,Thomas,Sarah,Daniel,Adrian,Claudia,Yannick,Bruno,Jonas,Martin,Selina,Oliver'.split(',').map(n=>n+' (Test)').join('\n');saveD();draw()},
+start(){const n=names(),c=cfg();if(est()[0])return;change(s=>{s.cfg=c;s.test=n.every(x=>x.endsWith('(Test)'));T.start(s,n)});go('live')},
+ko(){change(T.startKo);go('ko')},undo(){back()},
+nogo(){ask('Zurück zur Gruppenphase?','Alle K.-o.-Resultate werden gelöscht.','Zurückgehen',()=>change(s=>{s.phase='group';s.ko=[];Object.keys(s.res).forEach(k=>{if(k[0]==='k')delete s.res[k]})}))},
+reset(){ask('Turnier zurücksetzen?','Gruppen und Resultate werden gelöscht. Die Spielerliste bleibt im Formular.','Zurücksetzen',()=>{D={names:S.players.map(p=>p.n).join('\n'),cfg:{...S.cfg},touched:true};saveD();change(s=>{const e=T.empty();Object.assign(s,e,{name:S.name,cfg:S.cfg})})})},
+dice(){change(s=>{for(;;){T.fill(s);const m=T.model(s),x=T.open(s,m)[0];if(!x)break;const f=Math.random()<.5,n=(x.best+1)/2;s.res[x.id]={w:f?x.a:x.b,l:f?x.b:x.a,wl:n,ll:Math.floor(Math.random()*n),rest:2+Math.floor(Math.random()*280),t:Date.now()}}})},
+full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})},
+logout(){cloud.logout();location.reload()},
+local(){local=true;edit=true;gesperrt=false;ready=true;const b=LS.get('state');if(b?.local&&b.S)S=b.S;$('#note').hidden=true;draw()}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.win){const f=b.closest('form');(R[f.dataset.q]??={}).w=d.win;f.querySelectorAll('.win').forEach(x=>x.setAttribute('aria-pressed',x===b));f.querySelector('.er').textContent='';f.querySelector('[data-rest]').focus();return}
+  if(d.go)go(d.go);else if(d.res)result(d.res);else if(d.act)A[d.act]();else if(d.hold)change(s=>{s.hold[d.hold]=Math.max(0,...Object.values(s.hold))+1;s.live=s.live.map(x=>x===d.hold?null:x)});
+  else if(d.up)change(s=>T.bull(s,d.up))});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.web){W[t.dataset.web]=t.value;$('#w-ok').textContent='Noch nicht gespeichert'}
+  if('rest'in t.dataset)(R[t.closest('form').dataset.q]??={}).r=t.value;if(t.id==='q'){q=t.value;list()}
+  if(t.id==='names'){D.names=t.value;saveD();{$('#cnt').textContent=names().length+' Spieler';const c=cfg();$('#c-groups').value=c.groups;$('#c-ko').value=c.ko;upd()}}});
+const upd=()=>{const[b,h]=est();$('#est').innerHTML=h;$('#go').disabled=!!b};
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c;
+  if(c){D.cfg={...cfg(),[c]:t.type==='checkbox'?t.checked:+t.value};if(c==='groups'||c==='ko')D.touched=true;saveD();upd()}
+  else if(t.id==='me'){me=t.value;LS.set('me',me);draw()}
+  else if(t.dataset.ren&&t.value.trim())change(s=>{s.players.find(p=>p.id===t.dataset.ren).n=t.value.trim()});
+  else if(t.id==='liveb')change(s=>{s.cfg.boards=+t.value})});
+function quickSave(f){const id=f.dataset.q,m=find(id),d=R[id]||{},r=+d.r,er=f.querySelector('.er');
+  if(!d.w){er.textContent='Bitte den Sieger antippen.';return}
+  if(!(Number.isInteger(r)&&r>=1&&r<=501)){er.textContent='Restpunkte von 1 bis 501 eintragen.';f.querySelector('[data-rest]').focus();return}
+  delete R[id];document.activeElement?.blur();change(s=>{s.res[id]={w:d.w,l:d.w===m.a?m.b:m.a,wl:1,ll:0,rest:r,t:Date.now()};delete s.hold[id]})}
+document.addEventListener('submit',e=>{if(e.target.dataset.q){e.preventDefault();quickSave(e.target);return}if(e.target.id==='web'){e.preventDefault();const w={...W};for(const k in W)delete W[k];document.activeElement?.blur();
+    change(s=>{const n=w.name?.trim();if(n)s.name=n;delete w.name;s.info={...s.info,...Object.fromEntries(Object.entries(w).map(([k,v])=>[k,v.trim()]))}});$('#w-ok').textContent='Übernommen';return}
+  if(e.target.id==='login'){e.preventDefault();const f=e.target,b=f.querySelector('button'),er=$('#l-err');b.disabled=true;er.textContent='';
+  cloud.login($('#l-mail').value.trim(),$('#l-pw').value).then(()=>cloud.canEdit()).then(ok=>{if(ok){location.reload();return}cloud.logout();b.disabled=false;er.textContent='Dieses Konto gehört nicht zur Turnierleitung.'})
+  .catch(x=>{b.disabled=false;er.textContent=x.code==='abgelehnt'||x.code==='verboten'?'E-Mail oder Passwort stimmt nicht.':'Keine Verbindung. Bitte nochmals versuchen.'});return}
+  if(e.target.id==='late'){e.preventDefault();const n=$('#latename').value.trim();if(n)change(s=>T.add(s,n))}});
+const menu=o=>{$('#nav').classList.toggle('open',o);$('#mb').setAttribute('aria-expanded',o)};
+$('#mb').onclick=()=>menu(!$('#nav').classList.contains('open'));$('#nav').onclick=e=>{if(e.target.closest('a'))menu(false)};addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+addEventListener('hashchange',()=>{menu(false);draw();scrollTo(0,0)});
+setInterval(()=>{if(view()==='beamer'&&ready&&S.phase==='group'){page++;draw()}},12000);
+addEventListener('beforeunload',e=>{if(dirty&&!local&&!gesperrt)e.preventDefault()});
+
+function offline(t){$('#note').hidden=false;$('#notein').innerHTML=`<span style="flex:1 1 300px">${t}</span><button data-act="local">Ohne Live-Verbindung auf diesem Gerät nutzen</button>`}
+async function boot(){draw();const slow=setTimeout(()=>{if(!ready){$('#ph').textContent='Die Live-Daten sind noch nicht erreichbar.';offline(cloud?'Prüfe die Internetverbindung. Die Seite versucht es weiter.':'Prüfe die Internetverbindung und ob du bei Claude angemeldet bist.')}},10000);
+  let db,user;
+  if(cloud){ref=cloud;for(;;){try{edit=await cloud.canEdit();break}catch{await new Promise(r=>setTimeout(r,4000));if(local)return}}}
+  else{const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  [db,user]=await Promise.all([use('db'),use('user')]);if(local)return;
+  if(!db){clearTimeout(slow);$('#ph').textContent='Keine Live-Verbindung';offline(window.claude?'Für die Live-Ansicht musst du bei Claude angemeldet sein.':'Für diese Seite ist noch kein Live-Speicher eingerichtet.');return}
+  edit=(await user?.canEdit())??false;if(local)return;ref=db.doc('turnier/aktuell')}
+  if(local)return;
+  ref.onSnapshot(s=>{if(local||s.metadata.fromCache&&!s.exists)return;const r=s.exists?T.clone(s.data()):T.empty();
+    if(!s.metadata.fromCache){clearTimeout(slow);$('#note').hidden=true;if(!dirty)stale=false;
+      if(!ready&&edit){const b=LS.get('state');if(b?.dirty&&!b.local&&b.base===r.rev&&b.S.rev>r.rev){S=b.S;base=b.base;dirty=true;ready=true;draw();push();return}}}
+    if(s.metadata.hasPendingWrites||dirty||(ready&&r.rev===S.rev&&r.w===S.w&&!s.metadata.fromCache)){status();return}
+    if(s.metadata.fromCache&&ready)return;
+    const first=!ready;if(!s.metadata.fromCache||!edit)ready=true;S=r;base=r.rev;if(ready)first?draw():soft()},
+  ()=>{clearTimeout(slow);stale=true;status();if(!ready)offline('Die Live-Daten konnten nicht geladen werden.')})}
+Object.assign(R,window.claude?.hot?.data?.R);Object.assign(W,window.claude?.hot?.data?.W);window.claude?.hot?.snapshot?.(()=>({R,W}));$('#logo').innerHTML=dartboard();
+boot();
+}
+</script></body></html>
