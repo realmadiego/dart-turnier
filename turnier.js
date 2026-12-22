@@ -63,6 +63,12 @@ const T = (() => {
     pairs.forEach(p => { if (p[0].gi !== p[1].gi) return; const s = pairs.find(x => x !== p && x[1].gi !== p[0].gi && p[1].gi !== x[0].gi); if (s) [p[1], s[1]] = [s[1], p[1]]; });
     return pairs.flat().map(x => x.id);
   };
+  // Baum während der Gruppenphase: Besetzung nach aktueller Rangliste, offen für alle ohne gespieltes Spiel
+  const preview = (S, M) => {
+    const da = S.phase === 'group' ? new Set(ranking(S, M).filter(r => r.p).map(r => r.id)) : new Set();
+    const ko = da.size ? bracket(S, M).map(id => da.has(id) ? id : null) : Array(S.cfg.ko).fill(null);
+    return model({ ...S, res: {}, groups: [], ko });
+  };
   const open = (S, M) => matches(S, M).filter(m => !m.r && m.a && m.b).map((m, i) => [m, i]).sort((x, y) => (S.hold[x[0].id] || 0) - (S.hold[y[0].id] || 0) || x[1] - y[1]).map(x => x[0]);
   // Freie Boards mit dem nächsten Spiel belegen; niemand spielt doppelt
   const fill = S => {
@@ -108,6 +114,6 @@ const T = (() => {
     for (let k = c.ko / 2; k >= 1; k /= 2) t += Math.ceil(k / c.boards) * legs(c.koBest);
     return { games, koGames, minutes: Math.round(t * c.min / 5) * 5, sizes };
   };
-  return { clone, empty, suggest, model, matches, table, ranking, open, fill, start, startKo, add, bull, merge, estimate, letter, roundName };
+  return { clone, empty, suggest, model, matches, table, ranking, preview, open, fill, start, startKo, add, bull, merge, estimate, letter, roundName };
 })();
 if (typeof module !== 'undefined') module.exports = T;

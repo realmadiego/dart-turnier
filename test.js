@@ -34,3 +34,7 @@ A.deepEqual(Object.keys(srv.res).sort(),lv.slice().sort());A.equal(srv.live.filt
 // Rückgängig nimmt nur die eigene Änderung zurück, Veraltetes aus einem alten Turnier wird verworfen
 {const n=T.clone(srv);n.res[lv[0]].rest=99;const u=T.merge(n,srv,Object.assign(T.clone(n),{res:{...n.res,neu:{w:1}}}));A.equal(u.res[lv[0]].rest,srv.res[lv[0]].rest);A(u.res.neu)}
 A.equal(T.merge(B,srv,T.start(T.clone(B),['a','b','c','d'])),null);console.log('Rechner und gleichzeitiges Speichern ok');
+// Vorläufiger Baum: vor dem ersten Resultat leer, nach allen Gruppenspielen gleich wie der echte
+{const S=T.empty();A(T.preview(S,T.model(S)).rounds[0].every(m=>!m.a&&!m.b));S.cfg.bronze=true;T.fill(T.start(S,Array.from({length:32},(_,i)=>'S'+i)));let M=T.model(S);A(T.preview(S,M).rounds[0].every(m=>!m.a&&!m.b));
+const erg=m=>{S.res[m.id]={w:m.a,l:m.b,wl:1,ll:0,rest:7}};erg(M.g[0]);A.equal(T.preview(S,T.model(S)).rounds[0].flatMap(m=>[m.a,m.b]).filter(Boolean).every(x=>[M.g[0].a,M.g[0].b].includes(x)),true);
+M.g.forEach(erg);const vor=T.preview(S,T.model(S));A(vor.third);T.startKo(S);A.deepEqual(vor.rounds[0].flatMap(m=>[m.a,m.b]),S.ko);console.log('Vorläufiger Baum ok')}
