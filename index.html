@@ -104,11 +104,11 @@ body.brett header,body.brett footer{display:none}body.brett main{padding-block:1
 <main class="in" id="view"></main>
 <footer><div class="in"><div><b id="f-name"></b><p id="f-info"></p></div><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav></div></footer>
 <dialog id="dlg"></dialog>
-<script src="turnier.js?v=9"></script>
-<script src="rechner.js?v=9"></script>
-<script src="qr.js?v=9"></script>
-<script src="speicher.js?v=9"></script>
-<script src="konfig.js?v=9"></script>
+<script src="turnier.js?v=10"></script>
+<script src="rechner.js?v=10"></script>
+<script src="qr.js?v=10"></script>
+<script src="speicher.js?v=10"></script>
+<script src="konfig.js?v=10"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -117,7 +117,7 @@ let S=T.empty(),M=T.model(S),ready=false,edit=false,local=false,ref=null,undo=[]
 let deko=null;
 const WID=Math.random().toString(36).slice(2,8); // kennzeichnet, welches Gerät einen Stand geschrieben hat
 let me=LS.get('me')||'',q='',D=LS.get('draft')||{names:'',cfg:null,touched:false};
-const VIEWS={start:'Start',turnier:'Turnier',spielplan:'Spielplan',gruppen:'Gruppen & K.-o.',resultate:'Resultat eingeben',board:'Dart-Rechner',leitung:'Leitung',beamer:'Beamer'};
+const VIEWS={start:'Start',turnier:'Turnier',spielplan:'Spielplan',gruppen:'Gruppen & K.-o.',resultate:'Resultat eingeben',board:'Spielen',leitung:'Leitung',beamer:'Beamer'};
 // Frühere Seiten sind heute Abschnitte; ihre Adressen gelten weiter
 const ALT={ko:'gruppen',regeln:'turnier'},ZIEL={ko:'#s-ko',regeln:'#s-regeln'};
 const TITEL={gruppen:'Gruppen und K.-o.-Baum',resultate:'Resultate eingeben',leitung:'Turnierleitung'},W={}; // W: angefangene Angaben zur Website
@@ -160,7 +160,7 @@ const board=(id,i)=>{const m=id&&find(id);return m?`<div class="bd"><div class="
 const verl=(m,w)=>w?`Restpunkte von ${nm(w===m.a?m.b:m.a)}`:'Restpunkte des Verlierers';
 const eingabe=(id,i)=>{const m=id&&find(id);if(!m)return frei(i);
   const d=R[id]||{},w=p=>`<button type="button" class="win" data-win="${p}" aria-pressed="${d.w===p}">${nm(p)}</button>`,s=(n,t)=>`<p class="ss"><i>${n}</i><span>${t}</span></p>`;
-  const kopf=`<div class="t"><b>Board ${i+1}</b><span>${m.label}</span></div><p class="zt" data-seit="${id}">${zeit(m)}</p>`,fuss=`<div class="row n2"><button type="button" data-hold="${id}">Später</button><button type="button" data-brett="${i}">Dart-Rechner</button></div>`,kl=`bd ein ${spaet(m)?'rot':''}`;
+  const kopf=`<div class="t"><b>Board ${i+1}</b><span>${m.label}</span></div><p class="zt" data-seit="${id}">${zeit(m)}</p>`,fuss=`<div class="row n2"><button type="button" data-hold="${id}">Später</button><button type="button" data-brett="${i}">Spielen</button></div>`,kl=`bd ein ${spaet(m)?'rot':''}`;
   return quick(m)?`<form class="${kl}" data-q="${id}">${kopf}${s(1,'Wer hat gewonnen?')}${w(m.a)}${w(m.b)}<label for="r-${id}">${s(2,verl(m,d.w))}</label><input id="r-${id}" data-rest type="number" inputmode="numeric" min="1" max="501" placeholder="1 bis 501" value="${esc(d.r||'')}"><p class="er" role="alert"></p><button class="pri">Resultat speichern</button>${fuss}</form>`
   :`<div class="${kl}">${kopf}<div class="big">${nm(m.a)}</div><div class="vs"></div><div class="big">${nm(m.b)}</div><p class="mut" style="margin:6px 0 14px">${mode(m)}</p><button class="pri" data-res="${id}">Resultat eintragen</button>${fuss}</div>`};
 const line=(m,x='')=>`<li><span>${m.label}</span><b>${nm(m.a)} – ${nm(m.b)}</b><span>${x}</span></li>`;
@@ -205,7 +205,7 @@ let brett=LS.get('brett'),art=LS.get('art')||'dart',mal=1,puffer='',meld='';
 const G=LS.get('spiele')||{},gk=id=>(S.tid||'')+':'+id,merkG=()=>{const k=Object.keys(G);while(k.length>12)delete G[k.shift()];LS.set('spiele',G)};
 const amBrett=()=>{const m=brett!==null&&find(S.live[brett]);return m&&{m,g:G[gk(m.id)]}};
 const stand=({m,g})=>Rechner.spiel({best:m.best,dbl:m.dbl,start:g.start},g.th);
-const boardwahl=()=>`<h1>Dart-Rechner</h1><p class="mut" style="margin-top:8px">An welchem Board spielst du? Dieses Gerät zeigt danach nur noch dieses Board.</p><div class="wahl">${Array.from({length:S.cfg.boards},(_,i)=>{const m=find(S.live[i]);return`<button data-brett="${i}"><b>Board ${i+1}</b>${m?`${nm(m.a)} – ${nm(m.b)}`:'Zurzeit frei'}</button>`}).join('')}</div>`;
+const boardwahl=()=>`<h1>Spielen</h1><p class="mut" style="margin-top:8px">Wähle dein Board. Dann spielt ihr und gebt jeden Wurf hier ein. Rest und Sieger rechnet Dartduell aus.</p><div class="wahl">${Array.from({length:S.cfg.boards},(_,i)=>{const m=find(S.live[i]);return`<button data-brett="${i}"><b>Board ${i+1}</b>${m?`${nm(m.a)} – ${nm(m.b)}`:'Zurzeit frei'}</button>`}).join('')}</div>`;
 function brettView(){if(brett===null||brett>=S.cfg.boards)return boardwahl();
   const x=amBrett(),kopf=t=>`<div class="bz"><h1>Board ${brett+1}</h1><button data-brett="">Board wechseln</button><p>${t}</p></div>`;
   if(!x)return kopf(champ()?'Turnier beendet':'Zurzeit frei')+'<p style="font-size:20px">Sobald ein Spiel für dieses Board bereit ist, erscheint es hier von selbst.</p>';
@@ -241,7 +241,7 @@ board(){return S.phase==='setup'?emptyView():brettView()},
 start(){const da=S.phase!=='setup'||anlass()||INFO.some(([k])=>zeige(k)),n=S.live.filter(Boolean).length,wann=[datum(),zeige('zeit'),info('ort')].filter(Boolean).join(', ');
   const st=S.phase==='setup'?'In Vorbereitung':champ()?'Beendet':'Läuft jetzt',zu=S.phase==='setup'?'':champ()?`${nm(champ())} gewinnt das Turnier`:`${S.phase==='group'?'Gruppenphase':'K.-o.-Phase'}, ${S.players.length} Spieler${n?`, ${n} ${n===1?'Board':'Boards'} besetzt`:''}`;
   return`<section><h2>Aktuelle Turniere</h2>${da?`<div class="tl"><a href="#turnier"><span class="ts ${st==='Läuft jetzt'?'an':''}">${st}</span><span class="tn"><b>${esc(anlass()||'Dartturnier')}</b>${wann?`<span>${esc(wann)}</span>`:''}${zu?`<span>${zu}</span>`:''}</span><span class="tz">Zum Turnier</span></a></div>`:`<p class="mut" style="margin-top:12px">Zurzeit ist kein Turnier geplant.</p>${edit?'<button class="pri" data-go="leitung" style="margin-top:18px">Turnier erfassen</button>':''}`}</section>
-  <section><h2>Alles für den Turniertag</h2><div class="steps"><div><h3>Live dabei</h3><p>Resultate, Ranglisten und K.-o.-Baum sind sofort auf jedem Handy.</p></div><div><h3>Nächstes Spiel</h3><p>Gib deinen Namen ein und sieh, wann und an welchem Board du spielst.</p></div><div><h3>Dart-Rechner</h3><p>Zähle jeden Wurf direkt am Board. Den Rest rechnet Dartduell.</p></div></div></section>`},
+  <section><h2>Alles für den Turniertag</h2><div class="steps"><div><h3>Live dabei</h3><p>Resultate, Ranglisten und K.-o.-Baum sind sofort auf jedem Handy.</p></div><div><h3>Nächstes Spiel</h3><p>Gib deinen Namen ein und sieh, wann und an welchem Board du spielst.</p></div><div><h3>Spielen</h3><p>Wähle dein Board und gib jeden Wurf ein. Den Rest rechnet Dartduell.</p></div></div></section>`},
 turnier(){const lauf=S.phase!=='setup',f=INFO.filter(([k])=>zeige(k)),lv=S.live.some(Boolean),box=lauf?`<section class="me">${meins()}</section>`:'';
   return banner()+(edit?'':box)+(lv?`<section><div class="head"><h2>Jetzt an den Boards</h2>${edit?'<button class="pri" data-go="resultate">Resultat eingeben</button>':link('spielplan','Alle Spiele und Resultate')}</div><div class="boards">${S.live.map((x,i)=>board(x,i)).join('')}</div></section>`:'')+(edit?box:'')
   +(f.length?`<section><h2 style="margin-bottom:20px">Auf einen Blick</h2><dl class="facts">${f.map(([k,t])=>`<div><dt>${t}</dt><dd>${esc(zeige(k))}</dd></div>`).join('')}</dl></section>`:edit?`<section class="me"><h3>Datum und Ort fehlen noch</h3><p style="margin:8px 0 16px">Trage die Angaben ein, damit sie hier stehen. Diesen Hinweis siehst nur du.</p><button class="pri" data-go="leitung">Angaben eintragen</button></section>`:'')
@@ -287,11 +287,11 @@ function list(){const el=$('#list');if(!el)return;const f=q.trim().toLowerCase()
 function draw(){M=T.model(S);const v=view(),bm=v==='beamer';document.body.classList.toggle('brett',v==='board'&&S.phase!=='setup'&&ready);document.body.classList.toggle('bm',bm);
   const home=v==='start';document.body.classList.toggle('home',home);if(deko!==home){deko=home;$('#deco').innerHTML=home?duell():marke('#e0162b','#26282d')}
   $('#f-name').textContent='Dartduell';$('#ttl').textContent=home?'Dartduell':v==='turnier'?anlass()||'Dartturnier':TITEL[v]||VIEWS[v];$('#when').textContent=home?'Dein Dartturnier':v==='turnier'?[datum(),info('ort')].filter(Boolean).join(', '):'';$('#stat').hidden=home&&!gesperrt;
-  $('#f-info').textContent=home?'Dein Dartturnier':[anlass(),datum(),zeige('zeit'),info('ort')].filter(Boolean).join(', ');$('#cta').innerHTML=home&&ready?(S.phase==='setup'?link('regeln','Modus und Regeln'):champ()?link('turnier','Resultate ansehen'):link('turnier','Live verfolgen')+(edit?link('resultate','Resultat eingeben'):link('board','Dart-Rechner'))):'';
+  $('#f-info').textContent=home?'Dein Dartturnier':[anlass(),datum(),zeige('zeit'),info('ort')].filter(Boolean).join(', ');$('#cta').innerHTML=home&&ready?(S.phase==='setup'?link('regeln','Modus und Regeln'):champ()?link('turnier','Resultate ansehen'):link('turnier','Live verfolgen')+(edit?link('resultate','Resultat eingeben'):link('board','Spielen'))):'';
   $('#ph').textContent=home&&ready?'':!ready?'Wird geladen …':S.phase==='setup'?'In Vorbereitung':champ()?'Turnier beendet':(S.phase==='group'?'Gruppenphase, ':'K.-o.-Phase, ')+`${T.matches(S,M).filter(m=>m.r).length} von ${T.matches(S,M).length} Spielen gespielt`;
   {const all=T.matches(S,M);$('#bar').hidden=!ready||home||S.phase==='setup';$('#bar i').style.width=(all.length?all.filter(m=>m.r).length/all.length*100:0)+'%'}
-  const nav=k=>`<a href="#${k}" data-go="${k}" class="${k==='resultate'?'rot':''}" ${k===v||k==='resultate'&&v==='board'?'aria-current="page"':''}>${VIEWS[k]}</a>`;
-  $('#nav').innerHTML=['start','turnier','spielplan','gruppen',...(edit?['resultate']:['board']),...(edit||gesperrt?['leitung']:[])].map(nav).join('');$('#eing').hidden=!edit||S.phase==='setup';
+  const nav=k=>`<a href="#${k}" data-go="${k}" class="${k===(edit?'resultate':'board')?'rot':''}" ${k===v?'aria-current="page"':''}>${VIEWS[k]}</a>`;
+  $('#nav').innerHTML=['start','turnier','spielplan','gruppen','board',...(edit?['resultate']:[]),...(edit||gesperrt?['leitung']:[])].map(nav).join('');$('#eing').hidden=!ready||S.phase==='setup'||!!champ()||(!edit&&v==='board');$('#eing').href=edit?'#resultate':'#board';$('#eing').textContent=edit?'Resultat eingeben':'Spielen';
   $('#f-nav').innerHTML=[...(edit||cloud?['leitung']:[]),'beamer'].map(k=>link(k,VIEWS[k]==='Beamer'?'Beamer-Ansicht':edit?'Turnierleitung':'Anmeldung Leitung')).join('')+(cloud&&!alsApp()?'<button data-act="app">Als App installieren</button>':'');
   $('#view').innerHTML=ready?V[v]():'';list();status()}
 // Live-Änderungen warten, solange jemand in einem Feld ist
