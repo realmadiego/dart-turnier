@@ -57,6 +57,7 @@ const Speicher = (K, { takt = 3000 } = {}) => {
       try {
         if (!sitzung && code) {
           const z = await rpc('spieler_speichert', { eingabe: code, bekannt: version, neu: stand });
+          if (z.falsch) throw fehler('verboten');
           version = z.version; letzter = z.stand;
           if (z.konflikt) throw Object.assign(fehler('konflikt'), { stand: z.stand });
           return z.stand;

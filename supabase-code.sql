@@ -4,8 +4,12 @@
 -- Der Code selbst: lesen, erstellen und löschen kann ihn nur die Leitung
 create table if not exists public.turniercode (
   id int primary key default 1 check (id = 1),
-  code text not null check (code ~ '^[A-HJ-NP-Z2-9]{6}$')
+  code text not null
 );
+-- Drei Buchstaben und eine Zahl. Codes in der früheren, längeren Form fallen weg.
+alter table public.turniercode drop constraint if exists turniercode_code_check;
+delete from public.turniercode where code !~ '^[A-Z]{3}[0-9]$';
+alter table public.turniercode add constraint turniercode_code_check check (code ~ '^[A-Z]{3}[0-9]$');
 alter table public.turniercode enable row level security;
 revoke all on public.turniercode from anon, authenticated;
 grant select, insert, update, delete on public.turniercode to authenticated;
@@ -20,10 +24,43 @@ language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.turniercode)
 $$;
 
-create or replace function public.code_stimmt(eingabe text) returns boolean
-language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.turniercode t where t.code = upper(btrim(eingabe)))
-$$;
+-- Falsche Versuche pro Internetanschluss (nur als Prüfsumme gespeichert), damit niemand den kurzen Code durchprobiert
+create table if not exists public.codeversuche (
+  wer text primary key,
+  ab timestamptz not null default now(),
+  n int not null
+);
+alter table public.codeversuche enable row level security;
+revoke all on public.codeversuche from anon, authenticated;
+
+-- Ein neuer oder ausgeschalteter Code hebt alle Sperren auf
+create or replace function public.versuche_leeren() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.codeversuche where true;
+  return null;
+end $$;
+drop trigger if exists versuche_leeren on public.turniercode;
+create trigger versuche_leeren after insert or update or delete on public.turniercode
+  for each statement execute function public.versuche_leeren();
+
+-- Höchstens 30 falsche Versuche in 15 Minuten, danach stimmt auch der richtige Code nicht mehr
+drop function if exists public.code_stimmt(text);
+create function public.code_stimmt(eingabe text) returns boolean
+language plpgsql volatile security definer set search_path = '' as $$
+declare kopf json := nullif(current_setting('request.headers', true), '')::json; ich text; z int;
+begin
+  ich := md5(coalesce(kopf->>'cf-connecting-ip', 'unbekannt'));
+  -- Zuerst zählen, dann prüfen: so hilft es auch nicht, viele Versuche gleichzeitig zu schicken
+  insert into public.codeversuche as c (wer, n) values (ich, 1)
+    on conflict (wer) do update set
+      n = case when c.ab < now() - interval '15 minutes' then 1 else c.n + 1 end,
+      ab = case when c.ab < now() - interval '15 minutes' then now() else c.ab end
+    returning c.n into z;
+  if z > 30 or not exists (select 1 from public.turniercode t where t.code = upper(btrim(eingabe))) then return false; end if;
+  update public.codeversuche c set n = c.n - 1 where c.wer = ich;
+  return true;
+end $$;
 
 -- Wer spielt in diesem Spiel? Leer, wenn es das Spiel nicht gibt oder die Gegner noch offen sind.
 create or replace function public.spiel_gegner(s jsonb, spiel text) returns text[]
@@ -67,7 +104,7 @@ declare
   alt jsonb; v bigint; aus jsonb; k text; r jsonb; g text[]; best int; mitrest boolean; jetzt bigint := floor(extract(epoch from clock_timestamp()) * 1000);
   i int; x text; y text; live jsonb := '[]'; seit jsonb := '{}'; besetzt text[] := '{}'; e jsonb;
 begin
-  if not public.code_stimmt(eingabe) then raise sqlstate 'PT403' using message = 'Der Code stimmt nicht'; end if;
+  if not public.code_stimmt(eingabe) then return jsonb_build_object('falsch', true); end if; -- kein Fehler, sonst ginge der gezählte Versuch verloren
   select t.stand, t.version into alt, v from public.turnier t where t.id = 'aktuell' for update;
   if v is distinct from bekannt then return jsonb_build_object('konflikt', true, 'stand', alt, 'version', v); end if;
   if alt->>'phase' not in ('group', 'ko') or alt->>'phase' is null or neu->>'phase' is distinct from alt->>'phase'
@@ -139,6 +176,6 @@ begin
   return jsonb_build_object('stand', aus, 'version', v);
 end $$;
 
-revoke all on function public.code_aktiv(), public.code_stimmt(text), public.spiel_gegner(jsonb, text), public.spieler_speichert(text, bigint, jsonb) from public, anon, authenticated;
+revoke all on function public.versuche_leeren(), public.code_aktiv(), public.code_stimmt(text), public.spiel_gegner(jsonb, text), public.spieler_speichert(text, bigint, jsonb) from public, anon, authenticated;
 grant execute on function public.code_aktiv(), public.code_stimmt(text), public.spieler_speichert(text, bigint, jsonb) to anon, authenticated;
 notify pgrst, 'reload schema';

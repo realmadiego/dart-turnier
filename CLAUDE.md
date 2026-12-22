@@ -24,6 +24,7 @@ Bei Gruppenspielen mit 1 Leg wird das Resultat auf der Eingabekarte (`eingabe()`
 
 ## Turnier-Code
 Geräte ohne Anmeldung speichern mit dem Code über `spieler_speichert()`. Die Funktion nimmt nur neue Resultate laufender Spiele, die Belegung frei gewordener Boards und den ersten 180er an und baut den neuen Stand selbst; das Gerät übernimmt ihn. Bei einem Konflikt gilt `T.ergaenze()` statt `T.merge()`. In der Oberfläche heisst das Recht `spieler`, `edit` bleibt der Leitung vorbehalten. Ändert sich der Aufbau von `S.res`, `S.live`, `S.e180` oder der Spiel-IDs, muss `spieler_speichert()` angepasst und im SQL-Editor neu ausgeführt werden.
+Der Code hat drei Buchstaben und eine Zahl; `code_stimmt()` sperrt darum einen Anschluss nach 30 falschen Versuchen für 15 Minuten.
 
 ## Erster 180er
 `S.e180` = `{p, m, t}` (Spieler, Spiel, Zeit). Der Rechner erkennt 180er (`spiel().max`), `max180()` zeigt beim ersten die grosse, danach nur eine kleine Animation. Gespeichert wird der erste nur auf einem Gerät der Leitung oder mit Turnier-Code; andere Geräte merken sich in `localStorage` (`dart:e180`), dass sie ihn schon gefeiert haben. Von Hand änderbar im Feld unter dem K.-o.-Baum. Ein Auslosen oder Zurücksetzen leert das Feld.
