@@ -7,6 +7,7 @@ Website und App «Dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 - `speicher.js`: öffentlicher Speicher über Supabase (Lesen, Schreiben, Anmeldung), nur aktiv mit ausgefüllter `konfig.js`
 - `konfig.js`: Adresse und öffentlicher Schlüssel von Supabase, Link für den QR-Code
 - `supabase.sql`: Tabellen und Zugriffsregeln
+- `supabase-code.sql`: Turnier-Code für Spieler, eine Datenbankfunktion mit eigener Prüfung
 - `rechner.js`: Dart-Rechner ohne Oberfläche (Rest, Überwerfen, Double Out, Legs, Schnitt, Finish-Vorschlag)
 - `manifest.webmanifest`, `sw.js`, `icons/`: installierbare App mit Zwischenspeicher (nur mit ausgefüllter `konfig.js` aktiv)
 - `qr.js`: QR-Code als SVG, ohne Bibliothek
@@ -21,8 +22,11 @@ Website und App «Dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 ## Restpunkte
 Bei Gruppenspielen mit 1 Leg wird das Resultat auf der Eingabekarte (`eingabe()`, Seite `#resultate`) erfasst: Sieger antippen, Restpunkte des Verlierers (1–501) eintragen, speichern. Korrekturen laufen über den Spielplan (Dialog `result()`).
 
+## Turnier-Code
+Geräte ohne Anmeldung speichern mit dem Code über `spieler_speichert()`. Die Funktion nimmt nur neue Resultate laufender Spiele, die Belegung frei gewordener Boards und den ersten 180er an und baut den neuen Stand selbst; das Gerät übernimmt ihn. Bei einem Konflikt gilt `T.ergaenze()` statt `T.merge()`. In der Oberfläche heisst das Recht `spieler`, `edit` bleibt der Leitung vorbehalten. Ändert sich der Aufbau von `S.res`, `S.live`, `S.e180` oder der Spiel-IDs, muss `spieler_speichert()` angepasst und im SQL-Editor neu ausgeführt werden.
+
 ## Erster 180er
-`S.e180` = `{p, m, t}` (Spieler, Spiel, Zeit). Der Rechner erkennt 180er (`spiel().max`), `max180()` zeigt beim ersten die grosse, danach nur eine kleine Animation. Gespeichert wird der erste nur auf einem Gerät der Leitung; andere Geräte merken sich in `localStorage` (`dart:e180`), dass sie ihn schon gefeiert haben. Von Hand änderbar im Feld unter dem K.-o.-Baum. Ein Auslosen oder Zurücksetzen leert das Feld.
+`S.e180` = `{p, m, t}` (Spieler, Spiel, Zeit). Der Rechner erkennt 180er (`spiel().max`), `max180()` zeigt beim ersten die grosse, danach nur eine kleine Animation. Gespeichert wird der erste nur auf einem Gerät der Leitung oder mit Turnier-Code; andere Geräte merken sich in `localStorage` (`dart:e180`), dass sie ihn schon gefeiert haben. Von Hand änderbar im Feld unter dem K.-o.-Baum. Ein Auslosen oder Zurücksetzen leert das Feld.
 
 ## Fehlende Resultate
 `S.seit` hält fest, seit wann ein Spiel am Board steht (gepflegt in `T.fill()`). Überfällig (roter Rand auf der Eingabekarte) ab dem Anderthalbfachen der geplanten Dauer (`cfg.min` pro Leg). `fehlt()` weist auf der Seite Leitung darauf hin.
@@ -34,7 +38,7 @@ Datum, Beginn, Ort, Startgeld, Kontakt und Text stehen in `S.info`, der Name in 
 Der ganze Stand liegt in einem Dokument (`turnier/aktuell`). Spiele werden daraus abgeleitet, gespeichert sind nur Resultate. Mit Supabase dürfen mehrere Geräte gleichzeitig Resultate speichern: `speicher.js` schreibt nur auf die zuletzt gelesene Version, bei einem Konflikt überträgt `T.merge()` die eigenen Änderungen auf den neuen Stand. Auf claude.ai gewinnt weiterhin die letzte Speicherung.
 
 ## Spielen
-`#board` (im Menü «Spielen») zeigt nur das auf dem Gerät gewählte Board mit Dart-Rechner. Die Eingaben liegen bis zum Speichern in `localStorage` (`dart:spiele`). Zählen kann jedes Gerät, speichern nur ein als Leitung angemeldetes.
+`#board` (im Menü «Spielen») zeigt nur das auf dem Gerät gewählte Board mit Dart-Rechner. Die Eingaben liegen bis zum Speichern in `localStorage` (`dart:spiele`). Zählen kann jedes Gerät, speichern nur ein als Leitung angemeldetes oder eines mit Turnier-Code.
 
 ## Veröffentlichen
 Bei Änderungen an JavaScript-Dateien die Nummer `?v=` in `index.html` und in `sw.js` (`SPEICHER`, `DATEIEN`) erhöhen, sonst mischen Browser alte und neue Dateien.

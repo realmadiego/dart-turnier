@@ -96,6 +96,7 @@ body.brett header,body.brett footer{display:none}body.brett main{padding-block:1
 .st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.st button{min-height:110px;font-size:22px;background:var(--slate);color:#fff;border:0;overflow-wrap:anywhere}.st button:hover:enabled{background:#34363c}
 @media(max-height:860px){body.brett main{padding-block:10px 12px}.bz{margin-bottom:8px;gap:2px 14px}.sp{padding:9px 14px}.sp .r{font-size:62px}.auf{margin-block:7px}.tp{gap:6px}.tp button{min-height:46px}.seg{margin-top:8px}}
 @media(max-height:700px){.bz p{display:none}.bz h1{font-size:22px}.sp .r{font-size:46px}.sp .n{font-size:16px}.auf{min-height:40px}.tp{gap:5px}.tp button{min-height:44px}}
+.ck{display:flex;flex-wrap:wrap;gap:24px 32px;align-items:center}.ck .qr{width:210px;border-radius:16px;border:1px solid var(--line)}.cz{font-size:clamp(40px,7vw,64px);font-weight:700;letter-spacing:.08em;line-height:1.1;margin-bottom:8px}
 /* Erster 180er und Feier im Rechner */
 .e180{display:flex;flex-wrap:wrap;gap:20px 36px;align-items:center;background:var(--soft);border-radius:24px;padding:28px}.e180 .za{font-size:clamp(76px,13vw,150px);font-weight:800;line-height:.85;letter-spacing:-.07em;color:var(--mut)}.e180>div{flex:1 1 280px;min-width:0}.e180 .na{font-size:clamp(24px,3.4vw,36px);font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-block:8px;overflow-wrap:anywhere}.e180 label{margin-top:16px}.e180 select{max-width:320px;margin-top:4px}.e180.da{background:var(--slate);color:#fff}.e180.da .za{color:#ff3b4d}.e180.da select{background:#2a2c31;color:#fff;border-color:#5a5e67}
 #m180{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;overflow:hidden;background:#0c0d0ff2;color:#fff;cursor:pointer;animation:auf .18s ease-out}#m180[hidden]{display:none}#m180 p{position:relative;margin:0}
@@ -113,16 +114,17 @@ body.brett header,body.brett footer{display:none}body.brett main{padding-block:1
 <footer><div class="in"><div><b id="f-name"></b><p id="f-info"></p></div><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav></div></footer>
 <dialog id="dlg"></dialog>
 <div id="m180" role="status" hidden></div>
-<script src="turnier.js?v=12"></script>
-<script src="rechner.js?v=12"></script>
-<script src="qr.js?v=12"></script>
-<script src="speicher.js?v=12"></script>
-<script src="konfig.js?v=12"></script>
+<script src="turnier.js?v=13"></script>
+<script src="rechner.js?v=13"></script>
+<script src="qr.js?v=13"></script>
+<script src="speicher.js?v=13"></script>
+<script src="konfig.js?v=13"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k){try{return JSON.parse(localStorage.getItem('dart:'+k))}catch{return null}},set(k,v){try{localStorage.setItem('dart:'+k,JSON.stringify(v))}catch{}}};
 let S=T.empty(),M=T.model(S),ready=false,edit=false,local=false,ref=null,undo=[],dirty=false,saving=false,base=0,basis=null,stale=false,page=0,pend=false,cloud=KONFIG.url&&KONFIG.schluessel?Speicher(KONFIG):null,gesperrt=false;
+let spieler=false,offen=false,cstat=null; // spieler: darf mit Turnier-Code Resultate speichern; offen: Code ist eingeschaltet; cstat: Code für die Leitung
 let deko=null;
 const WID=Math.random().toString(36).slice(2,8); // kennzeichnet, welches Gerät einen Stand geschrieben hat
 let me=LS.get('me')||'',q='',D=LS.get('draft')||{names:'',cfg:null,touched:false};
@@ -146,13 +148,17 @@ async function push(){
   if(local||!ref){backup();status();return}
   if(saving)return;saving=true;status();
   while(dirty){const s=T.clone(S);
-    try{await ref.set(s);base=s.rev;basis=s;stale=false;if(S.rev===s.rev)dirty=false}catch(e){if(e?.code==='konflikt'){zusammen(basis||T.empty(),e.stand);draw();continue}
+    try{const z=await ref.set(s);if(z&&S.rev===s.rev)S=T.clone(z);base=(z||s).rev;basis=z||s;stale=false;if(S.rev===base||S.rev===s.rev)dirty=false;if(z&&!dirty)draw()}catch(e){if(e?.code==='konflikt'){zusammen(basis||T.empty(),e.stand);draw();continue}
+      if(!edit&&(e?.code==='verboten'||e?.code==='abgelehnt')){verworfen(e.code==='verboten');break}
       stale=true;status();if(e?.code==='invalid_argument'||e?.code==='revoked')break;if(e?.code==='verboten'||e?.code==='abgelehnt'){gesperrt=true;edit=false;backup();draw();break}await new Promise(r=>setTimeout(r,4000))}
     backup()}
   saving=false;status()}
 // Ein anderes Gerät war schneller: eigene Änderungen auf dessen Stand übertragen
-function zusammen(b,fremd){const n=T.merge(b,S,fremd);if(n){n.w=WID;S=n;dirty=true}else{S=T.clone(fremd);dirty=false}basis=T.clone(fremd);base=fremd.rev}
-function change(fn){if(!edit)return;const vor=T.clone(S),n=T.clone(S);fn(n);T.fill(n);undo.push({vor,nach:T.clone(n)});if(undo.length>40)undo.shift();n.rev=S.rev+1;n.w=WID;S=n;dirty=true;backup();draw();push()}
+// Der Server hat ein Resultat mit Turnier-Code abgelehnt: zurück zum gültigen Stand
+function verworfen(falsch){if(falsch){spieler=false;cloud.setCode(null)}S=T.clone(basis);undo=[];dirty=false;backup();draw();
+  hinweis('Nicht gespeichert',falsch?'Der Turnier-Code gilt nicht mehr. Frag die Turnierleitung nach dem neuen Code. Deine Eingaben sind noch da.':'Das Resultat passt nicht zum aktuellen Stand. Bitte melde es der Turnierleitung.')}
+function zusammen(b,fremd){const n=(edit?T.merge:T.ergaenze)(b,S,fremd);if(n){n.w=WID;S=n;dirty=true}else{S=T.clone(fremd);dirty=false}basis=T.clone(fremd);base=fremd.rev}
+function change(fn){if(!edit&&!spieler)return;const vor=T.clone(S),n=T.clone(S);fn(n);T.fill(n);undo.push({vor,nach:T.clone(n)});if(undo.length>40)undo.shift();n.rev=S.rev+1;n.w=WID;S=n;dirty=true;backup();draw();push()}
 function back(){const u=undo.pop();if(!u)return;const o=T.merge(u.nach,u.vor,S);if(!o){draw();return}o.rev=S.rev+1;o.w=WID;S=o;dirty=true;backup();draw();push()}
 function status(){$('#stat').classList.toggle('live',ready&&!local&&!gesperrt&&!stale);$('#stat').textContent=!ready?'':gesperrt?'Anmeldung abgelaufen. Eingaben sind auf diesem Gerät gesichert, bitte neu anmelden.':local?'Nur auf diesem Gerät gespeichert':stale&&dirty?'Keine Verbindung. Eingaben sind auf diesem Gerät gesichert.':stale?'Verbindung unterbrochen':dirty?'Wird gespeichert …':'Live verbunden'}
 
@@ -214,7 +220,8 @@ let brett=LS.get('brett'),art=LS.get('art')||'dart',mal=1,puffer='',meld='';
 const G=LS.get('spiele')||{},gk=id=>(S.tid||'')+':'+id,merkG=()=>{const k=Object.keys(G);while(k.length>12)delete G[k.shift()];LS.set('spiele',G)};
 const amBrett=()=>{const m=brett!==null&&find(S.live[brett]);return m&&{m,g:G[gk(m.id)]}};
 const stand=({m,g})=>Rechner.spiel({best:m.best,dbl:m.dbl,start:g.start},g.th);
-const boardwahl=()=>`<h1>Spielen</h1><p class="mut" style="margin-top:8px">Wähle dein Board. Dann spielt ihr und gebt jeden Wurf hier ein. Rest und Sieger rechnet Dartduell aus.</p><div class="wahl">${Array.from({length:S.cfg.boards},(_,i)=>{const m=find(S.live[i]);return`<button data-brett="${i}"><b>Board ${i+1}</b>${m?`${nm(m.a)} – ${nm(m.b)}`:'Zurzeit frei'}</button>`}).join('')}</div>`;
+const codeform=()=>offen&&!edit&&!spieler?`<form id="codef" class="me" style="margin-top:16px"><label for="code">Turnier-Code</label><div class="row" style="padding:0;flex-wrap:nowrap"><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" style="min-width:0;text-transform:uppercase;letter-spacing:.12em;font-weight:600"><button class="pri" style="flex:none">Code prüfen</button></div><p class="h" style="margin-top:8px">Du bekommst ihn von der Turnierleitung. Damit speicherst du deine Resultate selbst.</p><p class="tie" id="code-err" role="alert"></p></form>`:'';
+const boardwahl=()=>`<h1>Spielen</h1><p class="mut" style="margin-top:8px">Wähle dein Board. Dann spielt ihr und gebt jeden Wurf hier ein. Rest und Sieger rechnet Dartduell aus.</p>${codeform()}${spieler&&!edit?'<p class="zt" style="margin:12px 0 0">Turnier-Code gespeichert. Resultate dieses Geräts gehen direkt ins Turnier.</p>':''}<div class="wahl">${Array.from({length:S.cfg.boards},(_,i)=>{const m=find(S.live[i]);return`<button data-brett="${i}"><b>Board ${i+1}</b>${m?`${nm(m.a)} – ${nm(m.b)}`:'Zurzeit frei'}</button>`}).join('')}</div>`;
 function brettView(){if(brett===null||brett>=S.cfg.boards)return boardwahl();
   const x=amBrett(),kopf=t=>`<div class="bz"><h1>Board ${brett+1}</h1><button data-brett="">Board wechseln</button><p>${t}</p></div>`;
   if(!x)return kopf(champ()?'Turnier beendet':'Zurzeit frei')+'<p style="font-size:20px">Sobald ein Spiel für dieses Board bereit ist, erscheint es hier von selbst.</p>';
@@ -223,7 +230,7 @@ function brettView(){if(brett===null||brett>=S.cfg.boards)return boardwahl();
   const s=stand(x),fertig=s.sieger!==null,rest=s.rest[s.an],d=s.darts,zahl=n=>n.toFixed(1).replace('.',',');
   const feld=i=>`<div class="sp ${s.an===i&&!fertig?'an':''}"><div class="n">${nm(ps[i])}</div><div class="r">${s.rest[i]}</div><div class="i">${m.best>1?`<b>Legs ${s.legs[i]}</b>`:''}<span>Schnitt ${zahl(s.schnitt[i])}</span>${s.letzte[i]!==null?`<span>Zuletzt ${s.letzte[i]}</span>`:''}</div></div>`;
   const sc=`<div class="sc">${feld(0)}${feld(1)}</div>`;
-  if(fertig){const l=1-s.sieger,mitRest=m.ph==='g'&&m.best===1&&S.cfg.rest;return k+sc+`<div class="win1"><h2>${nm(ps[s.sieger])} gewinnt${m.best>1?` ${s.legs[s.sieger]}:${s.legs[l]}`:''}</h2><p>${mitRest?`Rest von ${nm(ps[l])}: <b>${s.rest[l]}</b>. `:''}${edit?'':'Bitte melde dieses Resultat der Turnierleitung. Speichern kann nur ein angemeldetes Gerät.'}</p><div class="row">${edit?'<button data-z="save">Resultat speichern</button>':''}<button class="alt" data-z="zurueck">Letzte Eingabe zurück</button></div></div>`}
+  if(fertig){const l=1-s.sieger,mitRest=m.ph==='g'&&m.best===1&&S.cfg.rest;return k+sc+`<div class="win1"><h2>${nm(ps[s.sieger])} gewinnt${m.best>1?` ${s.legs[s.sieger]}:${s.legs[l]}`:''}</h2><p>${mitRest?`Rest von ${nm(ps[l])}: <b>${s.rest[l]}</b>. `:''}${edit||spieler?'':offen?'Mit dem Turnier-Code speicherst du es gleich selbst.':'Bitte melde dieses Resultat der Turnierleitung.'}</p><div class="row">${edit||spieler?'<button data-z="save">Resultat speichern</button>':''}<button class="alt" data-z="zurueck">Letzte Eingabe zurück</button></div></div>${codeform()}`}
   const w=Rechner.weg(rest,3-d.length,m.dbl),tip=w.length?`<p>Zum Beenden: <b>${w.join(', ')}</b></p>`:m.dbl&&rest<=170?'<p>Kein Finish in dieser Aufnahme</p>':'',ein=art==='dart'||d.length;
   const info=meld?`<p class="tie" role="alert">${meld}</p>`:tip;
   return k+sc+(ein?`<div class="auf">${[0,1,2].map(i=>`<span>${d[i]?Rechner.name(d[i].v,d[i].m):''}</span>`).join('')}${info}</div><div class="tp"><button class="m b2" data-z="mal" data-w="2" aria-pressed="${mal===2}">Double</button><button data-z="wurf" data-w="0" aria-label="Kein Treffer">0</button><button class="m b2" data-z="mal" data-w="3" aria-pressed="${mal===3}">Triple</button>${Array.from({length:20},(_,i)=>`<button data-z="wurf" data-w="${i+1}">${Rechner.name(i+1,mal)}</button>`).join('')}<button data-z="wurf" data-w="25">25</button><button class="b2" data-z="wurf" data-w="50">Bull (50)</button><button class="b2" data-z="zurueck" ${g.th.length?'':'disabled'}>Zurück</button></div>`
@@ -236,12 +243,14 @@ wurf(w,m,g,s){const v=+w;g.th.push(v===50?{v:25,m:2}:{v,m:v===0||v===25?1:mal});
 ziffer(w){if(puffer.length<3)puffer=String(+(puffer+w))},loesch(){puffer=''},
 ok(w,m,g,s){const p=+puffer;meld=Rechner.pruefe(p,s.rest[s.an],m.dbl);if(!meld)g.th.push({s:p});puffer=''},
 bust(w,m,g){g.th.push({b:1});puffer=''},zurueck(w,m,g){g.th.pop();puffer='';mal=1},art(w){art=w;LS.set('art',w);puffer='';mal=1},
-save(w,m,g,s){const ps=[m.a,m.b],l=1-s.sieger,id=m.id;if(!edit||s.sieger===null)return;delete G[gk(id)];merkG();change(t=>{t.res[id]={w:ps[s.sieger],l:ps[l],wl:s.legs[s.sieger],ll:s.legs[l],rest:m.ph==='g'&&m.best===1&&t.cfg.rest?s.rest[l]:0,t:Date.now()};delete t.hold[id]});return true}};
+save(w,m,g,s){const ps=[m.a,m.b],l=1-s.sieger,id=m.id;if(!edit&&!spieler||s.sieger===null)return;
+  if(!edit&&dirty&&Object.keys(S.res).some(k=>!basis.res[k])){hinweis('Einen Moment','Das vorige Resultat wird noch gespeichert. Prüfe die Internetverbindung und versuche es gleich nochmals.');return true}
+  if(edit){delete G[gk(id)];merkG()}change(t=>{t.res[id]={w:ps[s.sieger],l:ps[l],wl:s.legs[s.sieger],ll:s.legs[l],rest:m.ph==='g'&&m.best===1&&t.cfg.rest?s.rest[l]:0,t:Date.now()};delete t.hold[id]});return true}};
 // 180er: feiern und den ersten im Turnier festhalten. «Zurück» nimmt einen falsch getippten wieder weg.
 function max180({m},vor,nach){const ps=[m.a,m.b],i=[0,1].find(i=>vor[i]!==nach[i]);if(i===undefined)return;const p=ps[i],e=S.e180,l=LS.get('e180'),hier=l&&l.tid===(S.tid||'')?l:null; // hier: auf diesem Gerät schon als erster gefeiert
-  if(nach[i]<vor[i]){$('#m180').hidden=true;if(hier?.m===m.id&&hier.p===p&&!nach[i])LS.set('e180',null);if(edit&&e?.m===m.id&&e.p===p&&!nach[i])change(s=>{s.e180=null});return}
-  const erster=!e&&!hier;if(erster)LS.set('e180',{tid:S.tid||'',m:m.id,p});if(!e&&!hier&&edit)change(s=>{s.e180={p,m:m.id,t:Date.now()}});
-  const f=$('#m180');f.className=erster?'':'kl';f.innerHTML=!erster?`<p class="kz">180</p><p>${nm(p)}</p>`:`<div class="ri" aria-hidden="true"><i></i><i></i><i></i></div><div class="fu" aria-hidden="true">${Array.from({length:18},(_,k)=>`<i style="--w:${k*20}deg;--d:${k%3*70}ms"></i>`).join('')}</div><p class="wo">180</p><p class="we">${nm(p)}</p><p class="er1">Erster 180er im Turnier!${edit?'':'<br>Melde dich bei der Turnierleitung.'}</p>`;
+  if(nach[i]<vor[i]){$('#m180').hidden=true;if(hier?.m===m.id&&hier.p===p&&!nach[i])LS.set('e180',null);if((edit||spieler)&&e?.m===m.id&&e.p===p&&!nach[i])change(s=>{s.e180=null});return}
+  const erster=!e&&!hier;if(erster)LS.set('e180',{tid:S.tid||'',m:m.id,p});if(!e&&!hier&&(edit||spieler))change(s=>{s.e180={p,m:m.id,t:Date.now()}});
+  const f=$('#m180');f.className=erster?'':'kl';f.innerHTML=!erster?`<p class="kz">180</p><p>${nm(p)}</p>`:`<div class="ri" aria-hidden="true"><i></i><i></i><i></i></div><div class="fu" aria-hidden="true">${Array.from({length:18},(_,k)=>`<i style="--w:${k*20}deg;--d:${k%3*70}ms"></i>`).join('')}</div><p class="wo">180</p><p class="we">${nm(p)}</p><p class="er1">Erster 180er im Turnier!${edit||spieler?'':'<br>Melde dich bei der Turnierleitung.'}</p>`;
   f.hidden=false;clearTimeout(max180.t);max180.t=setTimeout(()=>{f.hidden=true},erster?6000:2000)}
 function tippe(z,w){const x=amBrett();if(!x||!Object.hasOwn(Z,z)||(z!=='start'&&!x.g))return;meld='';const vor=x.g&&stand(x),fertig=Z[z](w,x.m,x.g,vor);merkG();if(!fertig)draw();if(vor&&!fertig)max180(x,vor.max,stand(x).max);$(`[data-z="${z}"]${w===undefined?'':`[data-w="${w}"]`}`)?.focus({preventScroll:true})}
 // Bildschirm am Board nicht einschlafen lassen
@@ -276,11 +285,16 @@ gruppen(){const ko=S.phase==='ko',n=M.g.filter(m=>!m.r).length,los=M.g.some(m=>m
 spielplan(){if(S.phase==='setup')return emptyView();const last=T.matches(S,M).filter(m=>m.r).sort((a,b)=>(b.r.t||0)-(a.r.t||0)).slice(0,5);
   return`<section class="zwei"><div><h2>Als Nächstes</h2><ul>${nextList(5)}</ul></div>${last.length?`<div><h2>Letzte Resultate</h2><ul>${last.map(m=>`<li><span>${m.label}</span><b>${nm(m.r.w)} schlägt ${nm(m.r.l)}</b><span>${m.r.rest?'Rest '+m.r.rest:m.r.wl+':'+m.r.ll}</span></li>`).join('')}</ul></div>`:''}</section>
   <section><h2>Alle Spiele</h2>${edit?'<p class="mut" style="margin-top:6px">Tippe rechts auf das Resultat, um es einzutragen oder zu korrigieren.</p>':''}<label for="q" style="margin-top:16px">Spieler suchen</label><input id="q" value="${esc(q)}" placeholder="Name" style="max-width:360px" autocomplete="off"><ul id="list"></ul></section>`},
-leitung(){return edit?(S.phase==='setup'?setup():manage())+webform()+(cloud&&!local?'<p style="margin-top:32px"><button data-act="logout">Abmelden</button></p>':''):cloud?login():'<p>Nur die Turnierleitung kann hier etwas ändern.</p>'},
+leitung(){return edit?(S.phase==='setup'?setup():manage())+codekarte()+webform()+(cloud&&!local?'<p style="margin-top:32px"><button data-act="logout">Abmelden</button></p>':''):cloud?login():'<p>Nur die Turnierleitung kann hier etwas ändern.</p>'},
 beamer(){if(S.phase==='setup')return`<div style="padding:4vw">${emptyView()}<p style="margin-top:20px"><button data-go="turnier">Beamer-Ansicht verlassen</button></p></div>`;
   const gp=Math.ceil(S.groups.length/4),p=S.phase==='ko'?0:page%(gp+1),baum=S.phase!=='ko'&&p===gp;
   return`<div class="bw ${S.phase==="ko"?"kph":""} ${(S.ko.length||S.cfg.ko)>16?"gross":""}"><div class="l"><div class="hd"><h1>${marke()}<span>${esc(anlass()||'Dartduell')}</span></h1>${qr()}</div>${champ()?`<h2 style="margin-top:.6em">${nm(champ())} gewinnt das Turnier</h2>`:''}<div class="boards">${S.live.map((x,i)=>x||S.phase==='group'?board(x,i):'').join('')}</div></div><div>${S.phase==='ko'?tree():baum?`<div class="bvor"><h2>K.-o.-Baum, vorläufig</h2>${tree(true)}</div>`:`<div class="grid">${S.groups.map((_,i)=>i).slice(p*4,p*4+4).map(i=>group(i)).join('')}</div>`}${S.phase==='ko'||baum?'':`<h2 style="margin-top:1em">Nächste Spiele</h2><ul>${nextList(5)}</ul>`}</div><div class="ctl row" style="padding:0"><button data-act="full">Vollbild</button><button data-go="turnier">Verlassen</button></div></div>`}};
 
+// Turnier-Code für die Leitung, mit QR-Code zum Aufhängen
+const codelink=c=>location.href.split('#')[0]+'#code='+c;
+const codekarte=()=>{if(!cloud||local||!cstat)return'';const c=cstat.code;
+  return`<section class="web" id="codek"><h2>Turnier-Code für Spieler</h2><p class="mut" style="margin:6px 0 18px;max-width:75ch">Mit dem Code speichern Spieler das Resultat ihres laufenden Spiels selbst. Ändern oder löschen können sie nichts.</p>${cstat.fehlt?'<p>Noch nicht eingerichtet. Führe zuerst die Datei <b>supabase-code.sql</b> im SQL-Editor von Supabase aus und lade diese Seite neu.</p>'
+  :c?`<div class="ck">${QR.svg(codelink(c),'QR-Code mit Turnier-Code')}<div><p class="cz">${c}</p><p style="max-width:46ch">Zeig den QR-Code bei den Boards. Wer ihn scannt, muss nichts eintippen.</p><div class="row"><button data-act="codeneu">Neuer Code</button><button data-act="codeaus">Ausschalten</button></div></div></div>`:'<p style="margin-bottom:16px">Ausgeschaltet. Resultate speichert nur die Leitung.</p><button class="pri" data-act="codeneu">Code erstellen</button>'}</section>`};
 const login=()=>`<form id="login" class="login"><div><h2>Anmeldung für die Leitung</h2><p class="mut" style="margin-top:8px">Zuschauen geht ohne Anmeldung.</p></div><label>E-Mail<input id="l-mail" type="email" autocomplete="username" required></label><label>Passwort<input id="l-pw" type="password" autocomplete="current-password" required></label><p class="tie" id="l-err" role="alert"></p><button class="pri">Anmelden</button></form>`;
 // QR-Code nur, wenn der Link auch ohne Konto funktioniert
 const qr=()=>{const l=KONFIG.link||(cloud&&!local?location.href.split('#')[0]:''),s=l&&QR.svg(l,'QR-Code zur Live-Ansicht');return s?`<figure><figcaption>Live auf dem Handy mitverfolgen</figcaption>${s}</figure>`:''};
@@ -325,6 +339,12 @@ function result(id){const m=find(id);if(!m||!edit)return;if(m.ph==='g'&&S.phase=
   if(m.r)$('#del').onclick=()=>{dlg.close();change(s=>{delete s.res[id]})};dlg.showModal()}
 function ask(t,p,b,fn){dlg.innerHTML=`<form method="dialog"><h2>${t}</h2><p style="margin-top:10px">${p}</p><div class="row"><button class="pri" type="button" id="yes">${b}</button><button>Abbrechen</button></div></form>`;$('#yes').onclick=()=>{dlg.close();fn()};dlg.showModal()}
 
+const hinweis=(t,p)=>{dlg.innerHTML=`<form method="dialog"><h2>${t}</h2><p style="margin-top:10px">${p}</p><div class="row"><button class="pri">Verstanden</button></div></form>`;if(!dlg.open)dlg.showModal()};
+// Code prüfen und auf diesem Gerät merken
+async function codeEin(c){if(!cloud||edit)return true;c=c.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(c)||!await cloud.codeStimmt(c))return false;cloud.setCode(c);spieler=offen=true;return true}
+// Link aus dem QR-Code: #code=ABC234
+let wunsch=null;const codeAusLink=()=>{const m=location.hash.match(/^#code=([A-Za-z0-9]{6})$/);if(!m)return false;wunsch=m[1];history.replaceState(null,'','#board');return true};
+const codeLink=async()=>{const c=wunsch;wunsch=null;if(!c)return;try{if(!await codeEin(c))hinweis('Code ungültig','Dieser Turnier-Code gilt nicht mehr. Frag die Turnierleitung nach dem neuen.')}catch{wunsch=c;setTimeout(codeLink,4000)}draw()};
 const saveD=()=>LS.set('draft',D),go=v=>{if(location.hash.slice(1)===v)draw();else location.hash=v;scrollTo(0,0)};
 // Installierbare App (nur auf der öffentlichen Website)
 let einbau=null,weg=0;const alsApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -343,6 +363,9 @@ nogo(){ask('Zurück zur Gruppenphase?','Alle K.-o.-Resultate werden gelöscht.',
 reset(){ask('Turnier zurücksetzen?','Gruppen und Resultate werden gelöscht. Die Spielerliste bleibt im Formular.','Zurücksetzen',()=>{D={names:S.players.map(p=>p.n).join('\n'),cfg:{...S.cfg},touched:true};saveD();change(s=>{const e=T.empty();Object.assign(s,e,{name:S.name,cfg:S.cfg})})})},
 dice(){change(s=>{for(;;){T.fill(s);const m=T.model(s),x=T.open(s,m)[0];if(!x)break;const f=Math.random()<.5,n=(x.best+1)/2;s.res[x.id]={w:f?x.a:x.b,l:f?x.b:x.a,wl:n,ll:Math.floor(Math.random()*n),rest:2+Math.floor(Math.random()*280),t:Date.now()}}})},
 full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})},
+codeneu(){const neu=()=>{const z='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>z[x%32]).join('');cloud.codeSetzen(c).then(()=>{cstat={code:c};draw()}).catch(()=>hinweis('Nicht gespeichert','Der Code konnte nicht erstellt werden. Bitte nochmals versuchen.'))};
+  cstat?.code?ask('Neuen Code erstellen?','Der bisherige Code gilt dann nicht mehr. Alle Spieler brauchen den neuen.','Neuer Code',neu):neu()},
+codeaus(){ask('Code ausschalten?','Spieler können dann keine Resultate mehr speichern.','Ausschalten',()=>cloud.codeAus().then(()=>{cstat={code:null};draw()}).catch(()=>hinweis('Nicht gespeichert','Bitte nochmals versuchen.')))},
 logout(){cloud.logout();location.reload()},
 local(){local=true;edit=true;gesperrt=false;ready=true;const b=LS.get('state');if(b?.local&&b.S)S=b.S;$('#note').hidden=true;draw()}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
@@ -365,7 +388,8 @@ function quickSave(f){const id=f.dataset.q,m=find(id),d=R[id]||{},r=+d.r,er=f.qu
   if(!d.w){er.textContent='Bitte den Sieger antippen.';return}
   if(!(Number.isInteger(r)&&r>=1&&r<=501)){er.textContent='Restpunkte von 1 bis 501 eintragen.';f.querySelector('[data-rest]').focus();return}
   delete R[id];document.activeElement?.blur();change(s=>{s.res[id]={w:d.w,l:d.w===m.a?m.b:m.a,wl:1,ll:0,rest:r,t:Date.now()};delete s.hold[id]})}
-document.addEventListener('submit',e=>{if(e.target.dataset.q){e.preventDefault();quickSave(e.target);return}if(e.target.id==='web'){e.preventDefault();const w={...W};for(const k in W)delete W[k];document.activeElement?.blur();
+document.addEventListener('submit',e=>{if(e.target.dataset.q){e.preventDefault();quickSave(e.target);return}if(e.target.id==='codef'){e.preventDefault();const er=$('#code-err'),b=e.target.querySelector('button');b.disabled=true;er.textContent='';codeEin($('#code').value).then(ok=>{if(ok){document.activeElement?.blur();draw()}else{b.disabled=false;er.textContent='Dieser Code stimmt nicht.'}}).catch(()=>{b.disabled=false;er.textContent='Keine Verbindung. Bitte nochmals versuchen.'});return}
+  if(e.target.id==='web'){e.preventDefault();const w={...W};for(const k in W)delete W[k];document.activeElement?.blur();
     change(s=>{const n=w.name?.trim();if(n)s.name=n;delete w.name;s.info={...s.info,...Object.fromEntries(Object.entries(w).map(([k,v])=>[k,v.trim()]))}});$('#w-ok').textContent='Übernommen';return}
   if(e.target.id==='login'){e.preventDefault();const f=e.target,b=f.querySelector('button'),er=$('#l-err');b.disabled=true;er.textContent='';
   cloud.login($('#l-mail').value.trim(),$('#l-pw').value).then(()=>cloud.canEdit()).then(ok=>{if(ok){location.reload();return}cloud.logout();b.disabled=false;er.textContent='Dieses Konto gehört nicht zur Turnierleitung.'})
@@ -373,15 +397,17 @@ document.addEventListener('submit',e=>{if(e.target.dataset.q){e.preventDefault()
   if(e.target.id==='late'){e.preventDefault();const n=$('#latename').value.trim();if(n)change(s=>T.add(s,n))}});
 const menu=o=>{$('#nav').classList.toggle('open',o);$('#mb').setAttribute('aria-expanded',o)};
 $('#mb').onclick=()=>menu(!$('#nav').classList.contains('open'));$('#nav').onclick=e=>{if(e.target.closest('a'))menu(false)};addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
-addEventListener('hashchange',()=>{menu(false);draw();hin()});
+addEventListener('hashchange',()=>{if(codeAusLink()&&ready)codeLink();menu(false);draw();hin()});
 setInterval(()=>{const f=$('#fehlt');if(f&&!f.contains(document.activeElement))f.innerHTML=fehlt();document.querySelectorAll('[data-seit]').forEach(e=>{const m=find(e.dataset.seit);if(m){e.textContent=zeit(m);e.closest('.bd').classList.toggle('rot',spaet(m))}})},20000);
 setInterval(()=>{if(view()==='beamer'&&ready&&S.phase==='group'){page++;draw()}},12000);
 addEventListener('beforeunload',e=>{if(dirty&&!local&&!gesperrt)e.preventDefault()});
 
 function offline(t){$('#note').hidden=false;$('#notein').innerHTML=`<span style="flex:1 1 300px">${t}</span><button data-act="local">Ohne Live-Verbindung auf diesem Gerät nutzen</button>`}
-async function boot(){draw();const slow=setTimeout(()=>{if(!ready){$('#ph').textContent='Die Live-Daten sind noch nicht erreichbar.';offline(cloud?'Prüfe die Internetverbindung. Die Seite versucht es weiter.':'Prüfe die Internetverbindung und ob du bei Claude angemeldet bist.')}},10000);
+async function boot(){codeAusLink();draw();const slow=setTimeout(()=>{if(!ready){$('#ph').textContent='Die Live-Daten sind noch nicht erreichbar.';offline(cloud?'Prüfe die Internetverbindung. Die Seite versucht es weiter.':'Prüfe die Internetverbindung und ob du bei Claude angemeldet bist.')}},10000);
   let db,user;
-  if(cloud){ref=cloud;for(;;){try{edit=await cloud.canEdit();break}catch{await new Promise(r=>setTimeout(r,4000));if(local)return}}}
+  if(cloud){ref=cloud;for(;;){try{edit=await cloud.canEdit();break}catch{await new Promise(r=>setTimeout(r,4000));if(local)return}}
+    if(edit)cloud.codeLesen().then(x=>{cstat=x;soft()}).catch(()=>{});
+    else{spieler=!!cloud.code();const pruefe=async()=>{try{offen=await cloud.codeAktiv();if(spieler&&!await cloud.codeStimmt(cloud.code())){if(!dirty){spieler=false;cloud.setCode(null)}}if(ready)soft()}catch{setTimeout(pruefe,8000)}};pruefe()}}
   else{const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   [db,user]=await Promise.all([use('db'),use('user')]);if(local)return;
   if(!db){clearTimeout(slow);$('#ph').textContent='Keine Live-Verbindung';offline(window.claude?'Für die Live-Ansicht musst du bei Claude angemeldet sein.':'Für diese Seite ist noch kein Live-Speicher eingerichtet.');return}
@@ -389,10 +415,10 @@ async function boot(){draw();const slow=setTimeout(()=>{if(!ready){$('#ph').text
   if(local)return;
   ref.onSnapshot(s=>{if(local||s.metadata.fromCache&&!s.exists)return;const r=s.exists?T.clone(s.data()):T.empty();
     if(!s.metadata.fromCache){clearTimeout(slow);$('#note').hidden=true;if(!dirty)stale=false;
-      if(!ready&&edit){const b=LS.get('state');if(b?.dirty&&!b.local&&(b.base===r.rev?b.S.rev>r.rev:b.basis)){S=b.S;if(b.base===r.rev){base=b.base;basis=r;dirty=true}else zusammen(b.basis,r);ready=true;draw();push();return}}}
+      if(!ready&&(edit||spieler)){const b=LS.get('state');if(b?.dirty&&!b.local&&(b.base===r.rev?b.S.rev>r.rev:b.basis)){S=b.S;if(b.base===r.rev){base=b.base;basis=r;dirty=true}else zusammen(b.basis,r);ready=true;draw();push();return}}}
     if(s.metadata.hasPendingWrites||dirty||(ready&&r.rev===S.rev&&r.w===S.w&&!s.metadata.fromCache)){status();return}
     if(s.metadata.fromCache&&ready)return;
-    const first=!ready;if(!s.metadata.fromCache||!edit)ready=true;S=r;base=r.rev;basis=T.clone(r);if(ready)first?(draw(),hin()):soft()},
+    const first=!ready;if(!s.metadata.fromCache||!edit)ready=true;S=r;base=r.rev;basis=T.clone(r);if(ready)first?(draw(),hin(),codeLink()):soft()},
   ()=>{clearTimeout(slow);stale=true;status();if(!ready)offline('Die Live-Daten konnten nicht geladen werden.')})}
 Object.assign(R,window.claude?.hot?.data?.R);Object.assign(W,window.claude?.hot?.data?.W);window.claude?.hot?.snapshot?.(()=>({R,W}));$('#logo').innerHTML=marke();
 boot();

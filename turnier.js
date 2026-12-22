@@ -112,6 +112,18 @@ const T = (() => {
     out.rev = Math.max(mein.rev, fremd.rev) + 1;
     return fill(out);
   };
+  // Wie merge, aber für Geräte mit Turnier-Code: Es gilt der fremde Stand, ergänzt um eigene neue Resultate und den ersten 180er.
+  // null heisst: nichts mehr zu speichern
+  const ergaenze = (basis, mein, fremd) => {
+    if (mein.tid !== fremd.tid || mein.phase !== fremd.phase) return null;
+    const out = clone(fremd); let neu = false;
+    for (const k in mein.res) if (!basis.res[k] && !fremd.res[k] && fremd.live.includes(k)) { out.res[k] = clone(mein.res[k]); delete out.hold[k]; neu = true; }
+    if (mein.e180 && !basis.e180 && !fremd.e180) { out.e180 = clone(mein.e180); neu = true; }
+    if (!mein.e180 && basis.e180 && fremd.e180) { out.e180 = null; neu = true; }
+    if (!neu) return null;
+    out.rev = Math.max(mein.rev, fremd.rev) + 1;
+    return fill(out);
+  };
   const estimate = (n, c) => {
     const sizes = Array.from({ length: c.groups }, (_, i) => Math.floor(n / c.groups) + (i < n % c.groups ? 1 : 0));
     const games = sizes.reduce((s, x) => s + x * (x - 1) / 2, 0), max = Math.max(...sizes), rounds = max % 2 ? max : max - 1;
@@ -120,6 +132,6 @@ const T = (() => {
     for (let k = c.ko / 2; k >= 1; k /= 2) t += Math.ceil(k / c.boards) * legs(c.koBest);
     return { games, koGames, minutes: Math.round(t * c.min / 5) * 5, sizes };
   };
-  return { clone, empty, suggest, model, matches, table, ranking, preview, open, fill, start, startKo, add, bull, merge, estimate, letter, roundName };
+  return { clone, empty, suggest, model, matches, table, ranking, preview, open, fill, start, startKo, add, bull, merge, ergaenze, estimate, letter, roundName };
 })();
 if (typeof module !== 'undefined') module.exports = T;
