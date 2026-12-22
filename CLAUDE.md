@@ -3,7 +3,7 @@ Website und App «Dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 
 ## Dateien
 - `turnier.js`: reine Turnierlogik ohne Oberfläche (Spielplan, Tabelle, Setzliste, Board-Belegung, Zeitschätzung)
-- `index.html`: Website (Seiten über `#start`, `#live`, `#board`, `#gruppen`, `#ko`, `#spielplan`, `#regeln`, `#leitung`, `#beamer`) und Datenspeicher
+- `index.html`: Website (Seiten über `#start`, `#turnier`, `#live`, `#board`, `#gruppen`, `#ko`, `#spielplan`, `#regeln`, `#leitung`, `#beamer`) und Datenspeicher
 - `speicher.js`: öffentlicher Speicher über Supabase (Lesen, Schreiben, Anmeldung), nur aktiv mit ausgefüllter `konfig.js`
 - `konfig.js`: Adresse und öffentlicher Schlüssel von Supabase, Link für den QR-Code
 - `supabase.sql`: Tabellen und Zugriffsregeln
@@ -40,4 +40,4 @@ Bei Änderungen an JavaScript-Dateien die Nummer `?v=` in `index.html` und in `s
 Beide Speicher haben dieselbe Schnittstelle: `ref.set()` und `ref.onSnapshot()`. `S.rev` zählt Änderungen, `S.w` kennzeichnet das schreibende Gerät.
 
 ## Design
-Marke «Dartduell», im Logo klein geschrieben. Zeichen `marke()`: zwei verschobene Halbkreise (zwei D, geteilte Dartscheibe). Schrift Geist, enge Titel. Schwarzer Kopf mit geteilter Scheibe `duell()`, Rot `#e0162b` als Akzent, schwarze Board-Karten, Grün nur für Sieger und Weiterkommen. Hell und Dunkel über `light-dark()`. Der Anlass hat einen eigenen Namen (`S.name`), ohne ihn steht «Dartduell». Die Beamer-Ansicht muss bei 1920×1080 mit 8 Boards und Fünfergruppen ohne Scrollen passen.
+Marke «Dartduell», im Logo klein geschrieben. Zeichen `marke()`: zwei verschobene Halbkreise (zwei D, geteilte Dartscheibe). Schrift Geist, enge Titel. Schwarzer Kopf mit geteilter Scheibe `duell()`, Rot `#e0162b` als Akzent, schwarze Board-Karten, Grün nur für Sieger und Weiterkommen. Hell und Dunkel über `light-dark()`. Die Startseite gehört Dartduell («Dein Dartturnier») und verlinkt den Anlass nur in der Liste «Aktuelle Turniere». Sein Name (`S.name`) steht gross auf `#turnier`. Die Beamer-Ansicht muss bei 1920×1080 mit 8 Boards und Fünfergruppen ohne Scrollen passen.
