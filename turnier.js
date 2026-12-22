@@ -3,9 +3,16 @@ const T = (() => {
   const clone = x => JSON.parse(JSON.stringify(x));
   const DEF = { boards: 7, groups: 8, ko: 16, grpBest: 1, rest: true, koBest: 3, dbl: 2, bronze: false, min: 8 };
   const empty = () => ({ v: 1, rev: 0, name: 'Dart-Turnier', cfg: { ...DEF }, players: [], phase: 'setup', groups: [], res: {}, live: [], hold: {}, bonus: {}, ko: [], e180: null, test: false });
+  // Vorschlag für jede Spielerzahl: Aus jeder Gruppe kommen gleich viele weiter, und Gruppen unterscheiden sich höchstens um eine Person
   const suggest = n => {
-    let ko = 2; while (ko * 2 <= n * 0.6 && ko < 32) ko *= 2;
-    return { groups: Math.max(1, Math.min(8, Math.floor(n / 4))), ko: Math.min(ko, 16) };
+    const groups = n >= 28 ? 8 : n >= 14 ? 4 : n >= 6 ? 2 : 1;
+    return { groups, ko: groups * 2 };
+  };
+  const sizes = (n, g) => Array.from({ length: g }, (_, i) => Math.floor(n / g) + (i < n % g ? 1 : 0));
+  // Ist die Einteilung fair? pro: sichere Plätze je Gruppe, extra: Plätze, die über einen Vergleich zwischen den Gruppen vergeben werden
+  const fair = (n, c) => {
+    const s = sizes(n, c.groups), min = Math.min(...s), max = Math.max(...s), pro = Math.floor(c.ko / c.groups), extra = c.ko % c.groups;
+    return { sizes: s, min, max, pro, extra, ok: extra === 0 && pro < min && min >= 3 };
   };
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // Jeder gegen jeden, als Runden
@@ -125,13 +132,13 @@ const T = (() => {
     return fill(out);
   };
   const estimate = (n, c) => {
-    const sizes = Array.from({ length: c.groups }, (_, i) => Math.floor(n / c.groups) + (i < n % c.groups ? 1 : 0));
-    const games = sizes.reduce((s, x) => s + x * (x - 1) / 2, 0), max = Math.max(...sizes), rounds = max % 2 ? max : max - 1;
+    const gr = sizes(n, c.groups);
+    const games = gr.reduce((s, x) => s + x * (x - 1) / 2, 0), max = Math.max(...gr), rounds = max % 2 ? max : max - 1;
     const legs = b => b === 1 ? 1 : b === 3 ? 2.5 : 4;
     let t = Math.max(Math.ceil(games / c.boards), rounds) * legs(c.grpBest), koGames = c.ko - 1 + (c.bronze && c.ko > 2 ? 1 : 0);
     for (let k = c.ko / 2; k >= 1; k /= 2) t += Math.ceil(k / c.boards) * legs(c.koBest);
-    return { games, koGames, minutes: Math.round(t * c.min / 5) * 5, sizes };
+    return { games, koGames, minutes: Math.round(t * c.min / 5) * 5, sizes: gr };
   };
-  return { clone, empty, suggest, model, matches, table, ranking, preview, open, fill, start, startKo, add, bull, merge, ergaenze, estimate, letter, roundName };
+  return { clone, empty, suggest, fair, model, matches, table, ranking, preview, open, fill, start, startKo, add, bull, merge, ergaenze, estimate, letter, roundName };
 })();
 if (typeof module !== 'undefined') module.exports = T;

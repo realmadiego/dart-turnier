@@ -46,3 +46,9 @@ const b=T.start(T.empty(),['a','b','c','d','e','f','g','h']);A.equal(b.e180,null
 A.equal(T.merge(b,m,f).e180.p,'p2');f.e180.t=9;A.equal(T.merge(b,m,f).e180.p,'p1');A.equal(T.merge(b,b,f).e180.p,'p2');const x=T.clone(m);x.e180=null;A.equal(T.merge(m,x,m).e180,null);console.log('180er ok')}
 {const b=T.fill(T.start(Object.assign(T.empty(),{cfg:{...T.empty().cfg,boards:4}}),Array.from({length:32},(_,i)=>'Y'+i))),mit=(s,i)=>{const m=T.clone(s),g=T.model(s).g.find(x=>x.id===b.live[i]);m.res[g.id]={w:g.a,l:g.b,wl:1,ll:0,rest:9+i};return T.fill(m)};
 let f=b;for(const i of[3,0,2,1]){const v=T.clone(f);f=T.ergaenze(b,mit(b,i),f);v.live.forEach((x,j)=>{if(j!==i)A.equal(f.live[j],x)})}A.equal(Object.keys(f.res).length,4);A.equal(new Set(f.live).size,4);A.equal(T.ergaenze(b,mit(b,0),f),null);console.log('Turnier-Code ok')}
+// Jede Spielerzahl: Vorschlag ist fair, alle Spieler sind verteilt, aus jeder Gruppe kommen gleich viele weiter
+for(let n=4;n<=64;n++){const S=T.empty();Object.assign(S.cfg,T.suggest(n));const f=T.fair(n,S.cfg);A(f.ok,'unfair '+n);A(f.max-f.min<=1);
+T.fill(T.start(S,Array.from({length:n},(_,i)=>'Z'+i)));A.deepEqual(S.groups.map(g=>g.length),f.sizes);A.equal(new Set(S.groups.flat()).size,n);
+const M=T.model(S);A.equal(M.g.length,T.estimate(n,S.cfg).games);M.g.forEach(m=>{S.res[m.id]=Math.random()<.5?{w:m.a,l:m.b,wl:1,ll:0,rest:9}:{w:m.b,l:m.a,wl:1,ll:0,rest:50}});T.startKo(S);
+S.groups.forEach(g=>A.equal(S.ko.filter(x=>g.includes(x)).length,f.pro));const G=x=>S.groups.findIndex(g=>g.includes(x));if(S.groups.length>1)for(let i=0;i<S.ko.length;i+=2)A.notEqual(G(S.ko[i]),G(S.ko[i+1]))}
+A.deepEqual([T.fair(31,T.suggest(31)).sizes,T.fair(29,T.suggest(29)).sizes],[[4,4,4,4,4,4,4,3],[4,4,4,4,4,3,3,3]]);A(!T.fair(31,{groups:7,ko:16}).ok);console.log('Jede Spielerzahl ok')
