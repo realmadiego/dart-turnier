@@ -72,10 +72,12 @@ const T = (() => {
   const open = (S, M) => matches(S, M).filter(m => !m.r && m.a && m.b).map((m, i) => [m, i]).sort((x, y) => (S.hold[x[0].id] || 0) - (S.hold[y[0].id] || 0) || x[1] - y[1]).map(x => x[0]);
   // Freie Boards mit dem nächsten Spiel belegen; niemand spielt doppelt
   const fill = S => {
-    if (S.phase === 'setup') { S.live = []; return S; }
+    if (S.phase === 'setup') { S.live = []; S.seit = {}; return S; }
     const o = open(S, model(S)), busy = new Set(), used = new Set(), live = [];
     for (let i = 0; i < S.cfg.boards; i++) { const m = o.find(x => x.id === S.live[i]); live[i] = null; if (m && !busy.has(m.a) && !busy.has(m.b)) { live[i] = m.id; busy.add(m.a).add(m.b); used.add(m.id); } }
     for (let i = 0; i < S.cfg.boards; i++) if (!live[i]) { const m = o.find(x => !used.has(x.id) && !busy.has(x.a) && !busy.has(x.b)); if (m) { live[i] = m.id; busy.add(m.a).add(m.b); used.add(m.id); } }
+    // Seit wann ein Spiel an seinem Board steht, damit vergessene Resultate auffallen
+    S.seit = Object.fromEntries(live.filter(Boolean).map(id => [id, S.seit?.[id] || Date.now()]));
     S.live = live; return S;
   };
   const start = (S, names) => {
@@ -83,7 +85,7 @@ const T = (() => {
     S.players = names.map((n, i) => { seen[n] = (seen[n] || 0) + 1; return { id: 'p' + (i + 1), n: seen[n] > 1 ? `${n} (${seen[n]})` : n }; });
     S.groups = Array.from({ length: S.cfg.groups }, () => []);
     shuffle(S.players).forEach((p, i) => S.groups[i % S.cfg.groups].push(p.id));
-    S.tid = Math.random().toString(36).slice(2, 10); S.phase = 'group'; S.res = {}; S.hold = {}; S.bonus = {}; S.ko = []; S.live = []; return S;
+    S.tid = Math.random().toString(36).slice(2, 10); S.phase = 'group'; S.res = {}; S.hold = {}; S.bonus = {}; S.ko = []; S.live = []; S.seit = {}; return S;
   };
   const startKo = S => { S.ko = bracket(S, model(S)); S.phase = 'ko'; S.live = []; S.hold = {}; return S; };
   const add = (S, n) => { const id = 'p' + (Math.max(0, ...S.players.map(p => +p.id.slice(1))) + 1); S.players.push({ id, n }); S.groups.reduce((a, b) => b.length < a.length ? b : a).push(id); return S; };
@@ -98,11 +100,12 @@ const T = (() => {
     const out = clone(fremd), nimm = (z, b, m, k) => { if (eq(b?.[k], m?.[k])) return; if (m?.[k] === undefined) delete z[k]; else z[k] = clone(m[k]); };
     const alle = (a, b) => new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
     for (const k of alle(basis, mein)) {
-      if (['rev', 'w', 'live'].includes(k)) continue;
+      if (['rev', 'w', 'live', 'seit'].includes(k)) continue;
       if (['res', 'hold', 'bonus', 'info', 'cfg'].includes(k)) { out[k] ??= {}; for (const x of alle(basis[k], mein[k])) nimm(out[k], basis[k], mein[k], x); }
       else nimm(out, basis, mein, k);
     }
     out.live = Array.from({ length: Math.max(fremd.live.length, mein.live.length) }, (_, i) => (eq(basis.live[i], mein.live[i]) ? fremd : mein).live[i] ?? null);
+    out.seit = { ...mein.seit, ...fremd.seit };
     out.rev = Math.max(mein.rev, fremd.rev) + 1;
     return fill(out);
   };

@@ -21,6 +21,9 @@ Website und App «Dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 ## Restpunkte
 Bei Gruppenspielen mit 1 Leg wird das Resultat direkt auf der Board-Karte erfasst: Sieger antippen, Restpunkte des Verlierers (1–501) eintragen, speichern. Korrekturen laufen über den Spielplan (Dialog `result()`).
 
+## Fehlende Resultate
+`S.seit` hält fest, seit wann ein Spiel am Board steht (gepflegt in `T.fill()`). `fehlt()` zeigt der Leitung zuoberst die Spiele an den Boards, längste zuerst, und die mit «Später» zurückgestellten. Überfällig (rot) ab dem Anderthalbfachen der geplanten Dauer (`cfg.min` pro Leg).
+
 ## Website-Angaben
 Datum, Beginn, Ort, Startgeld, Kontakt und Text stehen in `S.info`, der Name in `S.name`. Die Leitung bearbeitet sie im Formular `webform()`. Leere Angaben werden nicht angezeigt. «Turnier zurücksetzen» lässt sie stehen.
 
