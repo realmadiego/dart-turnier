@@ -43,7 +43,7 @@ Datum, Beginn, Ort, Startgeld, Kontakt und Text stehen in `S.info`, der Name in 
 Der ganze Stand liegt in einem Dokument (`turnier/aktuell`). Spiele werden daraus abgeleitet, gespeichert sind nur Resultate. Mit Supabase dürfen mehrere Geräte gleichzeitig Resultate speichern: `speicher.js` schreibt nur auf die zuletzt gelesene Version, bei einem Konflikt überträgt `T.merge()` die eigenen Änderungen auf den neuen Stand. Auf claude.ai gewinnt weiterhin die letzte Speicherung.
 
 ## Spielen
-`#board` (im Menü «Spielen») zeigt nur das auf dem Gerät gewählte Board mit Dart-Rechner. Die Eingaben liegen bis zum Speichern in `localStorage` (`dart:spiele`). Zählen kann jedes Gerät, speichern nur ein als Leitung angemeldetes oder eines mit Turnier-Code.
+`#board` (im Menü «Spielen») zeigt nur das auf dem Gerät gewählte Board mit Dart-Rechner. Die Eingaben liegen bis zum Speichern in `localStorage` (`dart:spiele`). Mit Supabase ist die Seite gesperrt (`gesperrtOhneCode()`, `sperrseite()`), bis das Gerät als Leitung angemeldet ist oder den Turnier-Code eingegeben hat.
 
 ## Veröffentlichen
 Bei Änderungen an JavaScript-Dateien die Nummer `?v=` in `index.html` und in `sw.js` (`SPEICHER`, `DATEIEN`) erhöhen, sonst mischen Browser alte und neue Dateien.
