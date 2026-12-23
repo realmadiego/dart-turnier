@@ -1,6 +1,6 @@
 # dartduell
 
-Website für ein Dartturnier mit 30 bis 40 Spielern und bis zu 8 Boards: Startseite, Live-Spiele, Gruppen, K.-o.-Baum, Spielplan, Regeln und Beamer-Ansicht.
+Website für ein Dartturnier mit 30 bis 40 Spielern und bis zu 8 Boards: Startseite, Live-Spiele, Gruppen, Turnierbaum, Spielplan, Regeln und Beamer-Ansicht.
 
 - Reines HTML und JavaScript, ohne Build-Schritt
 - Öffentlich schalten: [VEROEFFENTLICHEN.md](VEROEFFENTLICHEN.md)
