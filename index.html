@@ -149,11 +149,11 @@ body.brett #view:has(.tp){display:grid;grid-template-columns:minmax(0,1fr) minma
 <footer><div class="in"><a class="fm" href="#start"><i id="flogo" aria-hidden="true" style="display:contents"></i><b>dartduell</b></a><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav><div id="f-app"></div></div></footer>
 <dialog id="dlg"></dialog>
 <div id="m180" role="status" hidden></div>
-<script src="turnier.js?v=28"></script>
-<script src="rechner.js?v=28"></script>
-<script src="qr.js?v=28"></script>
-<script src="speicher.js?v=28"></script>
-<script src="konfig.js?v=28"></script>
+<script src="turnier.js?v=29"></script>
+<script src="rechner.js?v=29"></script>
+<script src="qr.js?v=29"></script>
+<script src="speicher.js?v=29"></script>
+<script src="konfig.js?v=29"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -536,6 +536,8 @@ async function boot(){codeAusLink();draw();const slow=setTimeout(()=>{if(!ready)
     const first=!ready;if(!s.metadata.fromCache||!edit)ready=true;S=r;base=r.rev;basis=T.clone(r);if(ready)first?(draw(),hin(),codeLink()):soft()},
   ()=>{clearTimeout(slow);stale=true;status();if(!ready)offline('Die Live-Daten konnten nicht geladen werden.')})}
 Object.assign(R,window.claude?.hot?.data?.R);Object.assign(W,window.claude?.hot?.data?.W);window.claude?.hot?.snapshot?.(()=>({R,W}));$('#logo').innerHTML=$('#flogo').innerHTML=marke();
+// Umzug auf die eigene Domain: von der alten Adresse wechseln, sobald die neue antwortet
+if(location.hostname==='realmadiego.github.io')fetch('https://dartduell.ch/manifest.webmanifest',{cache:'no-store'}).then(r=>{if(r.ok&&!dirty&&!local)location.replace('https://dartduell.ch/'+location.hash)}).catch(()=>{});
 $('#bildf').onchange=e=>{const f=e.target.files[0];if(f&&edit)bildSpeichern(f)};
 boot();
 }
