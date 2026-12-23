@@ -42,6 +42,9 @@ Hochgeladen unter «Leitung», im Browser verkleinert (`bildKlein`). Es liegt in
 ## Impressum und Datenschutz
 `#impressum` und `#datenschutz` (Objekt `RECHT`), verlinkt in der Fusszeile. Betreiberangaben stehen in `S.info` (`bname`, `bstr`, `bort`, `bmail`). Der Text muss zum Verhalten der Seite passen: Keine fremden Schriften, Skripte oder Statistikdienste einbinden, ohne ihn nachzuführen. Die Schrift liegt deshalb in `fonts/`.
 
+## Adresse
+Die Seite läuft über GitHub Pages unter `dartduell.ch` (Datei `CNAME`, nicht löschen). DNS liegt bei Hostfactory. Die alte Adresse unter `realmadiego.github.io` leitet weiter.
+
 ## Daten
 Der ganze Stand liegt in einem Dokument (`turnier/aktuell`). Spiele werden daraus abgeleitet, gespeichert sind nur Resultate. Mit Supabase dürfen mehrere Geräte gleichzeitig Resultate speichern: `speicher.js` schreibt nur auf die zuletzt gelesene Version, bei einem Konflikt überträgt `T.merge()` die eigenen Änderungen auf den neuen Stand. Auf claude.ai gewinnt weiterhin die letzte Speicherung.
 
