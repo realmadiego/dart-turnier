@@ -1,5 +1,5 @@
-# Dartduell
-Website und App «Dartduell» für ein Dartturnier mit 30–40 Spielern und bis 8 Boards. Sprache: Hochdeutsch, Schweizer Schreibweise (ss statt ß).
+# dartduell
+Website und App «dartduell» für ein Dartturnier mit 30–40 Spielern und bis 8 Boards. Sprache: Hochdeutsch, Schweizer Schreibweise (ss statt ß).
 
 ## Dateien
 - `turnier.js`: reine Turnierlogik ohne Oberfläche (Spielplan, Tabelle, Setzliste, Board-Belegung, Zeitschätzung)
@@ -52,4 +52,4 @@ Bei Änderungen an JavaScript-Dateien die Nummer `?v=` in `index.html` und in `s
 Beide Speicher haben dieselbe Schnittstelle: `ref.set()` und `ref.onSnapshot()`. `S.rev` zählt Änderungen, `S.w` kennzeichnet das schreibende Gerät.
 
 ## Design
-Marke «Dartduell», im Logo klein geschrieben. Zeichen `marke()`: zwei verschobene Halbkreise (zwei D, geteilte Dartscheibe). Schrift Geist, enge Titel. Schwarzer Kopf mit geteilter Scheibe `duell()`, Rot `#e0162b` als Akzent, helle Board-Karten (schwarz nur am Beamer), Grün nur für Sieger, Weiterkommen und «Läuft jetzt». Hell und Dunkel über `light-dark()`. Die Startseite gehört Dartduell («Dein Dartturnier») und verlinkt den Anlass nur in der Liste «Aktuelle Turniere». Sein Name (`S.name`) steht gross auf `#turnier`. Die Beamer-Ansicht muss bei 1920×1080 mit 8 Boards und Fünfergruppen ohne Scrollen passen.
+Marke «dartduell», immer und überall klein geschrieben, auch am Satzanfang. Zeichen `marke()`: zwei verschobene Halbkreise (zwei D, geteilte Dartscheibe). Schrift Geist, enge Titel. Schwarzer Kopf mit geteilter Scheibe `duell()`, Rot `#e0162b` als Akzent, helle Board-Karten (schwarz nur am Beamer), Grün nur für Sieger, Weiterkommen und «Läuft jetzt». Hell und Dunkel über `light-dark()`. Die Startseite gehört dartduell («Dein Dartturnier») und verlinkt den Anlass nur in der Liste «Aktuelle Turniere». Sein Name (`S.name`) steht gross auf `#turnier`. Die Beamer-Ansicht muss bei 1920×1080 mit 8 Boards und Fünfergruppen ohne Scrollen passen.

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<title>Dartduell</title>
-<meta name="claude:search" content="Dartduell, Website und App für Dartturniere mit Startseite, Live-Spielen, Gruppen, K.-o.-Baum, Spielplan und Dart-Rechner pro Board. Die Leitung trägt Spieler und Resultate ein, Besucher sehen ihr nächstes Spiel, eine Beamer-Ansicht zeigt alles gross. Schwarze Startseite mit einer geteilten Dartscheibe in Rot und Weiss. Auch: Turnierplaner, darts tournament website, bracket.">
+<title>dartduell</title>
+<meta name="claude:search" content="dartduell, Website und App für Dartturniere mit Startseite, Live-Spielen, Gruppen, K.-o.-Baum, Spielplan und Dart-Rechner pro Board. Die Leitung trägt Spieler und Resultate ein, Besucher sehen ihr nächstes Spiel, eine Beamer-Ansicht zeigt alles gross. Schwarze Startseite mit einer geteilten Dartscheibe in Rot und Weiss. Auch: Turnierplaner, darts tournament website, bracket.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c0d0f">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dartduell">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="dartduell">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
 <style>
@@ -19,6 +19,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:600;cursor:pointer;transition:background .15s,transform .1s}@media(hover:hover){button:hover:enabled{background:var(--soft)}}button:active:enabled{transform:scale(.98)}
 button.pri{background:var(--red);border-color:var(--red);color:#fff}@media(hover:hover){button.pri:hover:enabled{background:var(--red2)}}button:disabled{opacity:.45;cursor:default}
 select,input,textarea{width:100%;min-height:46px;padding:8px 12px;border:1px solid light-dark(#8b8f97,#6d7179);border-radius:12px;background:var(--bg);font-size:16px}
+select{appearance:none;-webkit-appearance:none;padding-right:42px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23868b94' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 2 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
 input[type=checkbox],input[type=radio]{width:22px;min-height:22px;height:22px;accent-color:var(--red);flex:none;margin:0}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}.mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .scroll{overflow-x:auto}[hidden]{display:none!important}
@@ -98,6 +99,12 @@ body.brett header,body.brett footer{display:none}body.brett main{padding-block:1
 @media(max-height:700px){.bz p{display:none}.bz h1{font-size:22px}.sp .r{font-size:46px}.sp .n{font-size:16px}.auf{min-height:40px}.tp{gap:5px}.tp button{min-height:44px}}
 .ck{display:flex;flex-wrap:wrap;gap:24px 32px;align-items:center}.ck .qr{width:210px;border-radius:16px;border:1px solid var(--line)}.cz{font-size:clamp(40px,7vw,64px);font-weight:700;letter-spacing:.08em;line-height:1.1;margin-bottom:8px}
 .anz{display:flex;gap:8px;margin:6px 0 8px;max-width:260px}.anz button{flex:none;width:54px;min-height:54px;font-size:26px;padding:0;line-height:1}.anz input{text-align:center;font-size:24px;font-weight:700;min-height:54px;appearance:textfield;-moz-appearance:textfield}.anz input::-webkit-inner-spin-button{display:none}.plan{border-top:1px solid var(--line);margin-top:16px;padding-top:16px;display:grid;gap:8px;justify-items:start}.ur{font-weight:600;color:var(--link)}.ur.gut{color:var(--ok)}
+/* Rahmen: Kopf und Fuss laufen rund aus */
+header{border-radius:0 0 32px 32px}footer{border-radius:32px 32px 0 0}.fm{display:flex;align-items:center;gap:14px}.fm svg{width:40px}footer b{letter-spacing:-.04em;font-size:21px;line-height:1.2}footer a{text-decoration:none;font-weight:500}footer a:hover{text-decoration:underline;text-underline-offset:4px}
+.tz{display:inline-flex;align-items:center;gap:12px;text-decoration:none!important}.tz::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.ts.gr{display:inline-flex;align-items:center;gap:8px}.ts.gr::before{content:"";width:8px;height:8px;border-radius:9px;background:currentColor;animation:puls 1.8s ease-in-out infinite}@keyframes puls{50%{opacity:.35}}
+#view.neu{animation:neu .32s ease-out}@keyframes neu{from{opacity:0;translate:0 8px}}
+@media(max-width:480px){header{border-radius:0 0 26px 26px}footer{border-radius:26px 26px 0 0}}
 details.pl>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;font-weight:600}details.pl>summary::-webkit-details-marker{display:none}details.pl>summary::after{content:"Anzeigen";color:var(--link)}details.pl[open]>summary::after{content:"Schliessen"}
 /* Handy */
 @media(max-width:820px){body:not(.home) #deco{display:none}
@@ -116,7 +123,7 @@ dialog .row button{flex:1 1 40%}}
 body.brett #view:has(.tp){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto auto 1fr;gap:0 16px}body.brett #view .tp{grid-area:1/2/5/3;align-content:start}body.brett #view:has(.tp)>:not(.tp){grid-column:1}}
 @media(max-width:480px) and (min-height:701px){.tp button{min-height:clamp(46px,calc((100svh - 480px)/6.6),64px)}}
 /* Erster 180er und Feier im Rechner */
-.e180{display:flex;flex-wrap:wrap;gap:20px 36px;align-items:center;background:var(--soft);border-radius:24px;padding:28px}.e180 .za{font-size:clamp(76px,13vw,150px);font-weight:800;line-height:.85;letter-spacing:-.07em;color:var(--mut)}.e180>div{flex:1 1 280px;min-width:0}.e180 .na{font-size:clamp(24px,3.4vw,36px);font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-block:8px;overflow-wrap:anywhere}.e180 label{margin-top:16px}.e180 select{max-width:320px;margin-top:4px}.e180.da{background:var(--slate);color:#fff}.e180.da .za{color:#ff3b4d}.e180.da select{background:#2a2c31;color:#fff;border-color:#5a5e67}
+.e180{display:flex;flex-wrap:wrap;gap:20px 36px;align-items:center;background:var(--soft);border-radius:24px;padding:28px}.e180 .za{font-size:clamp(76px,13vw,150px);font-weight:800;line-height:.85;letter-spacing:-.07em;color:var(--mut)}.e180>div{flex:1 1 280px;min-width:0}.e180 .na{font-size:clamp(24px,3.4vw,36px);font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-block:8px;overflow-wrap:anywhere}.e180 label{margin-top:16px}.e180 select{max-width:320px;margin-top:4px}.e180.da{background:var(--slate);color:#fff}.e180.da .za{color:#ff3b4d}.e180.da select{background-color:#2a2c31;color:#fff;border-color:#5a5e67}
 #m180{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;overflow:hidden;background:#0c0d0ff2;color:#fff;cursor:pointer;animation:auf .18s ease-out}#m180[hidden]{display:none}#m180 p{position:relative;margin:0}
 #m180.kl{inset:14px 0 auto;margin-inline:auto;width:fit-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:14px;padding:8px 24px 8px 18px;border-radius:20px;background:var(--red);font-size:20px;font-weight:600;overflow-wrap:anywhere;text-align:left;pointer-events:none;animation:plopp .45s cubic-bezier(.2,1.6,.4,1)}#m180.kl[hidden]{display:none}.kz{font-size:44px;font-weight:800;letter-spacing:-.06em;line-height:1}@keyframes plopp{from{transform:translateY(-90px) scale(.7);opacity:0}}
 .wo{font-size:clamp(150px,46vw,440px);font-weight:800;line-height:.86;letter-spacing:-.08em;animation:schlag .6s cubic-bezier(.2,1.5,.4,1) both}.we{font-size:clamp(28px,6vw,60px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin-top:18px!important;max-width:90vw;overflow-wrap:anywhere;animation:hoch .4s .3s both}.er1{background:#fff;color:#0c0d0f;border-radius:16px;padding:12px 22px;font-size:20px;font-weight:600;margin-top:24px!important;animation:hoch .4s .6s both}
@@ -128,17 +135,17 @@ body.brett #view:has(.tp){display:grid;grid-template-columns:minmax(0,1fr) minma
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#deco.zu .hl,#deco.zu .hr{animation:auf 1s ease-out!important}}
 </style></head><body>
 <div class="top"><div class="in"><a class="brand" href="#start"><i id="logo" aria-hidden="true" style="display:contents"></i><span>dartduell</span></a><a id="eing" href="#resultate" hidden>Resultat eingeben</a><button id="mb" aria-expanded="false" aria-controls="nav">Menü</button><nav id="nav" aria-label="Hauptmenü"></nav></div></div>
-<header><div id="deco" aria-hidden="true"></div><div class="in"><h1 id="ttl">Dartduell</h1><p id="when"></p><p id="ph">Wird geladen …</p><div id="bar" hidden><i></i></div><p id="stat" role="status"></p><div id="cta" class="row"></div></div></header>
+<header><div id="deco" aria-hidden="true"></div><div class="in"><h1 id="ttl">dartduell</h1><p id="when"></p><p id="ph">Wird geladen …</p><div id="bar" hidden><i></i></div><p id="stat" role="status"></p><div id="cta" class="row"></div></div></header>
 <div id="note" hidden><div class="in row" id="notein"></div></div>
 <main class="in" id="view"></main>
-<footer><div class="in"><div><b id="f-name"></b><p id="f-info"></p></div><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav></div></footer>
+<footer><div class="in"><div class="fm"><i id="flogo" aria-hidden="true" style="display:contents"></i><div><b id="f-name"></b><p id="f-info"></p></div></div><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav></div></footer>
 <dialog id="dlg"></dialog>
 <div id="m180" role="status" hidden></div>
-<script src="turnier.js?v=22"></script>
-<script src="rechner.js?v=22"></script>
-<script src="qr.js?v=22"></script>
-<script src="speicher.js?v=22"></script>
-<script src="konfig.js?v=22"></script>
+<script src="turnier.js?v=23"></script>
+<script src="rechner.js?v=23"></script>
+<script src="qr.js?v=23"></script>
+<script src="speicher.js?v=23"></script>
+<script src="konfig.js?v=23"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -241,7 +248,7 @@ const G=LS.get('spiele')||{},gk=id=>(S.tid||'')+':'+id,merkG=()=>{const k=Object
 const amBrett=()=>{const m=brett!==null&&find(S.live[brett]);return m&&{m,g:G[gk(m.id)]}};
 const stand=({m,g})=>Rechner.spiel({best:m.best,dbl:m.dbl,start:g.start},g.th);
 const codeform=()=>offen&&!edit&&!spieler?`<form id="codef" class="me" style="margin-top:16px"><label for="code">Turnier-Code</label><div class="row" style="padding:0;flex-wrap:nowrap"><input id="code" maxlength="6" placeholder="z. B. KRT7" autocomplete="off" autocapitalize="characters" spellcheck="false" style="min-width:0;text-transform:uppercase;letter-spacing:.12em;font-weight:600"><button class="pri" style="flex:none">Code prüfen</button></div><p class="h" style="margin-top:8px">Du bekommst ihn von der Turnierleitung. Damit speicherst du deine Resultate selbst.</p><p class="tie" id="code-err" role="alert"></p></form>`:'';
-const boardwahl=()=>`<h1>Spielen</h1><p class="mut" style="margin-top:8px">Wähle dein Board. Dann spielt ihr und gebt jeden Wurf hier ein. Rest und Sieger rechnet Dartduell aus.</p>${codeform()}${spieler&&!edit?'<p class="zt" style="margin:12px 0 0">Turnier-Code gespeichert. Resultate dieses Geräts gehen direkt ins Turnier.</p>':''}<div class="wahl">${Array.from({length:S.cfg.boards},(_,i)=>{const m=find(S.live[i]);return`<button data-brett="${i}"><b>Board ${i+1}</b>${m?`${nm(m.a)} – ${nm(m.b)}`:'Zurzeit frei'}</button>`}).join('')}</div>`;
+const boardwahl=()=>`<h1>Spielen</h1><p class="mut" style="margin-top:8px">Wähle dein Board. Dann spielt ihr und gebt jeden Wurf hier ein. Rest und Sieger rechnet dartduell aus.</p>${codeform()}${spieler&&!edit?'<p class="zt" style="margin:12px 0 0">Turnier-Code gespeichert. Resultate dieses Geräts gehen direkt ins Turnier.</p>':''}<div class="wahl">${Array.from({length:S.cfg.boards},(_,i)=>{const m=find(S.live[i]);return`<button data-brett="${i}"><b>Board ${i+1}</b>${m?`${nm(m.a)} – ${nm(m.b)}`:'Zurzeit frei'}</button>`}).join('')}</div>`;
 function brettView(){if(brett===null||brett>=S.cfg.boards)return boardwahl();
   const x=amBrett(),kopf=t=>`<div class="bz"><h1>Board ${brett+1}</h1><button data-brett="">Board wechseln</button><p>${t}</p></div>`;
   if(!x)return kopf(champ()?'Turnier beendet':'Zurzeit frei')+'<p style="font-size:20px">Sobald ein Spiel für dieses Board bereit ist, erscheint es hier von selbst.</p>';
@@ -282,11 +289,11 @@ const namen=w=>[...S.players].sort((a,b)=>a.n.localeCompare(b.n,'de')).map(p=>`<
 const meins=()=>`<label for="me">Mein nächstes Spiel</label><select id="me"><option value="">Name wählen</option>${namen(me)}</select>${mine()}`;
 const V={
 board(){return S.phase==='setup'?emptyView():brettView()},
-// Startseite: Dartduell selbst, Turniere nur als Liste mit Link
+// Startseite: dartduell selbst, Turniere nur als Liste mit Link
 start(){const da=S.phase!=='setup'||anlass()||INFO.some(([k])=>zeige(k)),n=S.live.filter(Boolean).length,wann=[datum(),zeige('zeit'),info('ort')].filter(Boolean).join(', ');
   const st=S.phase==='setup'?'In Vorbereitung':champ()?'Beendet':'Läuft jetzt',zu=S.phase==='setup'?'':champ()?`${nm(champ())} gewinnt das Turnier`:`${S.phase==='group'?'Gruppenphase':'K.-o.-Phase'}, ${S.players.length} Spieler${n?`, ${n} ${n===1?'Board':'Boards'} besetzt`:''}`;
   return`<section><h2>Aktuelle Turniere</h2>${da?`<div class="tl"><a href="#turnier"><span class="ts ${st==='Läuft jetzt'?'gr':''}">${st}</span><span class="tn"><b>${esc(anlass()||'Dartturnier')}</b>${wann?`<span>${esc(wann)}</span>`:''}${zu?`<span>${zu}</span>`:''}</span><span class="tz">Zum Turnier</span></a></div>`:`<p class="mut" style="margin-top:12px">Zurzeit ist kein Turnier geplant.</p>${edit?'<button class="pri" data-go="leitung" style="margin-top:18px">Turnier erfassen</button>':''}`}</section>
-  <section><h2>Alles für den Turniertag</h2><div class="steps"><a href="#turnier"><h3>Live dabei</h3><p>Resultate, Ranglisten und K.-o.-Baum sind sofort auf jedem Handy.</p></a><a href="#naechstes"><h3>Nächstes Spiel</h3><p>Gib deinen Namen ein und sieh, wann und an welchem Board du spielst.</p></a><a href="#board"><h3>Spielen</h3><p>Wähle dein Board und gib jeden Wurf ein. Den Rest rechnet Dartduell.</p></a></div></section>`},
+  <section><h2>Alles für den Turniertag</h2><div class="steps"><a href="#turnier"><h3>Live dabei</h3><p>Resultate, Ranglisten und K.-o.-Baum sind sofort auf jedem Handy.</p></a><a href="#naechstes"><h3>Nächstes Spiel</h3><p>Gib deinen Namen ein und sieh, wann und an welchem Board du spielst.</p></a><a href="#board"><h3>Spielen</h3><p>Wähle dein Board und gib jeden Wurf ein. Den Rest rechnet dartduell.</p></a></div></section>`},
 turnier(){const lauf=S.phase!=='setup',f=INFO.filter(([k])=>zeige(k)),lv=S.live.some(Boolean),box=lauf?`<section id="s-me" class="me">${meins()}</section>`:'';
   return banner()+(edit?'':box)+(lv?`<section><div class="head"><h2>Jetzt an den Boards</h2>${edit?'<button class="pri" data-go="resultate">Resultat eingeben</button>':link('spielplan','Alle Spiele und Resultate')}</div><div class="boards">${S.live.map((x,i)=>board(x,i)).join('')}</div></section>`:'')+(edit?box:'')
   +(f.length?`<section><h2 style="margin-bottom:20px">Auf einen Blick</h2><dl class="facts">${f.map(([k,t])=>`<div><dt>${t}</dt><dd>${esc(zeige(k))}</dd></div>`).join('')}</dl></section>`:edit?`<section class="me"><h3>Datum und Ort fehlen noch</h3><p style="margin:8px 0 16px">Trage die Angaben ein, damit sie hier stehen. Diesen Hinweis siehst nur du.</p><button class="pri" data-go="leitung">Angaben eintragen</button></section>`:'')
@@ -308,7 +315,7 @@ spielplan(){if(S.phase==='setup')return emptyView();const last=T.matches(S,M).fi
 leitung(){return edit?(S.phase==='setup'?setup():manage())+codekarte()+webform()+(cloud&&!local?'<p style="margin-top:32px"><button data-act="logout">Abmelden</button></p>':''):cloud?login():'<p>Nur die Turnierleitung kann hier etwas ändern.</p>'},
 beamer(){if(S.phase==='setup')return`<div style="padding:4vw">${emptyView()}<p style="margin-top:20px"><button data-go="turnier">Beamer-Ansicht verlassen</button></p></div>`;
   const gp=Math.ceil(S.groups.length/4),p=S.phase==='ko'?0:page%(gp+1),baum=S.phase!=='ko'&&p===gp;
-  return`<div class="bw ${S.phase==="ko"?"kph":""} ${(S.ko.length||S.cfg.ko)>16?"gross":""}"><div class="l"><div class="hd"><h1>${marke()}<span>${esc(anlass()||'Dartduell')}</span></h1>${qr()}</div>${champ()?`<h2 style="margin-top:.6em">${nm(champ())} gewinnt das Turnier</h2>`:''}<div class="boards">${S.live.map((x,i)=>x||S.phase==='group'?board(x,i):'').join('')}</div></div><div>${S.phase==='ko'?tree():baum?`<div class="bvor"><h2>K.-o.-Baum, vorläufig</h2>${tree(true)}</div>`:`<div class="grid">${S.groups.map((_,i)=>i).slice(p*4,p*4+4).map(i=>group(i)).join('')}</div>`}${S.phase==='ko'||baum?'':`<h2 style="margin-top:1em">Nächste Spiele</h2><ul>${nextList(5)}</ul>`}</div><div class="ctl row" style="padding:0"><button data-act="full">Vollbild</button><button data-go="turnier">Verlassen</button></div></div>`}};
+  return`<div class="bw ${S.phase==="ko"?"kph":""} ${(S.ko.length||S.cfg.ko)>16?"gross":""}"><div class="l"><div class="hd"><h1>${marke()}<span>${esc(anlass()||'dartduell')}</span></h1>${qr()}</div>${champ()?`<h2 style="margin-top:.6em">${nm(champ())} gewinnt das Turnier</h2>`:''}<div class="boards">${S.live.map((x,i)=>x||S.phase==='group'?board(x,i):'').join('')}</div></div><div>${S.phase==='ko'?tree():baum?`<div class="bvor"><h2>K.-o.-Baum, vorläufig</h2>${tree(true)}</div>`:`<div class="grid">${S.groups.map((_,i)=>i).slice(p*4,p*4+4).map(i=>group(i)).join('')}</div>`}${S.phase==='ko'||baum?'':`<h2 style="margin-top:1em">Nächste Spiele</h2><ul>${nextList(5)}</ul>`}</div><div class="ctl row" style="padding:0"><button data-act="full">Vollbild</button><button data-go="turnier">Verlassen</button></div></div>`}};
 
 // Turnier-Code für die Leitung, mit QR-Code zum Aufhängen
 const codelink=c=>location.href.split('#')[0]+'#code='+c;
@@ -350,17 +357,19 @@ function manage(){return banner()+`<section id="fehlt" style="margin-bottom:44px
 function list(){const el=$('#list');if(!el)return;const f=q.trim().toLowerCase(),n=id=>(S.players.find(p=>p.id===id)?.n||'').toLowerCase();
   el.innerHTML=[...M.k,...M.g].filter(m=>!f||n(m.a).includes(f)||n(m.b).includes(f)).map(m=>{const b=onBoard(m),can=edit&&m.a&&m.b&&(m.ph==='k'||S.phase==='group');const s=m.r?`${score(m,m.a)}:${score(m,m.b)}${m.r.rest?', Rest '+m.r.rest:''}`:b>=0?`Board ${b+1}`:'offen';return line(m,can?`<button data-res="${m.id}">${s}</button>`:s)}).join('')||'<li><span></span><b class="mut">Kein Spiel gefunden</b></li>'}
 
+let seite=''; // zuletzt gezeigte Seite, für den weichen Wechsel
 let gezeigt=false; // Die Hälften fahren nur beim ersten Besuch der Startseite zusammen, sobald die Daten da sind (spätestens nach 2,5 s)
 function draw(){M=T.model(S);const v=view(),bm=v==='beamer';document.body.classList.toggle('brett',v==='board'&&S.phase!=='setup'&&ready);document.body.classList.toggle('bm',bm);
   const home=v==='start';document.body.classList.toggle('home',home);if(deko!==home){deko=home;$('#deco').innerHTML=home?duell():marke('#e0162b','#26282d');$('#deco').classList.toggle('zu',home&&!gezeigt);if(home){gezeigt=true;setTimeout(()=>$('#deco').classList.add('los'),2500)}}if(ready)$('#deco').classList.add('los');
-  $('#f-name').textContent='Dartduell';$('#ttl').textContent=home?'Dartduell':v==='turnier'?anlass()||'Dartturnier':TITEL[v]||VIEWS[v];$('#when').textContent=home?'Dein Dartturnier':v==='turnier'?[datum(),info('ort')].filter(Boolean).join(', '):'';$('#stat').hidden=home&&!gesperrt;
+  $('#f-name').textContent='dartduell';$('#ttl').textContent=home?'dartduell':v==='turnier'?anlass()||'Dartturnier':TITEL[v]||VIEWS[v];$('#when').textContent=home?'Dein Dartturnier':v==='turnier'?[datum(),info('ort')].filter(Boolean).join(', '):'';$('#stat').hidden=home&&!gesperrt;
   $('#f-info').textContent=home?'Dein Dartturnier':[anlass(),datum(),zeige('zeit'),info('ort')].filter(Boolean).join(', ');$('#cta').innerHTML=home&&ready?(S.phase==='setup'?link('regeln','Modus und Regeln'):champ()?link('turnier','Resultate ansehen'):link('turnier','Live verfolgen')+(edit?link('resultate','Resultat eingeben'):link('board','Spielen'))):'';
   $('#ph').textContent=home&&ready?'':!ready?'Wird geladen …':S.phase==='setup'?'In Vorbereitung':champ()?'Turnier beendet':(S.phase==='group'?'Gruppenphase, ':'K.-o.-Phase, ')+`${T.matches(S,M).filter(m=>m.r).length} von ${T.matches(S,M).length} Spielen gespielt`;
   {const all=T.matches(S,M);$('#bar').hidden=!ready||home||S.phase==='setup';$('#bar i').style.width=(all.length?all.filter(m=>m.r).length/all.length*100:0)+'%'}
   const nav=k=>`<a href="#${k}" data-go="${k}" class="${k===(edit?'resultate':'board')?'rot':''}" ${k===v?'aria-current="page"':''}>${VIEWS[k]}</a>`;
   $('#nav').innerHTML=['start','turnier','spielplan','gruppen','board',...(edit?['resultate']:[]),...(edit||gesperrt?['leitung']:[])].map(nav).join('');$('#eing').hidden=!ready||S.phase==='setup'||!!champ()||(!edit&&v==='board')||v==='resultate';$('#eing').href=edit?'#resultate':'#board';$('#eing').textContent=edit?'Resultat eingeben':'Spielen';
   $('#f-nav').innerHTML=[...(edit||cloud?['leitung']:[]),'beamer'].map(k=>link(k,VIEWS[k]==='Beamer'?'Beamer-Ansicht':edit?'Turnierleitung':'Anmeldung Leitung')).join('')+(cloud&&!alsApp()?'<button data-act="app">Als App installieren</button>':'');
-  $('#view').innerHTML=ready?V[v]():'';list();status()}
+  $('#view').innerHTML=ready?V[v]():'';list();status();
+  if(ready&&seite!==v){const e=$('#view');e.classList.remove('neu');if(seite){void e.offsetWidth;e.classList.add('neu')}seite=v}}
 // Wer nach mindestens 5 Minuten zur offenen Startseite zurückkehrt, sieht sie wieder wie beim ersten Mal
 let fort=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)fort=Date.now();else if(fort&&Date.now()-fort>3e5&&view()==='start'){gezeigt=false;deko=null;draw()}});
 // Live-Änderungen warten, solange jemand in einem Feld ist
@@ -462,7 +471,7 @@ async function boot(){codeAusLink();draw();const slow=setTimeout(()=>{if(!ready)
     if(s.metadata.fromCache&&ready)return;
     const first=!ready;if(!s.metadata.fromCache||!edit)ready=true;S=r;base=r.rev;basis=T.clone(r);if(ready)first?(draw(),hin(),codeLink()):soft()},
   ()=>{clearTimeout(slow);stale=true;status();if(!ready)offline('Die Live-Daten konnten nicht geladen werden.')})}
-Object.assign(R,window.claude?.hot?.data?.R);Object.assign(W,window.claude?.hot?.data?.W);window.claude?.hot?.snapshot?.(()=>({R,W}));$('#logo').innerHTML=marke();
+Object.assign(R,window.claude?.hot?.data?.R);Object.assign(W,window.claude?.hot?.data?.W);window.claude?.hot?.snapshot?.(()=>({R,W}));$('#logo').innerHTML=$('#flogo').innerHTML=marke();
 boot();
 }
 </script></body></html>
