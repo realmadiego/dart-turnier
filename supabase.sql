@@ -43,3 +43,5 @@ create policy "Leitung schreibt" on public.turnier for update to authenticated
   with check (exists (select 1 from public.leitung l where l.user_id = (select auth.uid())));
 
 insert into public.turnier (id) values ('aktuell') on conflict (id) do nothing;
+-- Platz für Logo oder Bild des Turniers
+insert into public.turnier (id) values ('logo') on conflict (id) do nothing;
