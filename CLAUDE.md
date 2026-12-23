@@ -36,6 +36,9 @@ Der Code hat drei Buchstaben und eine Zahl; `code_stimmt()` sperrt darum einen A
 ## Website-Angaben
 Datum, Beginn, Ort, Startgeld, Kontakt und Text stehen in `S.info`, der Name in `S.name`. Die Leitung bearbeitet sie im Formular `webform()`. Leere Angaben werden nicht angezeigt. «Turnier zurücksetzen» lässt sie stehen.
 
+## Impressum und Datenschutz
+`#impressum` und `#datenschutz` (Objekt `RECHT`), verlinkt in der Fusszeile. Betreiberangaben stehen in `S.info` (`bname`, `bstr`, `bort`, `bmail`). Der Text muss zum Verhalten der Seite passen: Keine fremden Schriften, Skripte oder Statistikdienste einbinden, ohne ihn nachzuführen. Die Schrift liegt deshalb in `fonts/`.
+
 ## Daten
 Der ganze Stand liegt in einem Dokument (`turnier/aktuell`). Spiele werden daraus abgeleitet, gespeichert sind nur Resultate. Mit Supabase dürfen mehrere Geräte gleichzeitig Resultate speichern: `speicher.js` schreibt nur auf die zuletzt gelesene Version, bei einem Konflikt überträgt `T.merge()` die eigenen Änderungen auf den neuen Stand. Auf claude.ai gewinnt weiterhin die letzte Speicherung.
 
