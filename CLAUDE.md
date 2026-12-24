@@ -45,6 +45,9 @@ Hochgeladen unter «Leitung», im Browser verkleinert (`bildKlein`). Es liegt in
 ## Adresse
 Die Seite läuft über GitHub Pages unter `dartduell.ch` (Datei `CNAME`, nicht löschen). DNS liegt bei Hostfactory. Die alte Adresse unter `realmadiego.github.io` leitet weiter.
 
+## Suchmaschinen
+Titel, Beschreibung, Vorschaubild (`icons/teilen.jpg`, 1200×630) und JSON-LD stehen im Kopf von `index.html`, dazu `robots.txt`, `sitemap.xml` und `404.html`. Alles hinter `#` zählt für Suchmaschinen als eine Seite. Das aktuelle Turnier trägt `data-nosnippet`, damit keine Spielernamen im Suchtext stehen.
+
 ## Daten
 Der ganze Stand liegt in einem Dokument (`turnier/aktuell`). Spiele werden daraus abgeleitet, gespeichert sind nur Resultate. Mit Supabase dürfen mehrere Geräte gleichzeitig Resultate speichern: `speicher.js` schreibt nur auf die zuletzt gelesene Version, bei einem Konflikt überträgt `T.merge()` die eigenen Änderungen auf den neuen Stand. Auf claude.ai gewinnt weiterhin die letzte Speicherung.
 

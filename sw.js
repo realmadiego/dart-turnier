@@ -1,7 +1,7 @@
 /* Zwischenspeicher der App. Eigene Dateien kommen immer zuerst aus dem Netz, damit Updates sofort ankommen;
    der Speicher springt ein, wenn das Netz fehlt oder länger als 4 Sekunden braucht. Turnierdaten (Supabase) laufen nie hier durch. */
-const SPEICHER = 'dart-v29';
-const DATEIEN = ['./', 'turnier.js?v=29', 'rechner.js?v=29', 'qr.js?v=29', 'speicher.js?v=29', 'konfig.js?v=29', 'manifest.webmanifest', 'fonts/geist-latin.woff2', 'fonts/geist-latin-ext.woff2', 'icons/icon-192.png'];
+const SPEICHER = 'dart-v30';
+const DATEIEN = ['./', 'turnier.js?v=30', 'rechner.js?v=30', 'qr.js?v=30', 'speicher.js?v=30', 'konfig.js?v=30', 'manifest.webmanifest', 'fonts/geist-latin.woff2', 'fonts/geist-latin-ext.woff2', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(SPEICHER).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('dart-') && x !== SPEICHER).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

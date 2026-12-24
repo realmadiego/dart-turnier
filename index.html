@@ -1,11 +1,19 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8">
-<title>dartduell</title>
+<html lang="de-CH"><head><meta charset="utf-8">
+<title>dartduell: Dartturnier live mit Turnierbaum und Dart-Rechner</title>
+<meta name="description" content="Dartturnier live auf jedem Handy: Resultate, Gruppen, Turnierbaum, Spielplan und Dart-Rechner für jedes Board. Direkt im Browser, ohne Anmeldung zuschauen.">
+<link rel="canonical" href="https://dartduell.ch/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:site_name" content="dartduell"><meta property="og:locale" content="de_CH"><meta property="og:url" content="https://dartduell.ch/">
+<meta property="og:title" content="dartduell: Dartturnier live mit Turnierbaum und Dart-Rechner"><meta property="og:description" content="Dartturnier live auf jedem Handy: Resultate, Gruppen, Turnierbaum, Spielplan und Dart-Rechner für jedes Board. Direkt im Browser, ohne Anmeldung zuschauen.">
+<meta property="og:image" content="https://dartduell.ch/icons/teilen.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="dartduell, dein Turnier live auf jedem Handy">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://dartduell.ch/#website","url":"https://dartduell.ch/","name":"dartduell","description":"Dartturnier live auf jedem Handy: Resultate, Gruppen, Turnierbaum, Spielplan und Dart-Rechner für jedes Board. Direkt im Browser, ohne Anmeldung zuschauen.","inLanguage":"de-CH"},{"@type":"WebApplication","name":"dartduell","url":"https://dartduell.ch/","image":"https://dartduell.ch/icons/teilen.jpg","description":"Dartturnier live auf jedem Handy: Resultate, Gruppen, Turnierbaum, Spielplan und Dart-Rechner für jedes Board. Direkt im Browser, ohne Anmeldung zuschauen.","applicationCategory":"SportsApplication","operatingSystem":"Web, iOS, Android","browserRequirements":"JavaScript","inLanguage":"de-CH","featureList":["Live-Resultate","Gruppen und Ranglisten","Turnierbaum","Spielplan","Dart-Rechner pro Board","Beamer-Ansicht"]}]}</script>
 <meta name="claude:search" content="dartduell, Website und App für Dartturniere mit Startseite, Live-Spielen, Gruppen, Turnierbaum, Spielplan und Dart-Rechner pro Board. Die Leitung trägt Spieler und Resultate ein, Besucher sehen ihr nächstes Spiel, eine Beamer-Ansicht zeigt alles gross. Schwarze Startseite mit einer geteilten Dartscheibe in Rot und Weiss. Auch: Turnierplaner, darts tournament website, bracket.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c0d0f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="dartduell">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Geist;font-weight:400 800;font-display:swap;src:url(fonts/geist-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -145,15 +153,16 @@ body.brett #view:has(.tp){display:grid;grid-template-columns:minmax(0,1fr) minma
 <header><div id="deco" aria-hidden="true"></div><div class="in"><div id="tb" hidden></div><h1 id="ttl">dartduell</h1><p id="when"></p><p id="ph">Wird geladen …</p><div id="bar" hidden><i></i></div><p id="stat" role="status"></p><div id="cta" class="row"></div></div></header>
 <div id="note" hidden><div class="in row" id="notein"></div></div>
 <main class="in" id="view"></main>
+<noscript><div class="in recht"><h2>Dartturnier live auf jedem Handy</h2><p>dartduell zeigt Resultate, Gruppen, Ranglisten, Turnierbaum und Spielplan eines Dartturniers live im Browser. Am Board tippen die Spieler jeden Wurf ein, Rest und Sieger rechnet dartduell. Für 4 bis 64 Spieler und bis zu 8 Boards, mit Ansicht für den Beamer.</p><p>Bitte schalte JavaScript ein, damit die Seite den Live-Stand laden kann.</p></div></noscript>
 <input type="file" id="bildf" accept="image/*" hidden aria-label="Bild auswählen">
 <footer><div class="in"><a class="fm" href="#start"><i id="flogo" aria-hidden="true" style="display:contents"></i><b>dartduell</b></a><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav><div id="f-app"></div></div></footer>
 <dialog id="dlg"></dialog>
 <div id="m180" role="status" hidden></div>
-<script src="turnier.js?v=29"></script>
-<script src="rechner.js?v=29"></script>
-<script src="qr.js?v=29"></script>
-<script src="speicher.js?v=29"></script>
-<script src="konfig.js?v=29"></script>
+<script src="turnier.js?v=30"></script>
+<script src="rechner.js?v=30"></script>
+<script src="qr.js?v=30"></script>
+<script src="speicher.js?v=30"></script>
+<script src="konfig.js?v=30"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -351,7 +360,7 @@ board(){return gesperrtOhneCode()?sperrseite():S.phase==='setup'?emptyView():bre
 // Startseite: dartduell selbst, Turniere nur als Liste mit Link
 start(){const da=S.phase!=='setup'||anlass()||INFO.some(([k])=>zeige(k)),n=S.live.filter(Boolean).length,wann=[datum(),zeige('zeit'),info('ort')].filter(Boolean).join(', ');
   const st=S.phase==='setup'?'In Vorbereitung':champ()?'Beendet':'Läuft jetzt',zu=S.phase==='setup'?'':champ()?`${nm(champ())} gewinnt das Turnier`:`${S.phase==='group'?'Gruppenphase':'K.-o.-Phase'}, ${S.players.length} Spieler${n?`, ${n} ${n===1?'Board':'Boards'} besetzt`:''}`;
-  return`<section><h2>Aktuelle Turniere</h2>${da?`<div class="tl"><a href="#turnier" class="${bild?'mb':''}">${bildTag()}<span class="tn"><span class="tk"><b>${esc(anlass()||'Dartturnier')}</b><span class="ts ${st==='Läuft jetzt'?'gr':''}">${st}</span></span>${wann?`<span>${esc(wann)}</span>`:''}${zu?`<span>${zu}</span>`:''}</span><span class="tz">Zum Turnier</span></a></div>`:`<p class="mut" style="margin-top:12px">Zurzeit ist kein Turnier geplant.</p>${edit?'<button class="pri" data-go="leitung" style="margin-top:18px">Turnier erfassen</button>':''}`}</section>
+  return`<section data-nosnippet><h2>Aktuelle Turniere</h2>${da?`<div class="tl"><a href="#turnier" class="${bild?'mb':''}">${bildTag()}<span class="tn"><span class="tk"><b>${esc(anlass()||'Dartturnier')}</b><span class="ts ${st==='Läuft jetzt'?'gr':''}">${st}</span></span>${wann?`<span>${esc(wann)}</span>`:''}${zu?`<span>${zu}</span>`:''}</span><span class="tz">Zum Turnier</span></a></div>`:`<p class="mut" style="margin-top:12px">Zurzeit ist kein Turnier geplant.</p>${edit?'<button class="pri" data-go="leitung" style="margin-top:18px">Turnier erfassen</button>':''}`}</section>
   <section><h2>Alles für den Turniertag</h2><div class="steps"><a href="#turnier"><h3>Live dabei</h3><p>Resultate, Ranglisten und Turnierbaum sind sofort auf jedem Handy.</p></a><a href="#naechstes"><h3>Nächstes Spiel</h3><p>Gib deinen Namen ein und sieh, wann und an welchem Board du spielst.</p></a><a href="#board"><h3>Spielen</h3><p>Wähle dein Board und gib jeden Wurf ein. Den Rest rechnet dartduell.</p></a></div></section>`},
 turnier(){const lauf=S.phase!=='setup',f=INFO.filter(([k])=>zeige(k)),lv=S.live.some(Boolean),box=lauf?`<section id="s-me" class="me">${meins()}</section>`:'';
   return banner()+(edit?'':box)+(lv?`<section><div class="head"><h2>Jetzt an den Boards</h2>${edit?'<button class="pri" data-go="resultate">Resultat eingeben</button>':link('spielplan','Alle Spiele und Resultate')}</div><div class="boards">${S.live.map((x,i)=>board(x,i)).join('')}</div></section>`:'')+(edit?box:'')
@@ -419,6 +428,7 @@ let gezeigt=false; // Die Hälften fahren nur beim ersten Besuch der Startseite 
 function draw(){M=T.model(S);const v=view(),bm=v==='beamer';document.body.classList.toggle('brett',v==='board'&&S.phase!=='setup'&&ready&&!gesperrtOhneCode());document.body.classList.toggle('bm',bm);
   const home=v==='start';document.body.classList.toggle('home',home);if(deko!==home){deko=home;$('#deco').innerHTML=home?duell():marke('#e0162b','#26282d');$('#deco').classList.toggle('zu',home&&!gezeigt);if(home){gezeigt=true;setTimeout(()=>$('#deco').classList.add('los'),2500)}}if(ready)$('#deco').classList.add('los');
   bildHolen();{const u=v==='turnier'&&bild?bild.u:'',e=$('#tb');e.hidden=!u;document.body.classList.toggle('mitbild',!!u);if(e.dataset.u!==u){e.dataset.u=u;e.innerHTML=u?bildTag():''}}
+  document.title=home?'dartduell: Dartturnier live mit Turnierbaum und Dart-Rechner':`${v==='turnier'?anlass()||'Dartturnier':TITEL[v]||VIEWS[v]} – dartduell`;
   $('#ttl').textContent=home?'dartduell':v==='turnier'?anlass()||'Dartturnier':TITEL[v]||VIEWS[v];$('#when').textContent=home?'Dein Dartturnier':v==='turnier'?[datum(),info('ort')].filter(Boolean).join(', '):'';$('#stat').hidden=(home||!!RECHT[v])&&!gesperrt;
   $('#cta').innerHTML=home&&ready?(S.phase==='setup'?link('regeln','Modus und Regeln'):champ()?link('turnier','Resultate ansehen'):link('turnier','Live verfolgen')+(edit?link('resultate','Resultat eingeben'):link('board','Spielen'))):'';
   $('#ph').textContent=RECHT[v]||home&&ready?'':!ready?'Wird geladen …':S.phase==='setup'?'In Vorbereitung':champ()?'Turnier beendet':(S.phase==='group'?'Gruppenphase, ':'K.-o.-Phase, ')+`${T.matches(S,M).filter(m=>m.r).length} von ${T.matches(S,M).length} Spielen gespielt`;
