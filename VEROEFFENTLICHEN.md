@@ -15,6 +15,7 @@ Zuschauer öffnen den Link oder scannen den QR-Code am Beamer. Nur die Leitung m
 7. **Mehrere Turniere, Zugänge und Turnier-Code:** Im SQL-Editor den Inhalt von `supabase-turniere.sql` einfügen und ausführen. Danach legst du unter «Verwalten» Turniere an. Unter «Leitung», «Zugänge» erstellst du den Turnier-Code für Spieler und kopierst den geheimen Link für den Veranstalter. Logos von Sponsoren kommen unter «Leitung», «Beamer» dazu.
 8. **Logo oder Bild (freiwillig):** Unter «Leitung» ein Bild auswählen. Fehlt in der Datenbank der Platz dafür, zeigt die Seite dort die Zeile, die du einmal im SQL-Editor ausführst.
 9. **Benachrichtigungen (freiwillig):** Im SQL-Editor den Inhalt von `supabase-push.sql` einfügen und ausführen. Danach können Spieler auf der Seite «Turnier» eine Meldung einschalten, wenn sie dran sind.
+10. **Online-Anmeldung (freiwillig):** Im SQL-Editor den Inhalt von `supabase-anmeldung.sql` einfügen und ausführen. Danach öffnest du die Anmeldung unter «Leitung», «Anmeldung» und verschickst den Link.
 
 Gut zu wissen:
 - Die Namen der Spieler sind für alle sichtbar, die den Link haben.

@@ -22,6 +22,8 @@ jobs:
             sleep 5
           done
           echo "Datenbank antwortet"
+          # Löscht nebenbei Anmeldungen, die älter als zwölf Monate sind
+          curl -sS --max-time 30 -o /dev/null -H "apikey: $K" -H "Content-Type: application/json" -d '{"welches":"aktuell"}' "$U/rest/v1/rpc/anmeldung_stand" || true
       # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung im Repository aus. Das erneute Einschalten beginnt die Frist neu
       - name: Zeitplan eingeschaltet lassen
         run: |

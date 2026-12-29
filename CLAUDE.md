@@ -33,6 +33,9 @@ Jeder Stand aus dem Netz geht durch `T.sauber()`: Veranstalter könnten sonst ü
 ## Sicherung und Pausenschutz
 `sichern()` und `einlesen()` (Leitung, Bereich Turnier) speichern und ersetzen ein Turnier samt Logo und Sponsoren als JSON-Datei; beim Einlesen gelten dieselben Prüfungen wie für Daten aus dem Netz. `.github/workflows/wach.yml` liest täglich aus der Datenbank, damit Supabase das Gratis-Projekt nicht pausiert, und meldet einen Ausfall per E-Mail von GitHub.
 
+## Online-Anmeldung
+Seite `#anmelden` (öffentliches Formular), Leitung im Bereich «Anmeldung» (`anmeldekarte()`), Datenbank `supabase-anmeldung.sql`. Kontaktdaten liegen nur in der Tabelle `anmeldung`, nie im öffentlichen Stand; dort stehen bloss die Einstellungen (`S.info.an`, `anmax`, `anbis`, `anmail`, `antel`, `anfrage`), die `anmeldung_neu()` prüft. Offen nur vor dem Auslosen, das Auslosen schliesst sie. Nach zwölf Monaten löscht `anmeldung_stand()` alte Einträge, `wach.yml` ruft es täglich auf. Die Sicherung enthält keine Anmeldungen.
+
 ## Restpunkte
 Bei Gruppenspielen mit 1 Leg wird das Resultat auf der Eingabekarte (`eingabe()`, Seite `#resultate`) erfasst: Sieger antippen, Restpunkte des Verlierers (1–501) eintragen, speichern. Korrekturen laufen über den Spielplan (Dialog `result()`).
 

@@ -77,6 +77,8 @@ const Speicher = (K, { takt = 3000, id = 'aktuell', ns = '' } = {}) => {
     codeAus: async () => { if (mehrere) return rpc('code_setzen', { welches: id, neu: null, geheim: geheim || '' }, true); await ruf(CODE + 'id=eq.1', { method: 'DELETE', token: await token() }); },
     // Benachrichtigungen (supabase-push.sql): schluessel, an, aus, probe
     push: (was, daten) => rpc('push_' + was, was === 'an' ? { ...daten, ...wo() } : daten),
+    // Online-Anmeldung (supabase-anmeldung.sql): stand und neu für alle, liste und weg nur für die Leitung
+    anmeldung: (was, daten = {}) => rpc('anmeldung_' + was, { welches: id, ...(was === 'liste' || was === 'weg' ? { geheim: geheim || '' } : {}), ...daten }, was === 'liste' || was === 'weg'),
     bildLesen: von => nebenLesen('logo', von && (von === 'aktuell' ? 'logo' : 'logo' + von.slice(1))),
     bildSetzen: b => nebenSetzen('logo', b),
     sponsorenLesen: () => nebenLesen('sponsoren'),
