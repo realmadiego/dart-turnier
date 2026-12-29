@@ -56,7 +56,7 @@ Datum, Beginn, Ort, Startgeld, Kontakt und Text stehen in `S.info`, der Name in 
 Hochgeladen unter «Leitung», im Browser verkleinert (`bildKlein`). Es liegt in `turnier`, Zeile `logo` (weitere Turniere `logo-NAME`), nie im Stand selbst. `S.info.bild` enthält nur die Fassung; ändert sie sich, holt jedes Gerät das Bild einmal und merkt es sich (`dart:bild`).
 
 ## Impressum und Datenschutz
-`#impressum` und `#datenschutz` (Objekt `RECHT`), verlinkt in der Fusszeile. Betreiberangaben (`bname`, `bstr`, `bort`, `bmail`) stehen in der Zeile `seite`, vor dem Umzug in `S.info` (`bt()`). Der Text muss zum Verhalten der Seite passen: Keine fremden Schriften, Skripte oder Statistikdienste einbinden, ohne ihn nachzuführen. Die Schrift liegt deshalb in `fonts/`.
+`#impressum` und `#datenschutz` (Objekt `RECHT`), verlinkt in der Fusszeile. Betreiberangaben (`bname`, `bstr`, `bort`) stehen in der Zeile `seite`, vor dem Umzug in `S.info` (`bt()`). Die E-Mail ist überall `KMAIL`. Der Text muss zum Verhalten der Seite passen: Keine fremden Schriften, Skripte oder Statistikdienste einbinden, ohne ihn nachzuführen. Die Schrift liegt deshalb in `fonts/`.
 
 ## Adresse
 Die Seite läuft über GitHub Pages unter `dartduell.ch` (Datei `CNAME`, nicht löschen). DNS liegt bei Hostfactory. Die alte Adresse unter `realmadiego.github.io` leitet weiter.
