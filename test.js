@@ -5,7 +5,7 @@ const play=()=>{let c=0;for(;;){const M=T.model(S),L=S.live.filter(Boolean);if(!
 const m=ms[Math.random()*ms.length|0],f=Math.random()<.5,b=S.live.slice();S.res[m.id]={w:f?m.a:m.b,l:f?m.b:m.a,wl:(m.best+1)/2,ll:0,rest:1+Math.random()*300|0};T.fill(S);b.forEach((x,i)=>{if(x&&x!==m.id)A.equal(S.live[i],x)});c++;if(c===5&&S.phase==='group'&&run%5===0){T.add(S,'Spät');T.fill(S)}}return c};
 const c=play();const M=T.model(S);A(M.g.every(m=>m.r));if(run%5)A.equal(c,T.estimate(n,S.cfg).games);
 T.fill(T.startKo(S));A.equal(new Set(S.ko).size,S.cfg.ko);A(S.ko.every(Boolean));const G=id=>S.groups.findIndex(g=>g.includes(id));for(let i=0;i<S.ko.length;i+=2)if(G(S.ko[i])===G(S.ko[i+1]))same++;
-A.equal(play(),S.cfg.ko-1+(S.cfg.bronze&&S.cfg.ko>2?1:0));A(T.model(S).rounds.at(-1)[0].r)}
+A.equal(play(),S.cfg.ko-1+(S.cfg.bronze&&S.cfg.ko>3?1:0));A(T.model(S).rounds.at(-1)[0].r)}
 console.log('300 ok, Gruppengegner Runde 1:',same);
 for(const n of[30,32,36,40]){const c={...T.empty().cfg,...T.suggest(n)};console.log(n,c.groups,c.ko,JSON.stringify(T.estimate(n,c)))}
 // Dreiergleichstand -> Restpunkte
@@ -52,3 +52,11 @@ T.fill(T.start(S,Array.from({length:n},(_,i)=>'Z'+i)));A.deepEqual(S.groups.map(
 const M=T.model(S);A.equal(M.g.length,T.estimate(n,S.cfg).games);M.g.forEach(m=>{S.res[m.id]=Math.random()<.5?{w:m.a,l:m.b,wl:1,ll:0,rest:9}:{w:m.b,l:m.a,wl:1,ll:0,rest:50}});T.startKo(S);
 S.groups.forEach(g=>A.equal(S.ko.filter(x=>g.includes(x)).length,f.pro));const G=x=>S.groups.findIndex(g=>g.includes(x));if(S.groups.length>1)for(let i=0;i<S.ko.length;i+=2)A.notEqual(G(S.ko[i]),G(S.ko[i+1]))}
 A.deepEqual([T.fair(31,T.suggest(31)).sizes,T.fair(29,T.suggest(29)).sizes],[[4,4,4,4,4,4,4,3],[4,4,4,4,4,3,3,3]]);A(!T.fair(31,{groups:7,ko:16}).ok);console.log('Jede Spielerzahl ok')
+
+// Beliebig viele K.-o.-Plätze: Die Besten haben Freilose, alle anderen spielen, am Schluss steht ein Sieger
+for(let ko=2;ko<=64;ko++)for(const groups of[1,5,8]){const n=Math.max(ko,groups*3,20),S=T.empty();Object.assign(S.cfg,{groups,ko,bronze:true,boards:4});A(T.preview(S,T.model(S)).rounds[0].filter(m=>m.frei).length===T.freiZahl(ko));
+T.fill(T.start(S,Array.from({length:n},(_,i)=>'F'+i)));T.model(S).g.forEach(m=>{const f=Math.random()<.5;S.res[m.id]={w:f?m.a:m.b,l:f?m.b:m.a,wl:1,ll:0,rest:Math.random()*300|0}});const rang=T.ranking(S,T.model(S)).slice(0,ko).map(x=>x.id),vor=T.preview(S,T.model(S));
+T.fill(T.startKo(S));A.deepEqual(vor.rounds[0].flatMap(m=>[m.a,m.b]),S.ko);A.equal(vor.rounds[1]?.filter(m=>m.a||m.b).length>0,T.freiZahl(ko)>0);const echt=S.ko.filter(x=>x!=='frei');A.deepEqual([...echt].sort(),[...rang].sort());
+A.deepEqual(new Set(S.ko.filter((x,i)=>S.ko[i+1]==='frei'&&i%2===0)),new Set(rang.slice(0,T.freiZahl(ko))));let c=0;
+for(;;){const M=T.model(S),id=S.live.find(Boolean);if(!id)break;const m=M.k.find(x=>x.id===id);A(m.a!=='frei'&&m.b!=='frei');S.res[id]=Math.random()<.5?{w:m.a,l:m.b,wl:2,ll:0,rest:0}:{w:m.b,l:m.a,wl:2,ll:1,rest:0};T.fill(S);c++}
+const M=T.model(S);A.equal(c,T.estimate(n,S.cfg).koGames);A.equal(M.k.length,c);A(M.k.every(m=>m.r));A(M.rounds.at(-1)[0].r)}console.log('Freilose ok');

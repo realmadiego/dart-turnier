@@ -19,6 +19,7 @@ Website und App «dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 - Gruppen: 501 Single Out, 1 Leg, jeder gegen jeden
 - K.-o.: 501 Single Out, Best of 3; ab Halbfinal Double Out
 - Gleichstand: Siege, (Leg-Differenz bei Best of 3), Direktbegegnung, tiefere Restpunkte, Ausbullen (Knopf «Bull gewonnen», bei drei Spielern nacheinander: zuerst der Beste)
+- 2 bis 64 K.-o.-Plätze. Geht der Baum nicht auf, steht in `S.ko` als Gegner `'frei'` und in `S.res` ein fertiges Resultat (Freilos für die Bestgesetzten). `M.k` enthält Freilose nicht, `M.rounds` schon.
 - Jede Spielerzahl ist möglich. `T.suggest()` wählt 1, 2, 4 oder 8 Gruppen und doppelt so viele K.-o.-Plätze: Aus jeder Gruppe kommen 2 weiter, Gruppen unterscheiden sich höchstens um eine Person. `T.fair()` beurteilt auch eigene Einstellungen (angezeigt unter `#leitung`)
 
 ## Restpunkte
