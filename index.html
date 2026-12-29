@@ -159,11 +159,11 @@ body.brett #view:has(.tp){display:grid;grid-template-columns:minmax(0,1fr) minma
 <footer><div class="in"><a class="fm" href="#start"><i id="flogo" aria-hidden="true" style="display:contents"></i><b>dartduell</b></a><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav><div id="f-app"></div></div></footer>
 <dialog id="dlg"></dialog>
 <div id="m180" role="status" hidden></div>
-<script src="turnier.js?v=33"></script>
-<script src="rechner.js?v=33"></script>
-<script src="qr.js?v=33"></script>
-<script src="speicher.js?v=33"></script>
-<script src="konfig.js?v=33"></script>
+<script src="turnier.js?v=34"></script>
+<script src="rechner.js?v=34"></script>
+<script src="qr.js?v=34"></script>
+<script src="speicher.js?v=34"></script>
+<script src="konfig.js?v=34"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -249,6 +249,7 @@ const anlass=()=>S.name&&S.name!=='Dart-Turnier'?S.name:'';
 const emptyView=()=>`<div class="hero"><div><h2>Bald fliegen die Pfeile</h2><p style="margin:10px 0 18px">${edit?'Erfasse die Spieler, wähle die Boards und lose die Gruppen aus. Danach füllt sich diese Ansicht von selbst.':'Sobald die Leitung die Gruppen ausgelost hat, erscheinen hier alle Spiele und Ranglisten.'}</p>${edit?'<button class="pri" data-go="leitung">Turnier einrichten</button>':''}</div>${view()==='beamer'?'':duell()}</div>`;
 const champ=()=>S.phase==='ko'&&M.rounds.at(-1)?.[0].r?.w;
 const banner=()=>{const c=champ();if(c)return`<div class="banner row"><h2>${nm(c)} gewinnt das Turnier</h2></div>`;
+  if(SI.an)return`<div class="banner row"><div><h3>Live-Simulation läuft</h3><p>Alle ${SI.sek} Sekunden kommt ein erfundenes Resultat dazu.</p></div><button data-act="simstopp">Stoppen</button></div>`;
   if(edit&&S.phase==='group'&&M.g.every(m=>m.r)){const t=S.groups.some((_,g)=>T.table(S,M,g).some(r=>r.tie));return`<div class="banner row"><div><h3>Gruppenphase fertig</h3><p>${t?'Es gibt noch einen Gleichstand. Schau zuerst bei den Gruppen nach.':`Die besten ${S.cfg.ko} kommen weiter.`}</p></div><button data-act="ko">K.-o.-Phase starten</button></div>`}return''};
 // Wer benutzt dieses Gerät? Spieler-IDs gelten nur für ein Turnier, danach zählt der Name
 function ichPruefen(){if(S.phase==='setup'||!me)return;const p=S.players.find(p=>p.id===me);if(ICH.tid&&ICH.tid!==S.tid){const q=S.players.find(p=>p.n===ICH.n);ichSetzen(q?.id||'')}else if(p&&(!ICH.tid||ICH.n!==p.n))ichSetzen(me)}
@@ -386,7 +387,7 @@ function max180({m},vor,nach){const ps=[m.a,m.b],i=[0,1].find(i=>vor[i]!==nach[i
   f.hidden=false;clearTimeout(max180.t);max180.t=setTimeout(()=>{f.hidden=true},erster?6000:2000)}
 function tippe(z,w){const x=amBrett();if(!x||!Object.hasOwn(Z,z)||(z!=='start'&&!x.g))return;meld='';const vor=x.g&&stand(x),fertig=Z[z](w,x.m,x.g,vor);merkG();if(!fertig)draw();if(vor&&!fertig)max180(x,vor.max,stand(x).max);$(`[data-z="${z}"]${w===undefined?'':`[data-w="${w}"]`}`)?.focus({preventScroll:true})}
 // Bildschirm am Board nicht einschlafen lassen
-let sperre=null;const wach=()=>{if(view()==='board'&&!document.hidden&&(!sperre||sperre.released))navigator.wakeLock?.request('screen').then(l=>{sperre=l}).catch(()=>{})};
+let sperre=null;const wach=()=>{if((view()==='board'||SI.an)&&!document.hidden&&(!sperre||sperre.released))navigator.wakeLock?.request('screen').then(l=>{sperre=l}).catch(()=>{})};
 document.addEventListener('visibilitychange',wach);
 addEventListener('keydown',e=>{if(view()!=='board'||art!=='summe'||dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;if(/^\d$/.test(e.key))tippe('ziffer',e.key);else if(e.key==='Enter'&&puffer){e.preventDefault();tippe('ok')}else if(e.key==='Backspace'){e.preventDefault();tippe('loesch')}});
 function regeln(){const c=S.cfg,rest=c.rest&&c.grpBest===1;return`<div class="rules"><section><h3>Gruppenphase</h3><ul>${S.phase!=='setup'?`<li>${S.players.length} Spieler in ${S.groups.length} ${S.groups.length===1?'Gruppe':'Gruppen'}</li>`:''}<li>501 Single Out, ${c.grpBest===1?'1 Leg':'Best of '+c.grpBest}</li><li>In der Gruppe spielt jeder gegen jeden.</li>${rest?'<li>Nach jedem Spiel werden die Restpunkte des Verlierers notiert.</li>':''}<li>Wer nicht antritt, verliert${rest?' mit 501 Restpunkten':' das Spiel'}.</li></ul></section><section style="margin:0"><h3>K.-o.-Phase</h3><ul><li>Die besten ${S.phase==='setup'?'Spieler jeder Gruppe':c.ko} kommen weiter.</li><li>501, ${c.koBest===1?'1 Leg':'Best of '+c.koBest}</li><li>${out(c.dbl)}</li><li>Wer verliert, scheidet aus.</li>${c.bronze?'<li>Die Verlierer der Halbfinals spielen um Platz 3.</li>':''}</ul></section><section style="margin:0"><h3>Rangliste bei Gleichstand</h3><ol><li>Anzahl Siege</li>${c.grpBest>1?'<li>Leg-Differenz</li>':''}<li>Direktbegegnung</li>${rest?'<li>Weniger Restpunkte</li>':''}<li>Ausbullen</li></ol></section><section style="margin:0"><h3>Board-Einteilung</h3><ul><li>Sobald ein Board frei wird, erscheint dort das nächste Spiel.</li><li>Niemand wird an zwei Boards gleichzeitig eingeteilt.</li><li>Bei «Mein nächstes Spiel» siehst du mit deinem Namen, wann du spielst.</li></ul></section></div>`}
@@ -415,7 +416,7 @@ ko(){const ko=S.phase==='ko',n=M.g.filter(m=>!m.r).length,los=M.g.some(m=>m.r);
 spielplan(){if(S.phase==='setup')return emptyView();const last=T.matches(S,M).filter(m=>m.r).sort((a,b)=>(b.r.t||0)-(a.r.t||0)).slice(0,5);
   return`<section class="zwei"><div><h2>Als Nächstes</h2><ul>${nextList(5)}</ul></div>${last.length?`<div><h2>Letzte Resultate</h2><ul>${last.map(m=>`<li><span>${m.label}</span><b>${nm(m.r.w)} schlägt ${nm(m.r.l)}</b><span>${m.r.rest?'Rest '+m.r.rest:m.r.wl+':'+m.r.ll}</span></li>`).join('')}</ul></div>`:''}</section>
   <section><h2>Alle Spiele</h2>${edit?'<p class="mut" style="margin-top:6px">Tippe rechts auf das Resultat, um es einzutragen oder zu korrigieren.</p>':''}<label for="q" style="margin-top:16px">Spieler suchen</label><input id="q" value="${esc(q)}" placeholder="Name" style="max-width:360px" autocomplete="off"><ul id="list"></ul></section>`},
-leitung(){return edit?(S.phase==='setup'?setup():manage())+codekarte()+pushleitung()+bildkarte()+beamerkarte()+webform()+(cloud&&!local?'<p style="margin-top:32px"><button data-act="logout">Abmelden</button></p>':''):cloud?login():'<p>Nur die Turnierleitung kann hier etwas ändern.</p>'},
+leitung(){return edit?(S.phase==='setup'?setup():manage())+simkarte()+codekarte()+pushleitung()+bildkarte()+beamerkarte()+webform()+(cloud&&!local?'<p style="margin-top:32px"><button data-act="logout">Abmelden</button></p>':''):cloud?login():'<p>Nur die Turnierleitung kann hier etwas ändern.</p>'},
 beamer(){if(S.phase==='setup')return`<div style="padding:4vw">${emptyView()}<p style="margin-top:20px"><button data-go="turnier">Beamer-Ansicht verlassen</button></p></div>`;
   const gp=Math.ceil(S.groups.length/4),p=S.phase==='ko'?0:page%(gp+1),baum=S.phase!=='ko'&&p===gp;
   return`<div class="bw ${S.phase==="ko"?"kph":""} ${(S.ko.length||S.cfg.ko)>16?"gross":""}"><div class="l"><div class="hd"><h1>${bildTag()||marke()}<span>${esc(anlass()||'dartduell')}</span></h1>${qr()}</div>${champ()?`<h2 style="margin-top:.6em">${nm(champ())} gewinnt das Turnier</h2>`:''}<div class="boards">${S.live.map((x,i)=>x||S.phase==='group'?board(x,i):'').join('')}</div></div><div>${S.phase==='ko'?tree():baum?`<div class="bvor"><h2>Turnierbaum, vorläufig</h2>${tree(true)}</div>`:`<div class="grid">${S.groups.map((_,i)=>i).slice(p*4,p*4+4).map(i=>group(i)).join('')}</div>`}${S.phase==='ko'||baum?'':`<h2 style="margin-top:1em">Nächste Spiele</h2><ul>${nextList(5)}</ul>`}</div><div class="ctl row" style="padding:0"><button data-act="full">Vollbild</button><button data-go="turnier">Verlassen</button></div></div>`}};
@@ -455,8 +456,25 @@ function fehlt(){const an=S.live.map((id,i)=>[id&&find(id),i]).filter(x=>x[0]&&s
   return`<div class="fz"><span class="ts ${an.length?'an':''}">${an.length?an.length+' überfällig':'Alles im Zeitplan'}</span><span class="tn"><b>${an.length?`Resultat vergessen? ${an.map(x=>'Board '+(x[1]+1)).join(', ')}`:'Kein Resultat überfällig'}</b><span>Hier trägst du ein, wer gewonnen hat.</span></span><button class="pri" data-go="resultate">Resultat eingeben</button></div>`}
 let plauf=innerWidth>820; // Spielerliste: am Handy zuerst zugeklappt
 addEventListener('toggle',e=>{if(e.target.id==='pl')plauf=e.target.open},true);
+// Simulation: erfundene Resultate tragen sim, damit sie sich wieder entfernen lassen. Live läuft sie nur auf diesem Gerät
+const SI={an:false,sek:5,tid:'',txt:'',uhr:0},simDa=()=>Object.values(S.res).some(r=>r.sim);
+const simErgebnis=m=>{const f=Math.random()<.5,n=(m.best+1)/2;return{w:f?m.a:m.b,l:f?m.b:m.a,wl:n,ll:Math.floor(Math.random()*n),rest:m.ph==='g'&&m.best===1&&S.cfg.rest?2+Math.floor(Math.random()*280):0,t:Date.now(),sim:true}};
+// Bei echten Namen zuerst nachfragen
+function simFragen(fn){const echt=S.phase==='setup'?!names().every(platz):!S.players.every(p=>platz(p.n));
+  if(!echt)return fn();ask('Mit diesem Turnier simulieren?','Alle Zuschauer sehen die erfundenen Resultate. Mit «Simulierte Resultate löschen» nimmst du sie wieder heraus, echte Resultate bleiben.','Simulieren',fn)}
+function simStopp(txt=''){clearTimeout(SI.uhr);SI.an=false;SI.txt=txt;wach()}
+function simWarten(ms){clearTimeout(SI.uhr);SI.uhr=setTimeout(simSchritt,ms)}
+function simSchritt(){if(!SI.an)return;if(!edit||S.tid!==SI.tid||S.phase==='setup'){simStopp();draw();return}
+  if(dlg.open||saving||document.activeElement?.matches('#view input,#view textarea,#view select')){simWarten(700);return} // niemanden beim Tippen stören
+  const l=S.live.filter(Boolean);
+  if(l.length){const m=find(l[Math.floor(Math.random()*l.length)]);change(s=>{s.res[m.id]=simErgebnis(m)})}else change(T.startKo);
+  undo.pop();if(champ()){simStopp(`Fertig: ${nm(champ())} gewinnt.`);draw();return}draw();simWarten(SI.sek*1000)}
+const simkarte=()=>{const fertig=!!champ(),setup=S.phase==='setup';return`<section class="web" id="simk"><h2>Simulation</h2><p class="mut" style="margin:6px 0 16px;max-width:75ch">Zum Ausprobieren und Vorführen: Die Seite trägt erfundene Resultate ein, alle Geräte sehen sie live. ${setup?names().length?'Der Start lost die Gruppen mit deiner Spielerliste aus.':'Ohne Spielerliste startet sie mit 32 Testspielern.':''}</p>
+  ${SI.an||!fertig?`<div class="f" style="max-width:300px;margin-bottom:16px"><label>Neues Resultat<select id="simt">${opt([[2,'alle 2 Sekunden'],[5,'alle 5 Sekunden'],[10,'alle 10 Sekunden'],[30,'alle 30 Sekunden'],[60,'jede Minute']],SI.sek)}</select></label></div>`:''}
+  <div class="row" style="padding:0">${SI.an?'<button class="pri" data-act="simstopp">Live-Simulation stoppen</button>':fertig?'':'<button class="pri" data-act="simlive">Live-Simulation starten</button>'}${!SI.an&&!setup&&T.open(S,M).length?`<button data-act="dice">${S.phase==='ko'?'K.-o.-Phase':'Gruppenphase'} sofort durchspielen</button>`:''}${!SI.an&&simDa()?'<button data-act="simweg">Simulierte Resultate löschen</button>':''}</div>
+  <p class="h" role="status" style="margin-top:10px">${SI.an?'Läuft, solange diese Seite auf diesem Gerät offen ist. Du kannst dabei zwischen den Seiten wechseln.':SI.txt}</p></section>`};
 function manage(){return banner()+`<section id="fehlt" style="margin-bottom:44px">${fehlt()}</section>`+`<div class="form"><div><h2>Spieler</h2><p class="mut" style="margin:6px 0 12px">Namen kannst du jederzeit korrigieren.</p>${S.phase==='group'?`<form class="row" id="late" style="margin-bottom:16px;flex-wrap:nowrap"><input id="latename" aria-label="Name nachmelden" placeholder="Name nachmelden" style="min-width:0"><button style="flex:none">Hinzufügen</button></form>`:''}<details class="pl" id="pl" ${plauf?'open':''}><summary>${S.players.length} Spieler</summary><div class="f" style="gap:8px">${S.players.map(p=>`<input id="n-${p.id}" data-ren="${p.id}" value="${esc(p.n)}" aria-label="Spielername">`).join('')}</div></details></div>
-<div><h2>Ablauf</h2><div class="f"><label>Boards in Betrieb<select id="liveb">${opt(nums(1,8),S.cfg.boards)}</select></label>${S.phase==='group'?`<label>Weiter in die K.-o.-Phase<select id="livek">${opt(koOpt(S.players.length),S.cfg.ko)}</select></label>`:''}</div><p class="h" style="margin-top:6px">Bei weniger Boards wandern die Spiele zurück in die Warteschlange.</p><div class="row" style="margin-top:18px"><button data-act="undo" ${undo.length?'':'disabled'}>Letzte Änderung rückgängig</button>${S.test&&T.open(S,M).length?'<button data-act="dice">Restliche Spiele auswürfeln</button>':''}${S.phase==='ko'?'<button data-act="nogo">Zurück zur Gruppenphase</button>':''}<button data-act="reset">Turnier zurücksetzen</button></div><p class="h" style="margin-top:18px">Resultate korrigierst du im ${link('spielplan','Spielplan')}. Tritt jemand nicht an, trage den Gegner als Sieger mit Rest 501 ein.</p></div></div>`}
+<div><h2>Ablauf</h2><div class="f"><label>Boards in Betrieb<select id="liveb">${opt(nums(1,8),S.cfg.boards)}</select></label>${S.phase==='group'?`<label>Weiter in die K.-o.-Phase<select id="livek">${opt(koOpt(S.players.length),S.cfg.ko)}</select></label>`:''}</div><p class="h" style="margin-top:6px">Bei weniger Boards wandern die Spiele zurück in die Warteschlange.</p><div class="row" style="margin-top:18px"><button data-act="undo" ${undo.length?'':'disabled'}>Letzte Änderung rückgängig</button>${S.phase==='ko'?'<button data-act="nogo">Zurück zur Gruppenphase</button>':''}<button data-act="reset">Turnier zurücksetzen</button></div><p class="h" style="margin-top:18px">Resultate korrigierst du im ${link('spielplan','Spielplan')}. Tritt jemand nicht an, trage den Gegner als Sieger mit Rest 501 ein.</p></div></div>`}
 function list(){const el=$('#list');if(!el)return;const f=q.trim().toLowerCase(),n=id=>(S.players.find(p=>p.id===id)?.n||'').toLowerCase();
   el.innerHTML=[...M.k,...M.g].filter(m=>!f||n(m.a).includes(f)||n(m.b).includes(f)).map(m=>{const b=onBoard(m),can=edit&&m.a&&m.b&&(m.ph==='k'||S.phase==='group');const s=m.r?`${score(m,m.a)}:${score(m,m.b)}${m.r.rest?', Rest '+m.r.rest:''}`:b>=0?`Board ${b+1}`:'offen';return line(m,can?`<button data-res="${m.id}">${s}</button>`:s)}).join('')||'<li><span></span><b class="mut">Kein Spiel gefunden</b></li>'}
 
@@ -514,7 +532,11 @@ start(){const n=names(),c=cfg();if(est()[0])return;change(s=>{s.cfg=c;s.test=n.e
 ko(){change(T.startKo);go('resultate')},undo(){back()},
 nogo(){ask('Zurück zur Gruppenphase?','Alle K.-o.-Resultate werden gelöscht.','Zurückgehen',()=>change(s=>{s.phase='group';s.ko=[];Object.keys(s.res).forEach(k=>{if(k[0]==='k')delete s.res[k]})}))},
 reset(){ask('Turnier zurücksetzen?','Gruppen und Resultate werden gelöscht. Die Spielerliste bleibt im Formular.','Zurücksetzen',()=>{D={names:S.players.map(p=>p.n).join('\n'),cfg:{...S.cfg},touched:true};saveD();change(s=>{const e=T.empty();Object.assign(s,e,{name:S.name,cfg:S.cfg})})})},
-dice(){change(s=>{for(;;){T.fill(s);const m=T.model(s),x=T.open(s,m)[0];if(!x)break;const f=Math.random()<.5,n=(x.best+1)/2;s.res[x.id]={w:f?x.a:x.b,l:f?x.b:x.a,wl:n,ll:Math.floor(Math.random()*n),rest:2+Math.floor(Math.random()*280),t:Date.now()}}})},
+dice(){simFragen(()=>{SI.txt='';change(s=>{for(;;){T.fill(s);const x=T.open(s,T.model(s))[0];if(!x)break;s.res[x.id]=simErgebnis(x)}})})},
+simlive(){if(S.phase==='setup'){if(!names().length)A.demo();if(est()[0]){hinweis('Noch nicht bereit',est()[0]);return}}
+  simFragen(()=>{if(S.phase==='setup')A.start();SI.an=true;SI.tid=S.tid;SI.txt='';wach();go('turnier');draw();simWarten(SI.sek*1000)})},
+simstopp(){simStopp('Gestoppt. Du kannst jederzeit weitermachen.');draw()},
+simweg(){ask('Simulierte Resultate löschen?','Echte Resultate bleiben. Wurde die Gruppenphase simuliert, geht das Turnier dorthin zurück.','Löschen',()=>{SI.txt='';change(s=>{const g=Object.keys(s.res).some(k=>k[0]==='g'&&s.res[k].sim);for(const k in s.res)if(s.res[k].sim||g&&k[0]==='k')delete s.res[k];if(g&&s.phase==='ko'){s.phase='group';s.ko=[];s.live=[]}})})},
 full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})},
 codeneu(){const neu=()=>{const zieh=z=>{for(;;){const x=crypto.getRandomValues(new Uint8Array(1))[0];if(x<256-256%z.length)return z[x%z.length]}},b='BCDFGHJKLMNPQRSTVWXYZ',c=zieh(b)+zieh(b)+zieh(b)+zieh('23456789'); // ohne Selbstlaute, damit keine Wörter entstehen
   cloud.codeSetzen(c).then(()=>{cstat={code:c};draw()}).catch(e=>hinweis('Nicht gespeichert',e.code==='abgelehnt'?'Führe zuerst die neue Fassung von supabase-code.sql im SQL-Editor von Supabase aus.':'Der Code konnte nicht erstellt werden. Bitte nochmals versuchen.'))};
@@ -551,7 +573,7 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c;
   else if(t.id==='me'){PU.txt='';ichSetzen(t.value);draw()}
   else if(t.dataset.ren&&t.value.trim())change(s=>{s.players.find(p=>p.id===t.dataset.ren).n=t.value.trim()});
   else if(t.id==='e180'){if(!t.value)LS.set('e180',null);change(s=>{s.e180=t.value?{p:t.value,t:Date.now()}:null})}
-  else if(t.id==='liveb')change(s=>{s.cfg.boards=+t.value});else if(t.id==='livek')change(s=>{s.cfg.ko=+t.value})});
+  else if(t.id==='liveb')change(s=>{s.cfg.boards=+t.value});else if(t.id==='simt'){SI.sek=+t.value;t.blur();if(SI.an)simWarten(SI.sek*1000)}else if(t.id==='livek')change(s=>{s.cfg.ko=+t.value})});
 function quickSave(f){const id=f.dataset.q,m=find(id),d=R[id]||{},r=+d.r,er=f.querySelector('.er');
   if(!d.w){er.textContent='Bitte den Sieger antippen.';return}
   if(!(Number.isInteger(r)&&r>=1&&r<=501)){er.textContent='Restpunkte von 1 bis 501 eintragen.';f.querySelector('[data-rest]').focus();return}

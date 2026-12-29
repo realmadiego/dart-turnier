@@ -35,6 +35,9 @@ Der Code hat drei Buchstaben und eine Zahl; `code_stimmt()` sperrt darum einen A
 ## Meine Spiele und Benachrichtigungen
 Der gewählte Name liegt auf dem Gerät (`dart:ich` mit Turnier-ID; bei einem neuen Turnier zählt der Name). `zeitplan()` schätzt die Startzeiten. Kommt ein neues Spiel in `S.live`, schickt der Trigger `push_melde` ein leeres Web-Push-Zeichen (pg_net, VAPID-Signatur in SQL). `sw.js` liest den Stand selbst und formuliert den Text. Der geheime Schlüssel bleibt im Schema `push`. Ändern sich Spiel-IDs, `S.live` oder `S.tid`, muss das SQL angepasst werden. Auf dem iPhone geht Push nur in der installierten App.
 
+## Simulation
+Unter Leitung, live (`simSchritt`, nur solange die Seite offen ist) oder ganze Phase auf einmal (`dice`). Erfundene Resultate tragen `sim: true` und lassen sich einzeln wieder löschen (`simweg`).
+
 ## Fehlende Resultate
 `S.seit` hält fest, seit wann ein Spiel am Board steht (gepflegt in `T.fill()`). Überfällig (roter Rand auf der Eingabekarte) ab dem Anderthalbfachen der geplanten Dauer (`cfg.min` pro Leg). `fehlt()` weist auf der Seite Leitung darauf hin.
 

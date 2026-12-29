@@ -11,7 +11,7 @@ Zuschauer öffnen den Link oder scannen den QR-Code am Beamer. Nur die Leitung m
    Kommt später jemand dazu, wiederholst du diesen Schritt.
 4. **Schlüssel eintragen:** In `konfig.js` die Projekt-Adresse und den öffentlichen Schlüssel («anon» oder «publishable») eintragen. Der Schlüssel «service_role» oder «secret» darf nie in diese Datei, denn er umgeht alle Regeln.
 5. **GitHub Pages einschalten:** Die Änderung an `konfig.js` ins Repository speichern. Dann im Repository unter Settings → Pages als Quelle «Deploy from a branch» wählen, Branch `main`, Ordner `/ (root)`. Im Gratis-Konto geht das nur, wenn das Repository öffentlich ist. Nach wenigen Minuten zeigt GitHub dort die Adresse an. Jede Änderung auf `main` erscheint danach von selbst.
-6. **Vor dem Turnier ausprobieren:** Unter «Leitung» anmelden, 32 Testspieler einfügen, starten und am Handy ohne Anmeldung mitschauen. Danach «Turnier zurücksetzen».
+6. **Vor dem Turnier ausprobieren:** Unter «Leitung» anmelden, bei «Simulation» die Live-Simulation starten und am Handy ohne Anmeldung mitschauen. Danach «Turnier zurücksetzen».
 7. **Turnier-Code (freiwillig):** Damit speichern Spieler das Resultat ihres laufenden Spiels selbst, ohne Anmeldung. Im SQL-Editor den Inhalt von `supabase-code.sql` einfügen und ausführen. Danach unter «Leitung» auf «Code erstellen» tippen und den QR-Code bei den Boards zeigen.
 8. **Logo oder Bild (freiwillig):** Unter «Leitung» ein Bild auswählen. Fehlt in der Datenbank der Platz dafür, zeigt die Seite dort die Zeile, die du einmal im SQL-Editor ausführst.
 9. **Benachrichtigungen (freiwillig):** Im SQL-Editor den Inhalt von `supabase-push.sql` einfügen und ausführen. Danach können Spieler auf der Seite «Turnier» eine Meldung einschalten, wenn sie dran sind.
