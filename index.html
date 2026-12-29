@@ -173,11 +173,11 @@ body.brett #view:has(.tp){display:grid;grid-template-columns:minmax(0,1fr) minma
 <footer><div class="in"><a class="fm" href="#start"><i id="flogo" aria-hidden="true" style="display:contents"></i><b>dartduell</b></a><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav><div id="f-app"></div></div></footer>
 <dialog id="dlg"></dialog>
 <div id="m180" role="status" hidden></div>
-<script src="turnier.js?v=42"></script>
-<script src="rechner.js?v=42"></script>
-<script src="qr.js?v=42"></script>
-<script src="speicher.js?v=42"></script>
-<script src="konfig.js?v=42"></script>
+<script src="turnier.js?v=43"></script>
+<script src="rechner.js?v=43"></script>
+<script src="qr.js?v=43"></script>
+<script src="speicher.js?v=43"></script>
+<script src="konfig.js?v=43"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -192,7 +192,7 @@ const WID=Math.random().toString(36).slice(2,8); // kennzeichnet, welches Gerät
 let me=LS.get('me')||'',ICH=LS.get('ich')||{},q='',D=LS.get('draft')||{names:'',cfg:null,touched:false};
 const VIEWS={start:'Home',turnier:'Turnier',spielplan:'Spielplan',gruppen:'Gruppen',ko:'Turnierbaum',resultate:'Resultat eingeben',board:'Spielen',leitung:'Leitung',anmelden:'Anmeldung',turniere:'Turniere',kontakt:'Kontakt',verwalten:'Verwalten',beamer:'Beamer',impressum:'Impressum',datenschutz:'Datenschutz'};
 // Frühere Seiten sind heute Abschnitte; ihre Adressen gelten weiter
-const ALT={naechstes:'turnier',regeln:'turnier',liste:'turniere',anfrage:'kontakt'},ZIEL={anfrage:'#anf',naechstes:'#s-me',regeln:'#s-regeln'};
+const ALT={naechstes:'turnier',regeln:'turnier',liste:'turniere',anfrage:'kontakt',anmeldungen:'leitung'},ZIEL={anfrage:'#anf',naechstes:'#s-me',regeln:'#s-regeln'};
 const TITEL={verwalten:'Turniere verwalten',kontakt:'Dein Turnier mit dartduell',resultate:'Resultate eingeben',leitung:'Turnierleitung',anmelden:'Anmeldung zum Turnier'},W={}; // W: angefangene Angaben zur Website
 const WEB=['start','turniere','kontakt','verwalten'];
 const view=()=>{const h=location.hash.slice(1),v=h==='live'?(edit?'resultate':'turnier'):Object.hasOwn(ALT,h)?ALT[h]:Object.hasOwn(VIEWS,h)?h:TK?'turnier':'start';return TK&&WEB.includes(v)?'turnier':v};
@@ -484,8 +484,8 @@ leitung(){if(!edit)return cloud?login():'<p>Nur die Turnierleitung kann hier etw
   return`<div class="zur">${chef&&multi?`<a href="${TK?'./':''}#verwalten">Alle Turniere</a>`:''}${netz?abmelden():''}</div>${chef&&multi===false?einrichten():''}<div class="rt" role="group" aria-label="Bereiche">${B.map(([k,t])=>`<button data-rt="${k}" aria-pressed="${k===rt}">${t}</button>`).join('')}</div><div class="rtx">${rt==='anmeldung'&&netz&&multi?anmeldekarte():rt==='angaben'?bildkarte()+webform():rt==='beamer'?beamerkarte()+sponsorkarte():rt==='zugang'&&netz?codekarte()+veranstalterkarte()+pushleitung0():(S.phase==='setup'?setup():manage())+sicherkarte()+simkarte()}</div>`},
 anmelden(){if(AN.st===null&&!AN.holt)anStand();return anmeldeseite()},
 verwalten(){if(!chef)return cloud?login():'';const l=karten();
-  return`<div class="zur">${abmelden()}</div><form id="tneu" class="me tneu"><h2>Neues Turnier</h2><div class="f"><label>Name<input id="tn-name" maxlength="60" placeholder="z. B. Firmencup Muster AG" autocomplete="off" required></label><label>Datum<input id="tn-datum" type="date"></label></div><p class="h" id="tn-link"></p><p class="tie" id="tn-err" role="alert"></p><button class="pri">Turnier anlegen</button></form>
-  <section style="margin-top:48px"><h2>Alle Turniere</h2>${liste?l.length?`<div class="tl">${l.map(k=>`<div class="tv">${k.img}<span class="tn"><span class="tk"><b>${esc(k.name)}</b><span class="ts ${k.st==='Läuft jetzt'?'gr':''}">${k.st}</span></span>${k.wann?`<span>${esc(k.wann)}</span>`:''}<span class="adr1">${esc(location.host+'/'+k.href.split('#')[0])}</span></span><span class="row"><a class="kn" href="${k.href.split('#')[0]}#leitung">Bearbeiten</a><button data-weg="${k.id}">Löschen</button></span></div>`).join('')}</div>`:'<p class="mut" style="margin-top:12px">Noch kein Turnier angelegt.</p>':'<p class="mut" style="margin-top:12px">Wird geladen …</p>'}</section>
+  return`<div class="zur">${abmelden()}</div>${AN.fehlt?`<div style="margin-bottom:28px">${anmeldekarte()}</div>`:''}<form id="tneu" class="me tneu"><h2>Neues Turnier</h2><div class="f"><label>Name<input id="tn-name" maxlength="60" placeholder="z. B. Firmencup Muster AG" autocomplete="off" required></label><label>Datum<input id="tn-datum" type="date"></label></div><p class="h" id="tn-link"></p><p class="tie" id="tn-err" role="alert"></p><button class="pri">Turnier anlegen</button></form>
+  <section style="margin-top:48px"><h2>Alle Turniere</h2>${liste?l.length?`<div class="tl">${l.map(k=>`<div class="tv">${k.img}<span class="tn"><span class="tk"><b>${esc(k.name)}</b><span class="ts ${k.st==='Läuft jetzt'?'gr':''}">${k.st}</span></span>${k.wann?`<span>${esc(k.wann)}</span>`:''}<span class="adr1">${esc(location.host+'/'+k.href.split('#')[0])}</span></span><span class="row"><a class="kn" href="${k.href.split('#')[0]}#leitung">Bearbeiten</a><a class="kn" href="${k.href.split('#')[0]}#anmeldungen">Anmeldung</a><button data-weg="${k.id}">Löschen</button></span></div>`).join('')}</div>`:'<p class="mut" style="margin-top:12px">Noch kein Turnier angelegt.</p>':'<p class="mut" style="margin-top:12px">Wird geladen …</p>'}</section>
   <form id="simp" class="web"><h2>Impressum</h2><p class="mut" style="margin-top:6px;max-width:75ch">Diese drei Angaben gelten für die ganze Website und erscheinen unter ${link('impressum','Impressum')} und ${link('datenschutz','Datenschutz')}. ${impOk()?'':'<b style="color:var(--link)">Sie fehlen noch.</b>'}</p><div class="f">${BETREIBER.map(([k,t,y,a])=>`<label>${t}<input id="i-${k}" name="${k}" type="${y}" autocomplete="${a}" value="${esc(bt(k))}"></label>`).join('')}</div><div class="row" style="margin-top:14px"><button class="pri">Impressum speichern</button><span id="i-ok" class="mut" role="status"></span></div></form>
   ${pushleitung()}`},
 beamer(){const ko=S.phase==='ko',leer=S.phase==='setup',sieger=champ(),folie=folien()[page%folien().length],alle=T.matches(S,M),fertig=alle.filter(m=>m.r).length,bel=S.live.filter(Boolean).length;
@@ -587,7 +587,7 @@ const AN={l:null,fehlt:false,txt:'',sql:'',st:null,holt:false,da:'',er:'',f:{}};
 const anLink=()=>location.href.split(/[?#]/)[0]+'?t='+(TK||'aktuell')+'#anmelden';
 const anOffen=()=>info('an')==='1'&&S.phase==='setup'&&!(info('anbis')&&info('anbis')<new Date().toLocaleDateString('sv'));
 const anTag=()=>{const d=new Date(info('anbis')+'T00:00');return isNaN(d)?'':d.toLocaleDateString('de-CH',{day:'numeric',month:'long',year:'numeric'})};
-function anLaden(){if(!cloud||local||!edit||!multi)return;cloud.anmeldung('liste').then(l=>{const neu=AN.fehlt||JSON.stringify(l)!==JSON.stringify(AN.l);AN.fehlt=false;AN.l=l;if(neu&&view()==='leitung')soft()}).catch(e=>{if(e.code!=='fehlt')return;if(!AN.sql)fetch('supabase-anmeldung.sql').then(r=>r.ok?r.text():'').then(t=>{AN.sql=t}).catch(()=>{});const neu=!AN.fehlt;AN.fehlt=true;if(neu&&view()==='leitung')soft()})}
+function anLaden(){if(!cloud||local||!edit||!multi)return;cloud.anmeldung('liste').then(l=>{const neu=AN.fehlt||JSON.stringify(l)!==JSON.stringify(AN.l);AN.fehlt=false;AN.l=l;if(neu&&['leitung','verwalten'].includes(view()))soft()}).catch(e=>{if(e.code!=='fehlt')return;if(!AN.sql)fetch('supabase-anmeldung.sql').then(r=>r.ok?r.text():'').then(t=>{AN.sql=t}).catch(()=>{});const neu=!AN.fehlt;AN.fehlt=true;if(neu&&['leitung','verwalten'].includes(view()))soft()})}
 const anName=(a,k)=>k?`${a.v} ${[...a.n][0]}.`:`${a.v} ${a.n}`,anKurz=()=>LS.get('ankurz')===true,anNamen=()=>(AN.l||[]).map(a=>anName(a,anKurz()));
 // Wer in der Spielerliste noch fehlt, egal in welcher Schreibweise
 const anFehlen=()=>{const da=new Set(names().map(x=>x.toLowerCase()));return(AN.l||[]).filter(a=>!da.has(anName(a,true).toLowerCase())&&!da.has(anName(a).toLowerCase()))};
@@ -623,7 +623,7 @@ function list(){const el=$('#list');if(!el)return;const f=q.trim().toLowerCase()
 
 let seite=''; // zuletzt gezeigte Seite, für den weichen Wechsel
 let gezeigt=false; // Die Hälften fahren nur beim ersten Besuch der Startseite zusammen, sobald die Daten da sind (spätestens nach 2,5 s)
-function draw(){M=T.model(S);const v=view(),bm=v==='beamer';document.body.classList.toggle('brett',v==='board'&&S.phase!=='setup'&&ready&&!gesperrtOhneCode());document.body.classList.toggle('bm',bm);
+function draw(){if(location.hash==='#anmeldungen'){rt='anmeldung';history.replaceState(null,'','#leitung')}M=T.model(S);const v=view(),bm=v==='beamer';document.body.classList.toggle('brett',v==='board'&&S.phase!=='setup'&&ready&&!gesperrtOhneCode());document.body.classList.toggle('bm',bm);
   const home=v==='start';document.body.classList.toggle('home',home);document.body.classList.toggle('wseite',['turniere','kontakt'].includes(v));if(deko!==home){deko=home;$('#deco').innerHTML=home?duell():marke('#e0162b','#26282d');$('#deco').classList.toggle('zu',home&&!gezeigt);if(home){gezeigt=true;setTimeout(()=>$('#deco').classList.add('los'),2500)}}if(ready)$('#deco').classList.add('los');
   if(ready)ichPruefen();bildHolen();if(ready&&(v==='beamer'||v==='leitung'))sponsHolen();const P=portal(),Z=P?einziges():'';{const u=v==='turnier'&&bild?bild.u:'',e=$('#tb');e.hidden=!u;document.body.classList.toggle('mitbild',!!u);if(e.dataset.u!==u){e.dataset.u=u;e.innerHTML=u?bildTag():''}}
   document.title=home?'dartduell: Dartturnier live mit Turnierbaum und Dart-Rechner':v==='kontakt'?'Dartturnier veranstalten für Verein und Firma – dartduell':`${v==='turnier'?anlass()||'Dartturnier':TITEL[v]||VIEWS[v]} – dartduell`;
@@ -713,7 +713,7 @@ anexcel(){const f=info('anfrage'),z=x=>{x=String(x);if(/^\+\d/.test(x))x=x.repla
   a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=`anmeldungen-${kuerzel(anlass()||'turnier')}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('#an-ok2').textContent='Heruntergeladen. Die Datei öffnest du mit Excel.'},
 analle(){ask('Alle Anmeldungen löschen?',`${AN.l.length} Anmeldungen mit allen Angaben werden endgültig gelöscht. Namen, die du schon ins Turnier übernommen hast, bleiben dort.`,'Alle löschen',()=>anWeg(null))},
 ansql(){(AN.sql&&navigator.clipboard?navigator.clipboard.writeText(AN.sql):Promise.reject()).then(()=>{AN.txt='Kopiert. Jetzt im SQL-Editor einfügen.'}).catch(()=>{AN.txt='Kopieren ging nicht. Öffne <a href="supabase-anmeldung.sql" target="_blank">diese Datei</a> und kopiere alles.'}).then(draw)},
-anda(){AN.txt='Wird geprüft …';draw();cloud.anmeldung('liste').then(l=>{AN.l=l;AN.fehlt=false;AN.txt='Eingerichtet. Du kannst die Anmeldung jetzt öffnen.';draw()}).catch(e=>{AN.txt=e.code==='fehlt'?'Noch nicht gefunden. Hat Supabase «Success» gemeldet?':'Keine Verbindung. Bitte nochmals versuchen.';draw()})},
+anda(){AN.txt='Wird geprüft …';draw();cloud.anmeldung('liste').then(l=>{AN.l=l;AN.fehlt=false;AN.txt='Eingerichtet. Du kannst die Anmeldung jetzt öffnen.';draw();if(view()==='verwalten')hinweis('Eingerichtet','Tippe jetzt bei deinem Turnier auf «Anmeldung». Hast du noch keines, lege zuerst eines an.')}).catch(e=>{AN.txt=e.code==='fehlt'?'Noch nicht gefunden. Hat Supabase «Success» gemeldet?':'Keine Verbindung. Bitte nochmals versuchen.';draw()})},
 einsql(){Promise.all(['supabase-turniere.sql','supabase-push.sql','supabase-anmeldung.sql'].map(f=>fetch(f).then(r=>r.ok?r.text():Promise.reject()))).then(t=>navigator.clipboard.writeText(t.join('\n'))).then(()=>{EIN.txt='Kopiert. Jetzt im SQL-Editor einfügen.'}).catch(()=>{EIN.txt='Kopieren ging nicht. Öffne <a href="supabase-turniere.sql" target="_blank">Datei 1</a> , <a href="supabase-push.sql" target="_blank">Datei 2</a> und <a href="supabase-anmeldung.sql" target="_blank">Datei 3</a> und führe sie nacheinander aus.'}).then(draw)},
 einda(){EIN.txt='Wird geprüft …';draw();cloud.pruefeMehrere().then(x=>{if(x.mehrere){location.hash='verwalten';location.reload();return}EIN.txt='Noch nicht gefunden. Hat Supabase «Success» gemeldet?';draw()}).catch(()=>{EIN.txt='Keine Verbindung. Bitte nochmals versuchen.';draw()})},
 vkopie(){const l=location.href.split('#')[0]+'#leitung='+cstat.schluessel,ok=()=>{$('#v-ok').textContent='Kopiert. Schick den Link nur an die Person, die das Turnier leitet.'};(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(ok).catch(()=>hinweis('Link zum Kopieren',`<span style="overflow-wrap:anywhere;user-select:all">${esc(l)}</span>`))},
