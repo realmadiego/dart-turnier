@@ -150,9 +150,11 @@ create or replace function public.spiel_gegner(s jsonb, spiel text) returns text
 language plpgsql immutable set search_path = '' as $$
 declare t text[]; n int; i int; a text; b text; halb jsonb;
 begin
-  if s->>'phase' = 'group' then
-    t := regexp_match(spiel, '^g(\d{1,2})_(p\d{1,4})_(p\d{1,4})$');
-    if t is null or t[2] collate "C" >= t[3] collate "C" then return null; end if;
+  -- Mit extra spielt die letzte Gruppe (Plauschgruppe) auch während der K.-o.-Phase weiter
+  t := regexp_match(spiel, '^g(\d{1,2})_(p\d{1,4})_(p\d{1,4})$');
+  if t is not null and (s->>'phase' = 'group'
+     or s->>'phase' = 'ko' and s->'extra' = 'true'::jsonb and t[1]::int = jsonb_array_length(s->'groups') - 1) then
+    if t[2] collate "C" >= t[3] collate "C" then return null; end if;
     if coalesce((s->'groups'->(t[1]::int)) @> jsonb_build_array(t[2], t[3]), false) then return array[t[2], t[3]]; end if;
     return null;
   elsif s->>'phase' = 'ko' then
@@ -207,8 +209,8 @@ begin
     end if;
     g := public.spiel_gegner(alt, k);
     if g is null or not (alt->'live') ? k then raise sqlstate 'PT400' using message = 'Dieses Spiel läuft an keinem Board'; end if;
-    best := (alt->'cfg'->>(case when alt->>'phase' = 'group' then 'grpBest' else 'koBest' end))::int;
-    mitrest := alt->>'phase' = 'group' and best = 1 and (alt->'cfg'->>'rest')::boolean;
+    best := (alt->'cfg'->>(case when k like 'g%' then 'grpBest' else 'koBest' end))::int;
+    mitrest := k like 'g%' and best = 1 and (alt->'cfg'->>'rest')::boolean;
     if not coalesce(r->>'w' = any (g) and r->>'l' = any (g) and r->>'w' <> r->>'l'
        and r->>'wl' ~ '^\d{1,2}$' and r->>'ll' ~ '^\d{1,2}$' and r->>'rest' ~ '^\d{1,3}$', false) then
       raise sqlstate 'PT400' using message = 'Ungültiges Resultat';
@@ -258,6 +260,12 @@ begin
   update public.turnier t set stand = aus where t.id = welches returning t.version into v;
   return jsonb_build_object('stand', aus, 'version', v);
 end $$;
+
+-- Fassung dieser Datei, damit die Website merkt, ob sie nochmals ausgeführt werden muss. 2: Plauschgruppe
+create or replace function public.fassung() returns int
+language sql immutable set search_path = '' as $$ select 2 $$;
+revoke all on function public.fassung() from public, anon, authenticated;
+grant execute on function public.fassung() to anon, authenticated;
 
 revoke all on function public.ist_betreiber(), public.leitung_stimmt(text, text), public.leitung_speichert(text, text, text, bigint, jsonb), public.zugang_lesen(text, text),
   public.code_setzen(text, text, text), public.schluessel_neu(text), public.turnier_neu(text, jsonb), public.turnier_weg(text), public.code_aktiv(text), public.code_stimmt(text, text),

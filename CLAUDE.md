@@ -36,6 +36,9 @@ Jeder Stand aus dem Netz geht durch `T.sauber()`: Veranstalter könnten sonst ü
 ## Online-Anmeldung
 Seite `#anmelden` (öffentliches Formular), Leitung im Bereich «Anmeldung» (`anmeldekarte()`), Datenbank `supabase-anmeldung.sql`. Kontaktdaten liegen nur in der Tabelle `anmeldung`, nie im öffentlichen Stand; dort stehen bloss die Einstellungen (`S.info.an`, `anmax`, `anbis`, `anmail`, `antel`, `anfrage`), die `anmeldung_neu()` prüft. Offen nur vor dem Auslosen, das Auslosen schliesst sie. Nach zwölf Monaten löscht `anmeldung_stand()` alte Einträge, `wach.yml` ruft es täglich auf. Die Sicherung enthält keine Anmeldungen.
 
+## Plauschgruppe
+Mit `S.extra` ist die letzte Gruppe eine Plauschgruppe: jeder gegen jeden, eigene Rangliste, nie in `T.ranking()` und damit nie im K.-o. Ihre Spiele tragen `x` und laufen während der K.-o.-Phase weiter (`T.matches()`); sie halten den Start der K.-o.-Phase nicht auf. `T.zahl()` zählt nur die übrigen Gruppen. `champ()` ist der Turniersieger, `aus1()` heisst, dass wirklich alles gespielt ist. Auswahl in der Vorbereitung über `D.extra` (Namen). `spiel_gegner()` in SQL kennt dieselbe Regel, `fassung()` zeigt, ob die Datenbank nachgeführt ist.
+
 ## Restpunkte
 Bei Gruppenspielen mit 1 Leg wird das Resultat auf der Eingabekarte (`eingabe()`, Seite `#resultate`) erfasst: Sieger antippen, Restpunkte des Verlierers (1–501) eintragen, speichern. Korrekturen laufen über den Spielplan (Dialog `result()`).
 

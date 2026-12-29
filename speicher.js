@@ -67,6 +67,8 @@ const Speicher = (K, { takt = 3000, id = 'aktuell', ns = '' } = {}) => {
     schluesselNeu: () => rpc('schluessel_neu', { welches: id }, true),
     seiteLesen: () => nebenLesen('seite', 'seite'),
     seiteSetzen: async b => { if (!(await ruf(ZEILE + 'seite&select=id', { method: 'PATCH', token: await token(), headers: { Prefer: 'return=representation' }, body: JSON.stringify({ stand: b }) })).length) throw fehler('fehlt'); },
+    // Fassung der Funktionen in supabase-turniere.sql, 1 für alles vor der Plauschgruppe
+    fassung: () => rpc('fassung').catch(e => { if (e.code === 'fehlt') return 1; throw e; }),
     // Turnier-Code: 'fehlt' heisst, das SQL wurde noch nicht ausgeführt
     code: () => code,
     setCode: c => { code = c; setze('code', c); },

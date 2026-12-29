@@ -2,7 +2,7 @@
 const T = (() => {
   const clone = x => JSON.parse(JSON.stringify(x));
   const DEF = { boards: 7, groups: 8, ko: 16, grpBest: 1, rest: true, koBest: 3, dbl: 2, bronze: false, min: 8 };
-  const empty = () => ({ v: 1, rev: 0, name: 'Dart-Turnier', cfg: { ...DEF }, players: [], phase: 'setup', groups: [], res: {}, live: [], hold: {}, bonus: {}, ko: [], e180: null, test: false });
+  const empty = () => ({ v: 1, rev: 0, name: 'Dart-Turnier', cfg: { ...DEF }, players: [], phase: 'setup', groups: [], res: {}, live: [], hold: {}, bonus: {}, ko: [], e180: null, test: false, extra: false });
   // Vorschlag für jede Spielerzahl: Aus jeder Gruppe kommen gleich viele weiter, und Gruppen unterscheiden sich höchstens um eine Person
   const suggest = n => {
     const groups = n >= 28 ? 8 : n >= 14 ? 4 : n >= 6 ? 2 : 1;
@@ -27,12 +27,15 @@ const T = (() => {
   };
   const roundName = n => ({ 1: 'Final', 2: 'Halbfinal', 4: 'Viertelfinal', 8: 'Achtelfinal', 16: 'Sechzehntelfinal' })[n] || 'K.-o.-Runde';
   const letter = i => String.fromCharCode(65 + i);
+  // Plauschgruppe: Mit S.extra spielt die letzte Gruppe nur für sich und kommt nicht in die K.-o.-Phase. Ihre Spiele tragen x
+  const zahl = S => S.groups.length - (S.extra ? 1 : 0);
+  const gruppe = (S, gi) => S.extra && gi === zahl(S) ? 'Plauschgruppe' : 'Gruppe ' + letter(gi);
   // Alle Spiele werden aus Gruppen, Setzliste und Resultaten abgeleitet
   const model = S => {
     const mark = m => { const r = S.res[m.id]; m.r = r && m.a && m.b && ((r.w === m.a && r.l === m.b) || (r.w === m.b && r.l === m.a)) ? r : null; return m; };
     const per = S.groups.map(roundRobin), g = [], k = [];
     for (let r = 0; r < Math.max(0, ...per.map(p => p.length)); r++) per.forEach((p, gi) => (p[r] || []).forEach(([a, b]) =>
-      g.push(mark({ id: `g${gi}_${[a, b].sort().join('_')}`, ph: 'g', gi, a, b, best: S.cfg.grpBest, dbl: false, label: 'Gruppe ' + letter(gi) }))));
+      g.push(mark({ id: `g${gi}_${[a, b].sort().join('_')}`, ph: 'g', gi, a, b, best: S.cfg.grpBest, dbl: false, x: !!S.extra && gi === zahl(S), label: gruppe(S, gi) }))));
     const rounds = [];
     if (S.ko.length) {
       let slots = S.ko;
@@ -48,7 +51,7 @@ const T = (() => {
     }
     return { g, k, rounds, third: null };
   };
-  const matches = (S, M) => S.phase === 'ko' ? M.k : M.g;
+  const matches = (S, M) => S.phase === 'ko' ? [...M.k, ...M.g.filter(m => m.x)] : M.g;
   const table = (S, M, gi) => {
     const rows = S.groups[gi].map((id, i) => ({ id, i, gi, p: 0, w: 0, d: 0, rest: 0, h: 0, bonus: S.bonus[id] || 0 }));
     const by = Object.fromEntries(rows.map(r => [r.id, r])), ms = M.g.filter(m => m.gi === gi && m.r);
@@ -60,7 +63,7 @@ const T = (() => {
     rows.forEach((x, i) => { x.pos = i; x.tie = x.p > 0 && [rows[i - 1], rows[i + 1]].some(y => y && y.p && cmp(x, y) === 0); });
     return rows;
   };
-  const ranking = (S, M) => S.groups.flatMap((_, gi) => table(S, M, gi)).sort((a, b) =>
+  const ranking = (S, M) => S.groups.slice(0, zahl(S)).flatMap((_, gi) => table(S, M, gi)).sort((a, b) =>
     a.pos - b.pos || b.w / (b.p || 1) - a.w / (a.p || 1) || b.d / (b.p || 1) - a.d / (a.p || 1) || a.rest / (a.p || 1) - b.rest / (b.p || 1) || a.gi - b.gi);
   const seedOrder = n => { let a = [1]; while (a.length < n) { const L = a.length * 2 + 1; a = a.flatMap(x => [x, L - x]); } return a; };
   const bracket = (S, M) => {
@@ -87,15 +90,18 @@ const T = (() => {
     S.seit = Object.fromEntries(live.filter(Boolean).map(id => [id, S.seit?.[id] || Date.now()]));
     S.live = live; return S;
   };
-  const start = (S, names) => {
+  // extra: Namen der Plauschgruppe
+  const start = (S, names, extra = []) => {
     const seen = {};
     S.players = names.map((n, i) => { seen[n] = (seen[n] || 0) + 1; return { id: 'p' + (i + 1), n: seen[n] > 1 ? `${n} (${seen[n]})` : n }; });
     S.groups = Array.from({ length: S.cfg.groups }, () => []);
-    shuffle(S.players).forEach((p, i) => S.groups[i % S.cfg.groups].push(p.id));
+    const x = S.players.filter((_, i) => extra.includes(names[i]));
+    shuffle(S.players.filter(p => !x.includes(p))).forEach((p, i) => S.groups[i % S.cfg.groups].push(p.id));
+    S.extra = x.length > 0; if (S.extra) S.groups.push(shuffle(x).map(p => p.id));
     S.tid = Math.random().toString(36).slice(2, 10); S.phase = 'group'; S.res = {}; S.hold = {}; S.bonus = {}; S.ko = []; S.live = []; S.seit = {}; S.e180 = null; return S;
   };
-  const startKo = S => { S.ko = bracket(S, model(S)); S.phase = 'ko'; S.live = []; S.hold = {}; return S; };
-  const add = (S, n) => { const id = 'p' + (Math.max(0, ...S.players.map(p => +p.id.slice(1))) + 1); S.players.push({ id, n }); S.groups.reduce((a, b) => b.length < a.length ? b : a).push(id); return S; };
+  const startKo = S => { const M = model(S); S.ko = bracket(S, M); S.phase = 'ko'; S.live = S.live.map(id => M.g.some(m => m.x && m.id === id) ? id : null); S.hold = {}; return S; };
+  const add = (S, n, extra) => { const id = 'p' + (Math.max(0, ...S.players.map(p => +p.id.slice(1))) + 1); S.players.push({ id, n }); (extra && S.extra ? S.groups.at(-1) : S.groups.slice(0, zahl(S)).reduce((a, b) => b.length < a.length ? b : a)).push(id); return S; };
   // Ausbullen: Wer zuerst gewinnt, steht zuoberst; spätere Sieger landen darunter, aber vor den Verlierern
   const bull = (S, id) => { S.bonus[id] = Math.min(1, ...Object.values(S.bonus)) / 2; return S; };
   // Führt gleichzeitige Änderungen zusammen: überträgt alles, was sich von basis zu mein geändert hat, auf fremd.
@@ -131,13 +137,14 @@ const T = (() => {
     out.rev = Math.max(mein.rev, fremd.rev) + 1;
     return fill(out);
   };
-  const estimate = (n, c) => {
+  const estimate = (n, c, x = 0) => {
     const gr = sizes(n, c.groups);
     const games = gr.reduce((s, x) => s + x * (x - 1) / 2, 0), max = Math.max(...gr), rounds = max % 2 ? max : max - 1;
     const legs = b => b === 1 ? 1 : b === 3 ? 2.5 : 4;
     let t = Math.max(Math.ceil(games / c.boards), rounds) * legs(c.grpBest), koGames = c.ko - 1 + (c.bronze && c.ko > 2 ? 1 : 0);
     for (let k = c.ko / 2; k >= 1; k /= 2) t += Math.ceil(k / c.boards) * legs(c.koBest);
-    return { games, koGames, minutes: Math.round(t * c.min / 5) * 5, sizes: gr };
+    const xGames = x * (x - 1) / 2; if (x) t = Math.max(t + Math.ceil(xGames / c.boards) * legs(c.grpBest), (x % 2 ? x : x - 1) * legs(c.grpBest));
+    return { games, koGames, xGames, minutes: Math.round(t * c.min / 5) * 5, sizes: gr };
   };
   // Stände können von Veranstaltern stammen: Freier Text ist nur bei Namen und Angaben erlaubt, alles andere muss harmlos sein
   const sauber = s => {
@@ -157,6 +164,6 @@ const T = (() => {
     if (o.info !== undefined && art(o.info) !== 'object') o.info = {};
     return o;
   };
-  return { clone, empty, sauber, suggest, fair, model, matches, table, ranking, preview, open, fill, start, startKo, add, bull, merge, ergaenze, estimate, letter, roundName };
+  return { clone, empty, sauber, suggest, fair, model, matches, table, ranking, preview, open, fill, start, startKo, add, bull, merge, ergaenze, estimate, letter, zahl, gruppe, roundName };
 })();
 if (typeof module !== 'undefined') module.exports = T;

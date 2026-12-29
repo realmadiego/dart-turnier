@@ -55,3 +55,13 @@ A.deepEqual([T.fair(31,T.suggest(31)).sizes,T.fair(29,T.suggest(29)).sizes],[[4,
 // Stand aus dem Netz: gültige bleiben gleich, Kennungen mit fremdem Inhalt fallen weg
 {const s=T.fill(T.start(Object.assign(T.empty(),{name:'Cup <b>'}),Array.from({length:16},(_,i)=>'N&'+i)));A.deepEqual(T.sauber(T.clone(s)),s);const X='"><img src=x>',b=T.clone(s);b.tid=X;b.cfg.ko=X;b.res={[X]:{w:X}};b.live[0]=X;b.players[0].id=X;b.groups[0][0]=X;
 const c=T.sauber(b);A(!JSON.stringify(c).includes('<img'));A.equal(c.name,'Cup <b>');for(const k of[null,1,'x',[],{players:5,res:7,cfg:null}])T.model(T.sauber(k));console.log('Prüfung fremder Stände ok')}
+
+// Plauschgruppe: nie im K.-o., hält den Start nicht auf, spielt daneben weiter, laufende Spiele behalten ihr Board
+for(let run=0;run<60;run++){const N=Array.from({length:24+run%9},(_,i)=>'Q'+i),X=N.slice(3,8+run%2),n=N.length-X.length;let S=T.empty();Object.assign(S.cfg,T.suggest(n),{boards:1+run%8,bronze:run%2===0});T.fill(T.start(S,N,X));
+const xs=S.groups.at(-1);A(S.extra);A.equal(T.zahl(S),S.cfg.groups);A.deepEqual(xs.map(i=>S.players.find(p=>p.id===i).n).sort(),[...X].sort());A.deepEqual(S.groups.slice(0,-1).map(g=>g.length),T.fair(n,S.cfg).sizes);
+const v=S.players.length;T.add(S,'Spät');A(!S.groups.at(-1).includes('p'+(v+1)));S.players.pop();S.groups.forEach(g=>{const i=g.indexOf('p'+(v+1));if(i>=0)g.splice(i,1)});T.fill(S);
+const zug=(bis)=>{for(let c=0;c<900;c++){const M=T.model(S);if(bis(M))return;const L=S.live.filter(Boolean);A(L.length);const ms=T.matches(S,M),w=L[Math.random()*L.length|0],m=ms.find(x=>x.id===w);const ps=L.flatMap(i=>{const q=ms.find(x=>x.id===i);return[q.a,q.b]});A.equal(new Set(ps).size,ps.length);S.res[m.id]={w:m.a,l:m.b,wl:(m.best+1)/2,ll:0,rest:9};T.fill(S)}A.fail()};
+zug(M=>M.g.every(m=>m.r||m.x));const offen=T.model(S).g.filter(m=>m.x&&!m.r).length,lx=S.live.filter(Boolean);A(lx.every(i=>T.model(S).g.find(m=>m.id===i).x));
+T.fill(T.startKo(S));A(S.ko.every(i=>i&&!xs.includes(i)));A.equal(new Set(S.ko).size,S.cfg.ko);A(lx.every(i=>S.live.includes(i)));A.deepEqual(T.sauber(T.clone(S)),S);
+A.equal(T.matches(S,T.model(S)).filter(m=>!m.r).length,S.cfg.ko-1+(S.cfg.bronze&&S.cfg.ko>2?1:0)+offen);zug(M=>T.matches(S,M).every(m=>m.r));A(T.model(S).rounds.at(-1)[0].r);A.equal(T.table(S,T.model(S),S.groups.length-1).reduce((a,x)=>a+x.w,0),X.length*(X.length-1)/2)}
+console.log('Plauschgruppe ok');
