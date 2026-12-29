@@ -1,0 +1,30 @@
+# Liest einmal am Tag aus der Datenbank. Supabase pausiert Gratis-Projekte, die etwa eine Woche kaum benutzt werden.
+# Antwortet die Datenbank nicht, schlägt der Lauf fehl und GitHub schickt dem Besitzer eine E-Mail.
+name: Datenbank wach halten
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  wach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Turnier lesen
+        run: |
+          eval "$(node -e "const K=new Function(require('fs').readFileSync('konfig.js','utf8')+';return KONFIG')();console.log('U='+K.url+' K='+K.schluessel)")"
+          for i in 1 2 3; do
+            curl -sSf --retry 4 --retry-delay 20 --retry-all-errors --max-time 30 -H "apikey: $K" "$U/rest/v1/turnier?id=eq.aktuell&select=id" | grep -q aktuell
+            sleep 5
+          done
+          echo "Datenbank antwortet"
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung im Repository aus. Das erneute Einschalten beginnt die Frist neu
+      - name: Zeitplan eingeschaltet lassen
+        run: |
+          curl -sSf -X PUT -H "Authorization: Bearer $GH" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/wach.yml/enable"
+        env:
+          GH: ${{ github.token }}

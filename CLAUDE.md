@@ -30,6 +30,9 @@ Jeder Stand aus dem Netz geht durch `T.sauber()`: Veranstalter könnten sonst ü
 ## Beamer und Sponsoren
 `V.beamer` zeigt links die Boards, rechts im Wechsel (`folien()`) Gruppen, Turnierbaum und auf Wunsch die Sponsoren gross. `passend()` verkleinert die Schrift, bis alles ohne Scrollen passt. Höchstens 10 Logos; `S.info.spons` enthält nur die Fassung, `S.info.sponsart` die Anzeige. Hell oder dunkel: `S.info.bfarbe`, am Gerät übersteuerbar (`bhell()`), Farben darum über `light-dark()`.
 
+## Sicherung und Pausenschutz
+`sichern()` und `einlesen()` (Leitung, Bereich Turnier) speichern und ersetzen ein Turnier samt Logo und Sponsoren als JSON-Datei; beim Einlesen gelten dieselben Prüfungen wie für Daten aus dem Netz. `.github/workflows/wach.yml` liest täglich aus der Datenbank, damit Supabase das Gratis-Projekt nicht pausiert, und meldet einen Ausfall per E-Mail von GitHub.
+
 ## Restpunkte
 Bei Gruppenspielen mit 1 Leg wird das Resultat auf der Eingabekarte (`eingabe()`, Seite `#resultate`) erfasst: Sieger antippen, Restpunkte des Verlierers (1–501) eintragen, speichern. Korrekturen laufen über den Spielplan (Dialog `result()`).
 
