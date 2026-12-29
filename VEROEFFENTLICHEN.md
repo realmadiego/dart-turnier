@@ -14,6 +14,7 @@ Zuschauer öffnen den Link oder scannen den QR-Code am Beamer. Nur die Leitung m
 6. **Vor dem Turnier ausprobieren:** Unter «Leitung» anmelden, 32 Testspieler einfügen, starten und am Handy ohne Anmeldung mitschauen. Danach «Turnier zurücksetzen».
 7. **Turnier-Code (freiwillig):** Damit speichern Spieler das Resultat ihres laufenden Spiels selbst, ohne Anmeldung. Im SQL-Editor den Inhalt von `supabase-code.sql` einfügen und ausführen. Danach unter «Leitung» auf «Code erstellen» tippen und den QR-Code bei den Boards zeigen.
 8. **Logo oder Bild (freiwillig):** Unter «Leitung» ein Bild auswählen. Fehlt in der Datenbank der Platz dafür, zeigt die Seite dort die Zeile, die du einmal im SQL-Editor ausführst.
+9. **Benachrichtigungen (freiwillig):** Im SQL-Editor den Inhalt von `supabase-push.sql` einfügen und ausführen. Danach können Spieler auf der Seite «Turnier» eine Meldung einschalten, wenn sie dran sind.
 
 Gut zu wissen:
 - Die Namen der Spieler sind für alle sichtbar, die den Link haben.

@@ -1,7 +1,8 @@
 /* Zwischenspeicher der App. Eigene Dateien kommen immer zuerst aus dem Netz, damit Updates sofort ankommen;
    der Speicher springt ein, wenn das Netz fehlt oder länger als 4 Sekunden braucht. Turnierdaten (Supabase) laufen nie hier durch. */
-const SPEICHER = 'dart-v30';
-const DATEIEN = ['./', 'turnier.js?v=30', 'rechner.js?v=30', 'qr.js?v=30', 'speicher.js?v=30', 'konfig.js?v=30', 'manifest.webmanifest', 'fonts/geist-latin.woff2', 'fonts/geist-latin-ext.woff2', 'icons/icon-192.png'];
+const SPEICHER = 'dart-v31';
+const DATEIEN = ['./', 'turnier.js?v=31', 'rechner.js?v=31', 'qr.js?v=31', 'speicher.js?v=31', 'konfig.js?v=31', 'manifest.webmanifest', 'fonts/geist-latin.woff2', 'fonts/geist-latin-ext.woff2', 'icons/icon-192.png'];
+importScripts('konfig.js?v=31', 'turnier.js?v=31');
 self.addEventListener('install', e => e.waitUntil(caches.open(SPEICHER).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('dart-') && x !== SPEICHER).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
@@ -18,4 +19,27 @@ self.addEventListener('fetch', e => {
       return Promise.race([netz.catch(() => alt), new Promise(r => setTimeout(r, 4000, alt))]);
     })());
   }
+});
+
+// Benachrichtigung: Das Zeichen vom Server ist leer. Wer dran ist, liest das Gerät selbst aus dem Turnierstand
+self.addEventListener('push', e => e.waitUntil((async () => {
+  let titel = 'dartduell', text = 'Benachrichtigungen sind eingeschaltet. Du erhältst eine Meldung, sobald du dran bist.';
+  try {
+    const ich = await (await caches.match('ich.json')).json();
+    const r = await fetch(KONFIG.url.replace(/\/+$/, '') + '/rest/v1/turnier?id=eq.aktuell&select=stand', { headers: { apikey: KONFIG.schluessel }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    const s = (await r.json())[0].stand;
+    if (s.tid === ich.tid) {
+      const alle = T.matches(s, T.model(s)), m = s.live.map(id => alle.find(x => x.id === id)).find(x => x && (x.a === ich.id || x.b === ich.id));
+      if (m) { titel = 'Du bist dran: Board ' + (s.live.indexOf(m.id) + 1); text = 'Gegen ' + s.players.find(p => p.id === (m.a === ich.id ? m.b : m.a)).n + ', ' + m.label; }
+    }
+  } catch { titel = 'Neues bei deinem Turnier'; text = 'Öffne dartduell und sieh nach, ob du dran bist.'; }
+  await self.registration.showNotification(titel, { body: text, icon: 'icons/icon-192.png', tag: 'dran', renotify: true, lang: 'de-CH', vibrate: [200, 100, 200] });
+})()));
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const [c] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (c) { c.postMessage('naechstes'); return c.focus(); }
+    return self.clients.openWindow('./#naechstes');
+  })());
 });

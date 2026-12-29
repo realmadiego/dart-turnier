@@ -114,6 +114,7 @@ header{border-radius:0 0 32px 32px}footer{border-radius:32px 32px 0 0}.fm{displa
 .bild{display:block;max-width:100%;object-fit:contain;border-radius:18px}.bild.hell{background:#fff}.bild.dunkel{background:#17181b}.bild.hell,.bild.dunkel{padding:10px 14px}
 #tb .bild{max-height:76px;max-width:min(240px,70vw);margin-bottom:18px}@media(min-width:821px){#tb{position:absolute;right:clamp(16px,3vw,36px);top:50%;translate:0 -50%}#tb .bild{max-height:170px;max-width:min(380px,34vw);margin:0}.mitbild #deco{display:none}.mitbild header h1,.mitbild header p{max-width:58%}}@media(min-width:701px){.tl a.mb{grid-template-columns:auto minmax(0,1fr) auto}}
 .tl .bild{max-height:64px;max-width:150px;border-radius:12px}.tl .bild.hell,.tl .bild.dunkel{padding:7px 10px}.bv{margin-bottom:16px}.bv .bild{max-height:170px;max-width:min(380px,100%);border:1px solid var(--line)}.bw .hd h1 .bild{height:2em;max-width:6em;border-radius:.25em;flex:none}.bw .hd h1 .hell,.bw .hd h1 .dunkel{padding:.12em .2em}.sql{display:block;background:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px;overflow-wrap:anywhere}
+.mh{margin:22px 0 0;font-size:17px}.me ul{margin-top:8px}.pu{margin-top:18px;padding:16px 18px;border-radius:16px;background:var(--bg)}.pu .row{margin-top:12px}.pu .h{margin-top:10px}
 .sperr{max-width:440px;margin:12px auto 32px;display:grid;gap:12px;background:var(--soft);border-radius:24px;padding:clamp(22px,5vw,34px)}.sperr label{margin-top:8px}.sperr #code{min-height:64px;font-size:28px;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:.14em}.sperr #code::placeholder{font-weight:500;letter-spacing:.02em;text-transform:none;font-size:20px}.sperr .pri{min-height:54px;font-size:17px}.sperr .tie:empty{display:none}footer a{text-decoration:none;font-weight:500}footer a:hover{text-decoration:underline;text-underline-offset:4px}
 .tz{display:inline-flex;align-items:center;gap:12px;text-decoration:none!important}.tz::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
 .ts.gr{display:inline-flex;align-items:center;gap:8px}.ts.gr::before{content:"";width:8px;height:8px;border-radius:9px;background:currentColor;animation:puls 1.8s ease-in-out infinite}@keyframes puls{50%{opacity:.35}}
@@ -158,11 +159,11 @@ body.brett #view:has(.tp){display:grid;grid-template-columns:minmax(0,1fr) minma
 <footer><div class="in"><a class="fm" href="#start"><i id="flogo" aria-hidden="true" style="display:contents"></i><b>dartduell</b></a><nav class="lk" id="f-nav" aria-label="Fusszeile"></nav><div id="f-app"></div></div></footer>
 <dialog id="dlg"></dialog>
 <div id="m180" role="status" hidden></div>
-<script src="turnier.js?v=30"></script>
-<script src="rechner.js?v=30"></script>
-<script src="qr.js?v=30"></script>
-<script src="speicher.js?v=30"></script>
-<script src="konfig.js?v=30"></script>
+<script src="turnier.js?v=31"></script>
+<script src="rechner.js?v=31"></script>
+<script src="qr.js?v=31"></script>
+<script src="speicher.js?v=31"></script>
+<script src="konfig.js?v=31"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -171,7 +172,7 @@ let S=T.empty(),M=T.model(S),ready=false,edit=false,local=false,ref=null,undo=[]
 let spieler=false,offen=null,cstat=null; // spieler: darf mit Turnier-Code Resultate speichern; offen: Code ist eingeschaltet (null: noch nicht geprüft); cstat: Code für die Leitung
 let deko=null;
 const WID=Math.random().toString(36).slice(2,8); // kennzeichnet, welches Gerät einen Stand geschrieben hat
-let me=LS.get('me')||'',q='',D=LS.get('draft')||{names:'',cfg:null,touched:false};
+let me=LS.get('me')||'',ICH=LS.get('ich')||{},q='',D=LS.get('draft')||{names:'',cfg:null,touched:false};
 const VIEWS={start:'Home',turnier:'Turnier',spielplan:'Spielplan',gruppen:'Gruppen',ko:'Turnierbaum',resultate:'Resultat eingeben',board:'Spielen',leitung:'Leitung',beamer:'Beamer',impressum:'Impressum',datenschutz:'Datenschutz'};
 // Frühere Seiten sind heute Abschnitte; ihre Adressen gelten weiter
 const ALT={naechstes:'turnier',regeln:'turnier'},ZIEL={naechstes:'#s-me',regeln:'#s-regeln'};
@@ -246,10 +247,42 @@ const emptyView=()=>`<div class="hero"><div><h2>Bald fliegen die Pfeile</h2><p s
 const champ=()=>S.phase==='ko'&&M.rounds.at(-1)?.[0].r?.w;
 const banner=()=>{const c=champ();if(c)return`<div class="banner row"><h2>${nm(c)} gewinnt das Turnier</h2></div>`;
   if(edit&&S.phase==='group'&&M.g.every(m=>m.r)){const t=S.groups.some((_,g)=>T.table(S,M,g).some(r=>r.tie));return`<div class="banner row"><div><h3>Gruppenphase fertig</h3><p>${t?'Es gibt noch einen Gleichstand. Schau zuerst bei den Gruppen nach.':`Die besten ${S.cfg.ko} kommen weiter.`}</p></div><button data-act="ko">K.-o.-Phase starten</button></div>`}return''};
-const mine=()=>{if(!S.players.some(p=>p.id===me))return'<p class="mut" style="margin-top:10px">Wähle deinen Namen, dann siehst du dein nächstes Spiel.</p>';
+// Wer benutzt dieses Gerät? Spieler-IDs gelten nur für ein Turnier, danach zählt der Name
+function ichPruefen(){if(S.phase==='setup'||!me)return;const p=S.players.find(p=>p.id===me);if(ICH.tid&&ICH.tid!==S.tid){const q=S.players.find(p=>p.n===ICH.n);ichSetzen(q?.id||'')}else if(p&&(!ICH.tid||ICH.n!==p.n))ichSetzen(me)}
+function ichSetzen(id){me=id;const p=S.players.find(p=>p.id===id);ICH=p?{id,tid:S.tid,n:p.n}:{};LS.set('me',id);LS.set('ich',ICH);
+  if('caches'in window)caches.open('ich').then(c=>c.put('ich.json',new Response(JSON.stringify(ICH)))).then(pushMelden).catch(()=>{})}
+// Spielt den Rest der Phase in Gedanken durch und schätzt so, wann jedes offene Spiel beginnt
+let planFuer='',plan={};
+function zeitplan(){const jetzt=Date.now(),k=[S.rev,S.w,S.tid,Math.floor(jetzt/6e4)].join();if(k===planFuer)return plan;planFuer=k;plan={};
+  const s=T.clone(S),bekannt=new Set(T.open(S,M).map(m=>m.id)),ende={},dauer=m=>S.cfg.min*6e4*({1:1,3:2.5}[m.best]||4);let alle=Object.fromEntries(T.matches(S,M).map(m=>[m.id,m]));
+  for(const id of s.live)if(id)ende[id]=Math.max(jetzt+12e4,(S.seit?.[id]||jetzt)+dauer(alle[id]));
+  for(let n=0;n<400;n++){const id=s.live.filter(Boolean).sort((a,b)=>ende[a]-ende[b])[0];if(!id)break;const m=alle[id],um=ende[id];s.res[id]={w:m.a,l:m.b,wl:Math.ceil(m.best/2),ll:0,rest:0,t:um};T.fill(s);
+    if(S.phase==='ko')alle=Object.fromEntries(T.matches(s,T.model(s)).map(m=>[m.id,m]));for(const x of s.live)if(x&&!ende[x]){ende[x]=um+dauer(alle[x]);if(bekannt.has(x))plan[x]=um}}
+  return plan}
+const uhr=t=>new Date(Math.round(t/3e5)*3e5).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});
+const mine=()=>{if(!S.players.some(p=>p.id===me))return'<p class="mut" style="margin-top:10px">Wähle deinen Namen. Dann siehst du, wann und gegen wen du spielst.</p>';
   const all=T.matches(S,M),o=T.open(S,M).filter(m=>m.a===me||m.b===me),lv=o.find(m=>onBoard(m)>=0),m=lv||queue().find(x=>x.a===me||x.b===me),gi=S.groups.findIndex(g=>g.includes(me)),pos=T.table(S,M,gi).findIndex(r=>r.id===me)+1,op=x=>nm(x.a===me?x.b:x.a);
-  const n=m&&!lv?queue().indexOf(m):0;
-  return`<p class="big">${lv?`Board ${onBoard(lv)+1}: jetzt gegen ${op(lv)}`:m?`Nächstes Spiel gegen ${op(m)}`:champ()===me?'Turniersieg!':S.phase==='ko'&&(!S.ko.includes(me)||all.some(x=>x.r?.l===me))?'Ausgeschieden':'Warten auf das nächste Spiel'}</p>${m&&!lv?`<p>${n?`Noch ${n} ${n===1?'Spiel':'Spiele'} vorher in der Warteschlange`:'Als Nächstes an der Reihe'}</p>`:''}<p class="mut">Gruppe ${T.letter(gi)}, Rang ${pos}${S.phase==='group'?`, noch ${o.length} ${o.length===1?'Spiel':'Spiele'}`:''}</p>`};
+  const n=m&&!lv?queue().indexOf(m):0,z=o.length>(lv?1:0)?zeitplan():{},war=[...M.k,...M.g].filter(x=>x.r&&(x.a===me||x.b===me)).sort((a,b)=>(b.r.t||0)-(a.r.t||0));
+  const kommt=[...o].sort((a,b)=>(a===lv?0:z[a.id]||9e15)-(b===lv?0:z[b.id]||9e15)).map(x=>`<li><span>${x===lv?'Jetzt':z[x.id]?'ca. '+uhr(z[x.id]):'Später'}</span><b>gegen ${op(x)}</b><span>${x===lv?'Board '+(onBoard(x)+1):x.label}</span></li>`).join('');
+  return`<p class="big">${lv?`Board ${onBoard(lv)+1}: jetzt gegen ${op(lv)}`:m?`Nächstes Spiel gegen ${op(m)}`:champ()===me?'Turniersieg!':S.phase==='ko'&&(!S.ko.includes(me)||all.some(x=>x.r?.l===me))?'Ausgeschieden':'Warten auf das nächste Spiel'}</p>${m&&!lv?`<p>${n?`Noch ${n} ${n===1?'Spiel':'Spiele'} vorher in der Warteschlange`:'Als Nächstes an der Reihe'}</p>`:''}<p class="mut">Gruppe ${T.letter(gi)}, Rang ${pos}${S.phase==='group'?`, noch ${o.length} ${o.length===1?'Spiel':'Spiele'}`:''}</p>
+  ${pushkarte(o.length||!champ()&&(S.phase==='group'||S.ko.includes(me)&&!all.some(x=>x.r?.l===me)))}${kommt?`<h3 class="mh">Meine nächsten Spiele</h3><ul>${kommt}</ul>${Object.keys(z).length?'<p class="h">Die Zeiten sind geschätzt und ändern sich mit dem Turnier.</p>':''}`:''}${war.length?`<h3 class="mh">Schon gespielt</h3><ul>${war.map(x=>`<li><span>${x.label}</span><b>gegen ${op(x)}</b><span>${x.r.w===me?'Gewonnen':'Verloren'}${x.best>1?` ${score(x,me)}:${score(x,x.a===me?x.b:x.a)}`:''}</span></li>`).join('')}</ul>`:''}`};
+
+// Benachrichtigungen, wenn man dran ist. PU.key: undefined ungeprüft, null heisst supabase-push.sql fehlt
+const PU={key:undefined,an:false,txt:'',gemeldet:'',sql:''},pushGeht='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const istIos=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const abo=async()=>pushGeht?(await navigator.serviceWorker.ready).pushManager.getSubscription():null;
+async function pushLaden(){if(!cloud||local)return;try{PU.key=await cloud.push('schluessel')||null}catch(e){if(e.code==='fehlt')PU.key=null;else{setTimeout(pushLaden,15000);return}}
+  if(edit&&PU.key===null)fetch('supabase-push.sql').then(r=>r.ok?r.text():'').then(t=>{PU.sql=t}).catch(()=>{});
+  if(PU.key&&pushGeht)try{PU.an=Notification.permission==='granted'&&!!await abo();await pushMelden()}catch{}
+  if(ready)soft()}
+// Hält in der Datenbank fest, wem dieses Gerät gehört
+async function pushMelden(){if(!PU.key||!PU.an||!ICH.id)return;const a=await abo(),k=a&&[a.endpoint,ICH.id,ICH.tid].join();if(!a||k===PU.gemeldet)return;if(await cloud.push('an',{ziel:a.endpoint,wer:ICH.id}))PU.gemeldet=k;else throw Error('abgelehnt')}
+const pushkarte=nochDabei=>{if(!PU.key||local||!nochDabei&&!PU.an)return'';const t=PU.txt?`<p class="h" role="status">${PU.txt}</p>`:'';
+  if(PU.an)return`<div class="pu"><p><b>Benachrichtigung ist an.</b> Dieses Gerät meldet sich, wenn du dran bist.</p><div class="row" style="padding:0"><button data-act="pushprobe">Testen</button><button data-act="pushaus">Ausschalten</button></div>${t}</div>`;
+  if(!pushGeht)return istIos()&&!alsApp()?`<div class="pu"><p>Lass dich benachrichtigen, wenn du dran bist. Auf dem iPhone geht das in der installierten App.</p><div class="row" style="padding:0"><button class="pri" data-act="app">App installieren</button></div></div>`:'';
+  if(Notification.permission==='denied')return'<div class="pu"><p>Benachrichtigungen sind für diese Seite blockiert. Erlaube sie in den Einstellungen deines Browsers oder Handys und lade die Seite neu.</p></div>';
+  return`<div class="pu"><p>Lass dich benachrichtigen, wenn du dran bist, auch wenn das Handy gesperrt ist.</p><div class="row" style="padding:0"><button class="pri" data-act="pushan">Benachrichtigung einschalten</button></div>${t}</div>`};
+const pushleitung=()=>!cloud||local||PU.key===undefined?'':`<section class="web" id="pushk"><h2>Benachrichtigungen</h2><p class="mut" style="margin:6px 0 16px;max-width:75ch">Spieler erhalten eine Meldung aufs Handy, sobald ihr Spiel an ein Board kommt. Einschalten tun sie das selbst auf der Seite ${link('naechstes','Turnier')}, nachdem sie ihren Namen gewählt haben.</p>${PU.key?'<p><b>Eingerichtet.</b></p>':`<div class="me"><h3>Einmal einrichten</h3><ol style="padding-left:1.3em;margin:10px 0 14px;max-width:70ch"><li style="display:list-item;border:0;padding:4px 0">Tippe auf «SQL kopieren».</li><li style="display:list-item;border:0;padding:4px 0">Öffne den <a href="https://supabase.com/dashboard/project/${esc(new URL(KONFIG.url).hostname.split('.')[0])}/sql/new" target="_blank" rel="noopener noreferrer">SQL-Editor von Supabase</a>, füge alles ein und tippe auf «Run».</li><li style="display:list-item;border:0;padding:4px 0">Komm zurück und tippe auf «Ist ausgeführt».</li></ol><div class="row" style="padding:0"><button data-act="pushsql">SQL kopieren</button><button class="pri" data-act="pushda">Ist ausgeführt</button></div></div>`}<p class="mut" role="status" style="margin-top:10px">${PU.txt}</p></section>`;
 
 // Angaben zur Website: gespeichert in S.info, leere Felder erscheinen nicht
 const INFO=[['datum','Datum','date'],['zeit','Beginn','time'],['ort','Ort','text'],['startgeld','Startgeld','text'],['kontakt','Kontakt','text']];
@@ -275,11 +308,12 @@ datenschutz:()=>`<div class="recht"><section><h2>Das Wichtigste</h2><ul><li>Name
 <section><h2>Spieler</h2><p>Wir bearbeiten den Namen, die Gruppe, die Spiele, die Resultate und den Rang, dazu den ersten 180er des Turniers. Damit führen wir das Turnier durch und zeigen den Stand live an.</p><p>Die Namen kommen aus der Anmeldung zum Turnier. Möchtest du nicht mit vollem Namen erscheinen, melde dich beim Betreiber. Dann zeigen wir einen Kurznamen.</p><p>Die Daten bleiben gespeichert, bis die Turnierleitung sie löscht oder ein neues Turnier erfasst.</p></section>
 <section><h2>Besuch der Website</h2><p>Rufst du die Website auf, erhalten unsere technischen Anbieter deine IP-Adresse, die Zeit des Zugriffs und Angaben zu Browser und Gerät. Das ist nötig, um die Seite auszuliefern und vor Missbrauch zu schützen. Wir selbst werten diese Daten nicht aus.</p></section>
 <section><h2>Turnier-Code</h2><p>Gibst du einen Turnier-Code ein, speichert die Datenbank eine Prüfsumme deiner IP-Adresse, die Zeit und die Zahl falscher Eingaben. So kann niemand den Code durchprobieren. Diese Einträge werden gelöscht, sobald die Turnierleitung den Code wechselt oder ausschaltet.</p></section>
+<section><h2>Benachrichtigungen</h2><p>Schaltest du Benachrichtigungen ein, speichert die Datenbank die technische Adresse deines Geräts zusammen mit dem gewählten Spieler. Kommt dein Spiel an ein Board, erhält dein Gerät über den Dienst deines Browsers (zum Beispiel Apple, Google, Mozilla oder Microsoft) ein Zeichen. Der Dienst sieht dabei weder Namen noch Text. Beim Ausschalten löschen wir die Adresse sofort, sonst nach dem Turnier, sobald Geräte für ein späteres Turnier angemeldet werden.</p></section>
 <section><h2>Konto der Turnierleitung</h2><p>Für die Anmeldung der Turnierleitung werden E-Mail-Adresse, Passwort (nur als Prüfwert) und Zeitpunkt der Anmeldung gespeichert, solange das Konto besteht.</p></section>
 <section><h2>Auf deinem Gerät</h2><p>Dein Browser merkt sich einige Angaben, damit alles auch nach dem Neuladen funktioniert: gewähltes Board, gewählter Name, laufende Eingaben im Rechner, Turnier-Code, letzter Stand des Turniers mit Bild und bei der Turnierleitung die Anmeldung. Du löschst sie, indem du in deinem Browser die Daten dieser Website löschst.</p></section>
 <section><h2>Anbieter und Ausland</h2><p>Wir verkaufen keine Daten und geben sie nur an die Anbieter weiter, die wir für den Betrieb brauchen:</p><ul><li><b>GitHub, Inc.</b> (USA) liefert die Website aus. GitHub ist nach dem Swiss-U.S. Data Privacy Framework zertifiziert. ${aus('https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement','Datenschutz bei GitHub')}</li><li><b>Supabase</b> (Supabase Pte. Ltd., Singapur, und Supabase, Inc., USA) speichert Turnierdaten und Konten und setzt dafür weitere Dienstleister ein, zum Beispiel Cloudflare. Grundlage sind die Standardvertragsklauseln der EU. ${aus('https://supabase.com/privacy','Datenschutz bei Supabase')}</li></ul><p>Daten können deshalb in den USA, in Singapur und in weiteren Ländern bearbeitet werden, in denen diese Anbieter tätig sind. Veröffentlichte Namen und Resultate sind weltweit abrufbar.</p></section>
 <section><h2>Deine Rechte</h2><p>Du kannst Auskunft über deine Daten verlangen und sie berichtigen, herausgeben oder löschen lassen. Eine E-Mail an den Betreiber genügt. Du kannst dich auch beim ${aus('https://www.edoeb.admin.ch','Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB)')} melden.</p></section>
-<p class="mut">Stand: 23. Dezember 2026</p></div>`};
+<p class="mut">Stand: 29. Dezember 2026</p></div>`};
 // Logo oder Bild des Turniers. S.info.bild nennt nur die Fassung, das Bild selbst liegt in einer eigenen Zeile und im Browser
 const BILDSQL="insert into public.turnier (id) values ('logo') on conflict (id) do nothing;";
 let bild=null,bildZeile=null,bildHolt=false,bildTxt=''; // bildZeile: false, wenn in der Datenbank der Platz noch fehlt
@@ -354,14 +388,14 @@ document.addEventListener('visibilitychange',wach);
 addEventListener('keydown',e=>{if(view()!=='board'||art!=='summe'||dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;if(/^\d$/.test(e.key))tippe('ziffer',e.key);else if(e.key==='Enter'&&puffer){e.preventDefault();tippe('ok')}else if(e.key==='Backspace'){e.preventDefault();tippe('loesch')}});
 function regeln(){const c=S.cfg,rest=c.rest&&c.grpBest===1;return`<div class="rules"><section><h3>Gruppenphase</h3><ul>${S.phase!=='setup'?`<li>${S.players.length} Spieler in ${S.groups.length} ${S.groups.length===1?'Gruppe':'Gruppen'}</li>`:''}<li>501 Single Out, ${c.grpBest===1?'1 Leg':'Best of '+c.grpBest}</li><li>In der Gruppe spielt jeder gegen jeden.</li>${rest?'<li>Nach jedem Spiel werden die Restpunkte des Verlierers notiert.</li>':''}<li>Wer nicht antritt, verliert${rest?' mit 501 Restpunkten':' das Spiel'}.</li></ul></section><section style="margin:0"><h3>K.-o.-Phase</h3><ul><li>Die besten ${S.phase==='setup'?'Spieler jeder Gruppe':c.ko} kommen weiter.</li><li>501, ${c.koBest===1?'1 Leg':'Best of '+c.koBest}</li><li>${out(c.dbl)}</li><li>Wer verliert, scheidet aus.</li>${c.bronze?'<li>Die Verlierer der Halbfinals spielen um Platz 3.</li>':''}</ul></section><section style="margin:0"><h3>Rangliste bei Gleichstand</h3><ol><li>Anzahl Siege</li>${c.grpBest>1?'<li>Leg-Differenz</li>':''}<li>Direktbegegnung</li>${rest?'<li>Weniger Restpunkte</li>':''}<li>Ausbullen</li></ol></section><section style="margin:0"><h3>Board-Einteilung</h3><ul><li>Sobald ein Board frei wird, erscheint dort das nächste Spiel.</li><li>Niemand wird an zwei Boards gleichzeitig eingeteilt.</li><li>Bei «Mein nächstes Spiel» siehst du mit deinem Namen, wann du spielst.</li></ul></section></div>`}
 const namen=w=>[...S.players].sort((a,b)=>a.n.localeCompare(b.n,'de')).map(p=>`<option value="${p.id}" ${p.id===w?'selected':''}>${esc(p.n)}</option>`).join('');
-const meins=()=>`<label for="me">Mein nächstes Spiel</label><select id="me"><option value="">Name wählen</option>${namen(me)}</select>${mine()}`;
+const meins=()=>`<label for="me">Meine Spiele: Wer bist du?</label><select id="me"><option value="">Name wählen</option>${namen(me)}</select>${mine()}`;
 const V={
 board(){return gesperrtOhneCode()?sperrseite():S.phase==='setup'?emptyView():brettView()},
 // Startseite: dartduell selbst, Turniere nur als Liste mit Link
 start(){const da=S.phase!=='setup'||anlass()||INFO.some(([k])=>zeige(k)),n=S.live.filter(Boolean).length,wann=[datum(),zeige('zeit'),info('ort')].filter(Boolean).join(', ');
   const st=S.phase==='setup'?'In Vorbereitung':champ()?'Beendet':'Läuft jetzt',zu=S.phase==='setup'?'':champ()?`${nm(champ())} gewinnt das Turnier`:`${S.phase==='group'?'Gruppenphase':'K.-o.-Phase'}, ${S.players.length} Spieler${n?`, ${n} ${n===1?'Board':'Boards'} besetzt`:''}`;
   return`<section data-nosnippet><h2>Aktuelle Turniere</h2>${da?`<div class="tl"><a href="#turnier" class="${bild?'mb':''}">${bildTag()}<span class="tn"><span class="tk"><b>${esc(anlass()||'Dartturnier')}</b><span class="ts ${st==='Läuft jetzt'?'gr':''}">${st}</span></span>${wann?`<span>${esc(wann)}</span>`:''}${zu?`<span>${zu}</span>`:''}</span><span class="tz">Zum Turnier</span></a></div>`:`<p class="mut" style="margin-top:12px">Zurzeit ist kein Turnier geplant.</p>${edit?'<button class="pri" data-go="leitung" style="margin-top:18px">Turnier erfassen</button>':''}`}</section>
-  <section><h2>Alles für den Turniertag</h2><div class="steps"><a href="#turnier"><h3>Live dabei</h3><p>Resultate, Ranglisten und Turnierbaum sind sofort auf jedem Handy.</p></a><a href="#naechstes"><h3>Nächstes Spiel</h3><p>Gib deinen Namen ein und sieh, wann und an welchem Board du spielst.</p></a><a href="#board"><h3>Spielen</h3><p>Wähle dein Board und gib jeden Wurf ein. Den Rest rechnet dartduell.</p></a></div></section>`},
+  <section><h2>Alles für den Turniertag</h2><div class="steps"><a href="#turnier"><h3>Live dabei</h3><p>Resultate, Ranglisten und Turnierbaum sind sofort auf jedem Handy.</p></a><a href="#naechstes"><h3>Meine Spiele</h3><p>Wähle deinen Namen und sieh, wann und gegen wen du spielst.${PU.key?' Auf Wunsch mit Benachrichtigung.':''}</p></a><a href="#board"><h3>Spielen</h3><p>Wähle dein Board und gib jeden Wurf ein. Den Rest rechnet dartduell.</p></a></div></section>`},
 turnier(){const lauf=S.phase!=='setup',f=INFO.filter(([k])=>zeige(k)),lv=S.live.some(Boolean),box=lauf?`<section id="s-me" class="me">${meins()}</section>`:'';
   return banner()+(edit?'':box)+(lv?`<section><div class="head"><h2>Jetzt an den Boards</h2>${edit?'<button class="pri" data-go="resultate">Resultat eingeben</button>':link('spielplan','Alle Spiele und Resultate')}</div><div class="boards">${S.live.map((x,i)=>board(x,i)).join('')}</div></section>`:'')+(edit?box:'')
   +(f.length?`<section><h2 style="margin-bottom:20px">Auf einen Blick</h2><dl class="facts">${f.map(([k,t])=>`<div><dt>${t}</dt><dd>${esc(zeige(k))}</dd></div>`).join('')}</dl></section>`:edit?`<section class="me"><h3>Datum und Ort fehlen noch</h3><p style="margin:8px 0 16px">Trage die Angaben ein, damit sie hier stehen. Diesen Hinweis siehst nur du.</p><button class="pri" data-go="leitung">Angaben eintragen</button></section>`:'')
@@ -378,7 +412,7 @@ ko(){const ko=S.phase==='ko',n=M.g.filter(m=>!m.r).length,los=M.g.some(m=>m.r);
 spielplan(){if(S.phase==='setup')return emptyView();const last=T.matches(S,M).filter(m=>m.r).sort((a,b)=>(b.r.t||0)-(a.r.t||0)).slice(0,5);
   return`<section class="zwei"><div><h2>Als Nächstes</h2><ul>${nextList(5)}</ul></div>${last.length?`<div><h2>Letzte Resultate</h2><ul>${last.map(m=>`<li><span>${m.label}</span><b>${nm(m.r.w)} schlägt ${nm(m.r.l)}</b><span>${m.r.rest?'Rest '+m.r.rest:m.r.wl+':'+m.r.ll}</span></li>`).join('')}</ul></div>`:''}</section>
   <section><h2>Alle Spiele</h2>${edit?'<p class="mut" style="margin-top:6px">Tippe rechts auf das Resultat, um es einzutragen oder zu korrigieren.</p>':''}<label for="q" style="margin-top:16px">Spieler suchen</label><input id="q" value="${esc(q)}" placeholder="Name" style="max-width:360px" autocomplete="off"><ul id="list"></ul></section>`},
-leitung(){return edit?(S.phase==='setup'?setup():manage())+codekarte()+bildkarte()+beamerkarte()+webform()+(cloud&&!local?'<p style="margin-top:32px"><button data-act="logout">Abmelden</button></p>':''):cloud?login():'<p>Nur die Turnierleitung kann hier etwas ändern.</p>'},
+leitung(){return edit?(S.phase==='setup'?setup():manage())+codekarte()+pushleitung()+bildkarte()+beamerkarte()+webform()+(cloud&&!local?'<p style="margin-top:32px"><button data-act="logout">Abmelden</button></p>':''):cloud?login():'<p>Nur die Turnierleitung kann hier etwas ändern.</p>'},
 beamer(){if(S.phase==='setup')return`<div style="padding:4vw">${emptyView()}<p style="margin-top:20px"><button data-go="turnier">Beamer-Ansicht verlassen</button></p></div>`;
   const gp=Math.ceil(S.groups.length/4),p=S.phase==='ko'?0:page%(gp+1),baum=S.phase!=='ko'&&p===gp;
   return`<div class="bw ${S.phase==="ko"?"kph":""} ${(S.ko.length||S.cfg.ko)>16?"gross":""}"><div class="l"><div class="hd"><h1>${bildTag()||marke()}<span>${esc(anlass()||'dartduell')}</span></h1>${qr()}</div>${champ()?`<h2 style="margin-top:.6em">${nm(champ())} gewinnt das Turnier</h2>`:''}<div class="boards">${S.live.map((x,i)=>x||S.phase==='group'?board(x,i):'').join('')}</div></div><div>${S.phase==='ko'?tree():baum?`<div class="bvor"><h2>Turnierbaum, vorläufig</h2>${tree(true)}</div>`:`<div class="grid">${S.groups.map((_,i)=>i).slice(p*4,p*4+4).map(i=>group(i)).join('')}</div>`}${S.phase==='ko'||baum?'':`<h2 style="margin-top:1em">Nächste Spiele</h2><ul>${nextList(5)}</ul>`}</div><div class="ctl row" style="padding:0"><button data-act="full">Vollbild</button><button data-go="turnier">Verlassen</button></div></div>`}};
@@ -427,7 +461,7 @@ let seite=''; // zuletzt gezeigte Seite, für den weichen Wechsel
 let gezeigt=false; // Die Hälften fahren nur beim ersten Besuch der Startseite zusammen, sobald die Daten da sind (spätestens nach 2,5 s)
 function draw(){M=T.model(S);const v=view(),bm=v==='beamer';document.body.classList.toggle('brett',v==='board'&&S.phase!=='setup'&&ready&&!gesperrtOhneCode());document.body.classList.toggle('bm',bm);
   const home=v==='start';document.body.classList.toggle('home',home);if(deko!==home){deko=home;$('#deco').innerHTML=home?duell():marke('#e0162b','#26282d');$('#deco').classList.toggle('zu',home&&!gezeigt);if(home){gezeigt=true;setTimeout(()=>$('#deco').classList.add('los'),2500)}}if(ready)$('#deco').classList.add('los');
-  bildHolen();{const u=v==='turnier'&&bild?bild.u:'',e=$('#tb');e.hidden=!u;document.body.classList.toggle('mitbild',!!u);if(e.dataset.u!==u){e.dataset.u=u;e.innerHTML=u?bildTag():''}}
+  if(ready)ichPruefen();bildHolen();{const u=v==='turnier'&&bild?bild.u:'',e=$('#tb');e.hidden=!u;document.body.classList.toggle('mitbild',!!u);if(e.dataset.u!==u){e.dataset.u=u;e.innerHTML=u?bildTag():''}}
   document.title=home?'dartduell: Dartturnier live mit Turnierbaum und Dart-Rechner':`${v==='turnier'?anlass()||'Dartturnier':TITEL[v]||VIEWS[v]} – dartduell`;
   $('#ttl').textContent=home?'dartduell':v==='turnier'?anlass()||'Dartturnier':TITEL[v]||VIEWS[v];$('#when').textContent=home?'Dein Dartturnier':v==='turnier'?[datum(),info('ort')].filter(Boolean).join(', '):'';$('#stat').hidden=(home||!!RECHT[v])&&!gesperrt;
   $('#cta').innerHTML=home&&ready?(S.phase==='setup'?link('regeln','Modus und Regeln'):champ()?link('turnier','Resultate ansehen'):link('turnier','Live verfolgen')+(edit?link('resultate','Resultat eingeben'):link('board','Spielen'))):'';
@@ -464,13 +498,13 @@ const saveD=()=>LS.set('draft',D),go=v=>{if(location.hash.slice(1)===v)draw();el
 // Installierbare App (nur auf der öffentlichen Website)
 let einbau=null,weg=0;const alsApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();einbau=e});
-if(cloud&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(cloud&&'serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='naechstes'){if(location.hash==='#naechstes')hin();else location.hash='naechstes'}})}
 // Die App hat keinen Neuladen-Knopf: nach längerer Pause holt sie sich die neuste Version selbst
 document.addEventListener('visibilitychange',()=>{if(document.hidden){weg=Date.now();return}if(alsApp()&&weg&&Date.now()-weg>18e5&&!dirty&&!local&&navigator.onLine&&!dlg.open&&!Object.keys(W).length&&!Object.keys(R).length)location.reload()});
 const A={
 async app(){if(einbau){const e=einbau;einbau=null;e.prompt();return}
-  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),s=ios?['Öffne diese Seite in Safari.','Tippe auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).','Wähle «Zum Home-Bildschirm» und bestätige.']:['Öffne diese Seite in Chrome oder Edge.','Öffne das Menü des Browsers (drei Punkte).','Wähle «App installieren» oder «Zum Startbildschirm hinzufügen».'];
-  dlg.innerHTML=`<form method="dialog"><h2>Als App installieren</h2><ol style="padding-left:1.3em;margin:14px 0 0">${s.map(x=>`<li style="display:list-item;border:0;padding:5px 0">${x}</li>`).join('')}</ol>${ios?'<p class="h" style="margin-top:12px">Die App hat einen eigenen Speicher. Geräte an den Boards musst du darin nochmals anmelden.</p>':''}<div class="row"><button class="pri">Verstanden</button></div></form>`;dlg.showModal()},
+  const ios=istIos(),s=ios?['Öffne diese Seite in Safari.','Tippe auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).','Wähle «Zum Home-Bildschirm» und bestätige.']:['Öffne diese Seite in Chrome oder Edge.','Öffne das Menü des Browsers (drei Punkte).','Wähle «App installieren» oder «Zum Startbildschirm hinzufügen».'];
+  dlg.innerHTML=`<form method="dialog"><h2>Als App installieren</h2><ol style="padding-left:1.3em;margin:14px 0 0">${s.map(x=>`<li style="display:list-item;border:0;padding:5px 0">${x}</li>`).join('')}</ol>${ios?'<p class="h" style="margin-top:12px">Die App hat einen eigenen Speicher. Wähle darin nochmals deinen Namen und gib den Turnier-Code neu ein.</p>':''}<div class="row"><button class="pri">Verstanden</button></div></form>`;dlg.showModal()},
 vorschlag(){D.touched=false;saveD();neuZahl()},
 demo(){D.names='Marco,Sandra,Reto,Luca,Nadine,Beat,Tim,Fabienne,Kevin,Simon,Andrea,Pascal,Jan,Corinne,Dominik,Stefan,Nina,Roger,Patrick,Lea,Michael,Thomas,Sarah,Daniel,Adrian,Claudia,Yannick,Bruno,Jonas,Martin,Selina,Oliver'.split(',').map(n=>n+' (Test)').join('\n');saveD();draw()},
 start(){const n=names(),c=cfg();if(est()[0])return;change(s=>{s.cfg=c;s.test=n.every(x=>x.endsWith('(Test)'));T.start(s,n)});go('resultate')},
@@ -486,6 +520,14 @@ bild(){$('#bildf').value='';$('#bildf').click()},
 bildweg(){ask('Bild entfernen?','Es verschwindet auf allen Geräten.','Entfernen',()=>{bildTxt='';LS.set('bild',null);change(s=>{s.info={...s.info,bild:''}});undo.pop();draw();if(cloud&&!local)cloud.bildSetzen({}).catch(()=>{})})},
 bildsql(){navigator.clipboard?.writeText(BILDSQL).then(()=>{bildTxt='Kopiert';draw()}).catch(()=>{bildTxt='Bitte die Zeile von Hand markieren und kopieren.';draw()})},
 bildda(){cloud.bildLesen().then(b=>{bildZeile=!!b;bildTxt=b?'Eingerichtet. Du kannst jetzt ein Bild auswählen.':'Der Platz fehlt noch. Hat Supabase «Success» gemeldet?';draw()}).catch(()=>{bildTxt='Keine Verbindung. Bitte nochmals versuchen.';draw()})},
+async pushan(){PU.txt='';try{const e=await Notification.requestPermission();if(e!=='granted'){PU.txt=e==='denied'?'':'Ohne deine Erlaubnis geht es nicht.';draw();return}
+  const r=await navigator.serviceWorker.ready,k=Uint8Array.from(atob(PU.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let a=await r.pushManager.getSubscription();
+  if(a){await a.unsubscribe();a=null}await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});PU.an=true;PU.gemeldet='';await pushMelden();PU.txt='Tippe auf «Testen» und prüfe, ob eine Meldung kommt.'}
+  catch(e){PU.an=false;abo().then(a=>a?.unsubscribe()).catch(()=>{});PU.txt='Einschalten hat nicht geklappt. Prüfe die Verbindung und versuche es nochmals.'}draw()},
+async pushaus(){const a=await abo().catch(()=>null);PU.an=false;PU.gemeldet='';PU.txt='Ausgeschaltet.';if(a){cloud.push('aus',{ziel:a.endpoint}).catch(()=>{});a.unsubscribe().catch(()=>{})}draw()},
+async pushprobe(){PU.txt='Meldung ist unterwegs …';draw();try{const a=await abo();PU.txt=a&&await cloud.push('probe',{ziel:a.endpoint})?'Meldung verschickt. Sie sollte in wenigen Sekunden da sein.':'Bitte warte kurz und versuche es nochmals.'}catch{PU.txt='Keine Verbindung. Bitte nochmals versuchen.'}draw()},
+pushsql(){(PU.sql&&navigator.clipboard?navigator.clipboard.writeText(PU.sql):Promise.reject()).then(()=>{PU.txt='Kopiert. Jetzt im SQL-Editor einfügen.'}).catch(()=>{PU.txt=`Kopieren ging nicht. Öffne ${'<a href="supabase-push.sql" target="_blank">diese Datei</a>'} und kopiere alles.`}).then(draw)},
+pushda(){PU.txt='Wird geprüft …';draw();cloud.push('schluessel').then(k=>{PU.key=k;PU.txt='';draw()}).catch(e=>{PU.txt=e.code==='fehlt'?'Noch nicht gefunden. Hat Supabase «Success» gemeldet?':'Keine Verbindung. Bitte nochmals versuchen.';draw()})},
 codeaus(){ask('Code ausschalten?','Spieler können dann keine Resultate mehr speichern.','Ausschalten',()=>cloud.codeAus().then(()=>{cstat={code:null};draw()}).catch(()=>hinweis('Nicht gespeichert','Bitte nochmals versuchen.')))},
 logout(){cloud.logout();location.reload()},
 local(){local=true;edit=true;gesperrt=false;ready=true;const b=LS.get('state');if(b?.local&&b.S)S=b.S;$('#note').hidden=true;draw()}};
@@ -503,7 +545,7 @@ const upd=()=>{const[b,h]=est();$('#est').innerHTML=h;$('#go').disabled=!!b};
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c;
   if(t.id==='anz'){anzahl(+t.value);return}
   if(c){D.cfg={...cfg(),[c]:t.type==='checkbox'?t.checked:+t.value};if(c==='groups'||c==='ko')D.touched=true;saveD();upd()}
-  else if(t.id==='me'){me=t.value;LS.set('me',me);draw()}
+  else if(t.id==='me'){PU.txt='';ichSetzen(t.value);draw()}
   else if(t.dataset.ren&&t.value.trim())change(s=>{s.players.find(p=>p.id===t.dataset.ren).n=t.value.trim()});
   else if(t.id==='e180'){if(!t.value)LS.set('e180',null);change(s=>{s.e180=t.value?{p:t.value,t:Date.now()}:null})}
   else if(t.id==='liveb')change(s=>{s.cfg.boards=+t.value})});
@@ -529,6 +571,7 @@ function offline(t){$('#note').hidden=false;$('#notein').innerHTML=`<span style=
 async function boot(){codeAusLink();draw();const slow=setTimeout(()=>{if(!ready){$('#ph').textContent='Die Live-Daten sind noch nicht erreichbar.';offline(cloud?'Prüfe die Internetverbindung. Die Seite versucht es weiter.':'Prüfe die Internetverbindung und ob du bei Claude angemeldet bist.')}},10000);
   let db,user;
   if(cloud){ref=cloud;for(;;){try{edit=await cloud.canEdit();break}catch{await new Promise(r=>setTimeout(r,4000));if(local)return}}
+    pushLaden();
     if(edit)cloud.bildLesen().then(b=>{bildZeile=!!b;soft()}).catch(()=>{});
     if(edit)cloud.codeLesen().then(x=>{cstat=x;soft()}).catch(()=>{});
     else{spieler=!!cloud.code();const pruefe=async()=>{try{offen=await cloud.codeAktiv();if(spieler&&!await cloud.codeStimmt(cloud.code())){if(!dirty){spieler=false;cloud.setCode(null)}}if(ready)soft()}catch{setTimeout(pruefe,8000)}};pruefe();

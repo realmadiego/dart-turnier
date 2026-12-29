@@ -51,6 +51,8 @@ const Speicher = (K, { takt = 3000 } = {}) => {
     codeLesen: async () => { try { return { code: (await ruf(CODE + 'select=code', { token: await token() }))[0]?.code || null }; } catch (e) { if (e.code === 'fehlt') return { fehlt: true }; throw e; } },
     codeSetzen: async c => { await ruf(CODE + 'on_conflict=id', { method: 'POST', token: await token(), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ id: 1, code: c }) }); },
     codeAus: async () => { await ruf(CODE + 'id=eq.1', { method: 'DELETE', token: await token() }); },
+    // Benachrichtigungen (supabase-push.sql): schluessel, an, aus, probe
+    push: (was, daten) => rpc('push_' + was, daten),
     // Turnierbild: eigene Zeile «logo», damit es nicht bei jedem Resultat mitgeladen wird. null heisst, die Zeile fehlt noch
     bildLesen: async () => (await ruf(BILD + '&select=stand'))[0]?.stand ?? null,
     bildSetzen: async b => { if (!(await ruf(BILD + '&select=id', { method: 'PATCH', token: await token(), headers: { Prefer: 'return=representation' }, body: JSON.stringify({ stand: b }) })).length) throw fehler('fehlt'); },

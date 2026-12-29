@@ -8,6 +8,7 @@ Website und App «dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 - `konfig.js`: Adresse und öffentlicher Schlüssel von Supabase, Link für den QR-Code
 - `supabase.sql`: Tabellen und Zugriffsregeln
 - `supabase-code.sql`: Turnier-Code für Spieler, eine Datenbankfunktion mit eigener Prüfung
+- `supabase-push.sql`: Benachrichtigungen, Versand direkt aus der Datenbank
 - `rechner.js`: Dart-Rechner ohne Oberfläche (Rest, Überwerfen, Double Out, Legs, Schnitt, Finish-Vorschlag)
 - `manifest.webmanifest`, `sw.js`, `icons/`: installierbare App mit Zwischenspeicher (nur mit ausgefüllter `konfig.js` aktiv)
 - `qr.js`: QR-Code als SVG, ohne Bibliothek
@@ -29,6 +30,9 @@ Der Code hat drei Buchstaben und eine Zahl; `code_stimmt()` sperrt darum einen A
 
 ## Erster 180er
 `S.e180` = `{p, m, t}` (Spieler, Spiel, Zeit). Der Rechner erkennt 180er (`spiel().max`), `max180()` zeigt beim ersten die grosse, danach nur eine kleine Animation. Gespeichert wird der erste nur auf einem Gerät der Leitung oder mit Turnier-Code; andere Geräte merken sich in `localStorage` (`dart:e180`), dass sie ihn schon gefeiert haben. Von Hand änderbar im Feld unter dem Turnierbaum. Ein Auslosen oder Zurücksetzen leert das Feld.
+
+## Meine Spiele und Benachrichtigungen
+Der gewählte Name liegt auf dem Gerät (`dart:ich` mit Turnier-ID; bei einem neuen Turnier zählt der Name). `zeitplan()` schätzt die Startzeiten. Kommt ein neues Spiel in `S.live`, schickt der Trigger `push_melde` ein leeres Web-Push-Zeichen (pg_net, VAPID-Signatur in SQL). `sw.js` liest den Stand selbst und formuliert den Text. Der geheime Schlüssel bleibt im Schema `push`. Ändern sich Spiel-IDs, `S.live` oder `S.tid`, muss das SQL angepasst werden. Auf dem iPhone geht Push nur in der installierten App.
 
 ## Fehlende Resultate
 `S.seit` hält fest, seit wann ein Spiel am Board steht (gepflegt in `T.fill()`). Überfällig (roter Rand auf der Eingabekarte) ab dem Anderthalbfachen der geplanten Dauer (`cfg.min` pro Leg). `fehlt()` weist auf der Seite Leitung darauf hin.
