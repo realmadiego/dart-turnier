@@ -7,7 +7,7 @@ Website und App «dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 - `speicher.js`: öffentlicher Speicher über Supabase (Lesen, Schreiben, Anmeldung), nur aktiv mit ausgefüllter `konfig.js`
 - `konfig.js`: Adresse und öffentlicher Schlüssel von Supabase, Link für den QR-Code
 - `supabase.sql`: Tabellen und Zugriffsregeln
-- `supabase-code.sql`: Turnier-Code für Spieler, eine Datenbankfunktion mit eigener Prüfung
+- `supabase-turniere.sql`: mehrere Turniere, Zugang für Veranstalter und Turnier-Code für Spieler, als Datenbankfunktionen mit eigener Prüfung
 - `supabase-push.sql`: Benachrichtigungen, Versand direkt aus der Datenbank
 - `rechner.js`: Dart-Rechner ohne Oberfläche (Rest, Überwerfen, Double Out, Legs, Schnitt, Finish-Vorschlag)
 - `manifest.webmanifest`, `sw.js`, `icons/`: installierbare App mit Zwischenspeicher (nur mit ausgefüllter `konfig.js` aktiv)
@@ -21,6 +21,14 @@ Website und App «dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 - Gleichstand: Siege, (Leg-Differenz bei Best of 3), Direktbegegnung, tiefere Restpunkte, Ausbullen (Knopf «Bull gewonnen», bei drei Spielern nacheinander: zuerst der Beste)
 - K.-o.-Plätze: nur 2, 4, 8, 16, 32 und höchstens so viele wie Spieler (`koOpt`). Freilose sind bewusst nicht vorgesehen.
 - Jede Spielerzahl ist möglich. `T.suggest()` wählt 1, 2, 4 oder 8 Gruppen und doppelt so viele K.-o.-Plätze: Aus jeder Gruppe kommen 2 weiter, Gruppen unterscheiden sich höchstens um eine Person. `T.fair()` beurteilt auch eigene Einstellungen (angezeigt unter `#leitung`)
+
+## Mehrere Turniere
+Jedes Turnier hat die Adresse `?t=NAME` und eigene Zeilen in `turnier`: `t-NAME`, `logo-NAME`, `sponsoren-NAME`. Das erste heisst `aktuell` (`logo`, `sponsoren`). Die Zeile `seite` enthält das Impressum. Ohne `?t` ist die Seite das Portal (`portal()`), `#turniere` ist die Verwaltung für den Betreiber. Ein Wechsel lädt die Seite neu; `localStorage` trägt bei weiteren Turnieren den Namen als Vorsatz (`NS`).
+Rechte: `chef` ist der Betreiber (Tabelle `leitung`), `edit` heisst, dass das Gerät dieses eine Turnier leitet. Veranstalter erhalten dafür den geheimen Link `?t=NAME#leitung=SCHLÜSSEL`; geschrieben wird über `leitung_speichert()`. `multi` ist `false`, solange `supabase-turniere.sql` nicht ausgeführt ist, dann läuft alles wie mit einem Turnier.
+Jeder Stand aus dem Netz geht durch `T.sauber()`: Veranstalter könnten sonst über Kennungen oder Einstellungen fremden Code einschleusen. Freier Text ist nur in `name`, `info` und Spielernamen erlaubt und wird mit `esc()` ausgegeben. Neue Textfelder dort nachtragen.
+
+## Beamer und Sponsoren
+`V.beamer` zeigt links die Boards, rechts im Wechsel (`folien()`) Gruppen, Turnierbaum und auf Wunsch die Sponsoren gross. `passend()` verkleinert die Schrift, bis alles ohne Scrollen passt. Höchstens 10 Logos; `S.info.spons` enthält nur die Fassung, `S.info.sponsart` die Anzeige.
 
 ## Restpunkte
 Bei Gruppenspielen mit 1 Leg wird das Resultat auf der Eingabekarte (`eingabe()`, Seite `#resultate`) erfasst: Sieger antippen, Restpunkte des Verlierers (1–501) eintragen, speichern. Korrekturen laufen über den Spielplan (Dialog `result()`).
@@ -45,10 +53,10 @@ Unter Leitung, live (`simSchritt`, nur solange die Seite offen ist) oder ganze P
 Datum, Beginn, Ort, Startgeld, Kontakt und Text stehen in `S.info`, der Name in `S.name`. Die Leitung bearbeitet sie im Formular `webform()`. Leere Angaben werden nicht angezeigt. «Turnier zurücksetzen» lässt sie stehen.
 
 ## Logo oder Bild
-Hochgeladen unter «Leitung», im Browser verkleinert (`bildKlein`). Es liegt in `turnier`, Zeile `logo`, nie im Stand selbst. `S.info.bild` enthält nur die Fassung; ändert sie sich, holt jedes Gerät das Bild einmal und merkt es sich (`dart:bild`).
+Hochgeladen unter «Leitung», im Browser verkleinert (`bildKlein`). Es liegt in `turnier`, Zeile `logo` (weitere Turniere `logo-NAME`), nie im Stand selbst. `S.info.bild` enthält nur die Fassung; ändert sie sich, holt jedes Gerät das Bild einmal und merkt es sich (`dart:bild`).
 
 ## Impressum und Datenschutz
-`#impressum` und `#datenschutz` (Objekt `RECHT`), verlinkt in der Fusszeile. Betreiberangaben stehen in `S.info` (`bname`, `bstr`, `bort`, `bmail`). Der Text muss zum Verhalten der Seite passen: Keine fremden Schriften, Skripte oder Statistikdienste einbinden, ohne ihn nachzuführen. Die Schrift liegt deshalb in `fonts/`.
+`#impressum` und `#datenschutz` (Objekt `RECHT`), verlinkt in der Fusszeile. Betreiberangaben (`bname`, `bstr`, `bort`, `bmail`) stehen in der Zeile `seite`, vor dem Umzug in `S.info` (`bt()`). Der Text muss zum Verhalten der Seite passen: Keine fremden Schriften, Skripte oder Statistikdienste einbinden, ohne ihn nachzuführen. Die Schrift liegt deshalb in `fonts/`.
 
 ## Adresse
 Die Seite läuft über GitHub Pages unter `dartduell.ch` (Datei `CNAME`, nicht löschen). DNS liegt bei Hostfactory. Die alte Adresse unter `realmadiego.github.io` leitet weiter.
@@ -57,7 +65,7 @@ Die Seite läuft über GitHub Pages unter `dartduell.ch` (Datei `CNAME`, nicht l
 Titel, Beschreibung, Vorschaubild (`icons/teilen.jpg`, 1200×630) und JSON-LD stehen im Kopf von `index.html`, dazu `robots.txt`, `sitemap.xml` und `404.html`. Alles hinter `#` zählt für Suchmaschinen als eine Seite. Das aktuelle Turnier trägt `data-nosnippet`, damit keine Spielernamen im Suchtext stehen.
 
 ## Daten
-Der ganze Stand liegt in einem Dokument (`turnier/aktuell`). Spiele werden daraus abgeleitet, gespeichert sind nur Resultate. Mit Supabase dürfen mehrere Geräte gleichzeitig Resultate speichern: `speicher.js` schreibt nur auf die zuletzt gelesene Version, bei einem Konflikt überträgt `T.merge()` die eigenen Änderungen auf den neuen Stand. Auf claude.ai gewinnt weiterhin die letzte Speicherung.
+Der ganze Stand eines Turniers liegt in einem Dokument. Spiele werden daraus abgeleitet, gespeichert sind nur Resultate. Mit Supabase dürfen mehrere Geräte gleichzeitig Resultate speichern: `speicher.js` schreibt nur auf die zuletzt gelesene Version, bei einem Konflikt überträgt `T.merge()` die eigenen Änderungen auf den neuen Stand. Auf claude.ai gewinnt weiterhin die letzte Speicherung.
 
 ## Spielen
 `#board` (im Menü «Spielen») zeigt nur das auf dem Gerät gewählte Board mit Dart-Rechner. Die Eingaben liegen bis zum Speichern in `localStorage` (`dart:spiele`). Mit Supabase ist die Seite gesperrt (`gesperrtOhneCode()`, `sperrseite()`), bis das Gerät als Leitung angemeldet ist oder den Turnier-Code eingegeben hat.

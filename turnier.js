@@ -139,6 +139,24 @@ const T = (() => {
     for (let k = c.ko / 2; k >= 1; k /= 2) t += Math.ceil(k / c.boards) * legs(c.koBest);
     return { games, koGames, minutes: Math.round(t * c.min / 5) * 5, sizes: gr };
   };
-  return { clone, empty, suggest, fair, model, matches, table, ranking, preview, open, fill, start, startKo, add, bull, merge, ergaenze, estimate, letter, roundName };
+  // Stände können von Veranstaltern stammen: Freier Text ist nur bei Namen und Angaben erlaubt, alles andere muss harmlos sein
+  const sauber = s => {
+    const E = empty(), harmlos = x => /^[\w:.-]{0,60}$/.test(x);
+    const geh = (x, p) => {
+      if (typeof x === 'string') return p === 'name' || /^info\.\w+$/.test(p) || /^players\.\d+\.n$/.test(p) || harmlos(x) ? x : '';
+      if (Array.isArray(x)) return x.map((y, i) => geh(y, p + '.' + i));
+      if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).filter(([k]) => harmlos(k) && k !== '__proto__').map(([k, y]) => [k, geh(y, p ? p + '.' + k : k)]));
+      return x;
+    };
+    const o = geh(s && typeof s === 'object' && !Array.isArray(s) ? s : {}, ''), art = x => Array.isArray(x) ? 'liste' : x === null ? 'null' : typeof x;
+    for (const k in E) if (k !== 'e180' && art(o[k]) !== art(E[k])) o[k] = E[k];
+    for (const k in DEF) if (typeof o.cfg[k] !== typeof DEF[k]) o.cfg[k] = DEF[k];
+    if (!['setup', 'group', 'ko'].includes(o.phase)) o.phase = 'setup';
+    o.players = o.players.filter(x => x && typeof x.id === 'string'); o.groups = o.groups.filter(Array.isArray);
+    if (o.e180 && typeof o.e180 !== 'object') o.e180 = null;
+    if (o.info !== undefined && art(o.info) !== 'object') o.info = {};
+    return o;
+  };
+  return { clone, empty, sauber, suggest, fair, model, matches, table, ranking, preview, open, fill, start, startKo, add, bull, merge, ergaenze, estimate, letter, roundName };
 })();
 if (typeof module !== 'undefined') module.exports = T;

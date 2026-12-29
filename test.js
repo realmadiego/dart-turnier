@@ -52,3 +52,6 @@ T.fill(T.start(S,Array.from({length:n},(_,i)=>'Z'+i)));A.deepEqual(S.groups.map(
 const M=T.model(S);A.equal(M.g.length,T.estimate(n,S.cfg).games);M.g.forEach(m=>{S.res[m.id]=Math.random()<.5?{w:m.a,l:m.b,wl:1,ll:0,rest:9}:{w:m.b,l:m.a,wl:1,ll:0,rest:50}});T.startKo(S);
 S.groups.forEach(g=>A.equal(S.ko.filter(x=>g.includes(x)).length,f.pro));const G=x=>S.groups.findIndex(g=>g.includes(x));if(S.groups.length>1)for(let i=0;i<S.ko.length;i+=2)A.notEqual(G(S.ko[i]),G(S.ko[i+1]))}
 A.deepEqual([T.fair(31,T.suggest(31)).sizes,T.fair(29,T.suggest(29)).sizes],[[4,4,4,4,4,4,4,3],[4,4,4,4,4,3,3,3]]);A(!T.fair(31,{groups:7,ko:16}).ok);console.log('Jede Spielerzahl ok')
+// Stand aus dem Netz: gültige bleiben gleich, Kennungen mit fremdem Inhalt fallen weg
+{const s=T.fill(T.start(Object.assign(T.empty(),{name:'Cup <b>'}),Array.from({length:16},(_,i)=>'N&'+i)));A.deepEqual(T.sauber(T.clone(s)),s);const X='"><img src=x>',b=T.clone(s);b.tid=X;b.cfg.ko=X;b.res={[X]:{w:X}};b.live[0]=X;b.players[0].id=X;b.groups[0][0]=X;
+const c=T.sauber(b);A(!JSON.stringify(c).includes('<img'));A.equal(c.name,'Cup <b>');for(const k of[null,1,'x',[],{players:5,res:7,cfg:null}])T.model(T.sauber(k));console.log('Prüfung fremder Stände ok')}

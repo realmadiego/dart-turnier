@@ -1,5 +1,5 @@
 -- Benachrichtigungen aufs Handy, wenn ein Spieler dran ist.
--- Einmal im SQL-Editor von Supabase ausführen, nach supabase.sql und supabase-code.sql.
+-- Einmal im SQL-Editor von Supabase ausführen, nach supabase.sql und supabase-turniere.sql.
 -- Mehrfaches Ausführen schadet nicht. Turnierdaten und Rechte bleiben unverändert.
 
 create extension if not exists pg_net with schema extensions; -- verschickt Webanfragen im Hintergrund
@@ -147,21 +147,22 @@ begin
 end $$;
 drop trigger if exists push_melde on public.turnier;
 create trigger push_melde after update on public.turnier for each row
-  when (new.id = 'aktuell' and new.stand->'live' is distinct from old.stand->'live') execute function push.melde();
+  when (new.stand->'live' is distinct from old.stand->'live') execute function push.melde();
 
 -- Diese vier Aufrufe nutzt die Website
 create or replace function public.push_schluessel() returns text language sql stable security definer set search_path = '' as $$
   select oeffentlich from push.schluessel
 $$;
-create or replace function public.push_an(ziel text, wer text) returns boolean
+drop function if exists public.push_an(text, text);
+create or replace function public.push_an(ziel text, wer text, welches text default 'aktuell') returns boolean
 language plpgsql volatile security definer set search_path = '' as $$
 declare s jsonb;
 begin
   -- Nur echte Benachrichtigungsdienste, sonst liesse sich die Datenbank auf fremde Adressen ansetzen
   if length(ziel) > 1000 or ziel !~ '^https://(fcm\.googleapis\.com|jmt17\.google\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)/[A-Za-z0-9_:/.?=&%~+-]+$' then return false; end if;
-  select t.stand into s from public.turnier t where t.id = 'aktuell';
+  select t.stand into s from public.turnier t where t.id = welches;
   if not coalesce(s->'players' @> jsonb_build_array(jsonb_build_object('id', wer)), false) then return false; end if;
-  delete from push.geraete g where g.seit < now() - interval '60 days' or (g.turnier <> s->>'tid' and g.seit < now() - interval '2 days');
+  delete from push.geraete g where g.seit < now() - interval '60 days' or (g.seit < now() - interval '2 days' and not exists (select 1 from public.turnier t where t.stand->>'tid' = g.turnier));
   if (select count(*) from push.geraete) >= 1000 then return false; end if;
   insert into push.geraete (adresse, spieler, turnier) values (ziel, wer, s->>'tid')
     on conflict (adresse) do update set spieler = excluded.spieler, turnier = excluded.turnier, seit = now();
@@ -181,6 +182,6 @@ end $$;
 
 revoke all on all tables in schema push from public, anon, authenticated;
 revoke all on all functions in schema push from public, anon, authenticated;
-revoke all on function public.push_schluessel(), public.push_an(text, text), public.push_aus(text), public.push_probe(text) from public;
-grant execute on function public.push_schluessel(), public.push_an(text, text), public.push_aus(text), public.push_probe(text) to anon, authenticated;
+revoke all on function public.push_schluessel(), public.push_an(text, text, text), public.push_aus(text), public.push_probe(text) from public;
+grant execute on function public.push_schluessel(), public.push_an(text, text, text), public.push_aus(text), public.push_probe(text) to anon, authenticated;
 notify pgrst, 'reload schema';
