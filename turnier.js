@@ -38,12 +38,12 @@ const T = (() => {
       let slots = S.ko;
       while (slots.length > 1) {
         const n = slots.length / 2, round = [];
-        for (let i = 0; i < n; i++) round.push(mark({ id: `k${n}_${i}`, ph: 'k', n, a: slots[2 * i], b: slots[2 * i + 1], best: S.cfg.koBest, dbl: n <= S.cfg.dbl, label: roundName(n), frei: slots[2 * i + 1] === 'frei' }));
+        for (let i = 0; i < n; i++) round.push(mark({ id: `k${n}_${i}`, ph: 'k', n, a: slots[2 * i], b: slots[2 * i + 1], best: S.cfg.koBest, dbl: n <= S.cfg.dbl, label: roundName(n) }));
         rounds.push(round); slots = round.map(m => m.r ? m.r.w : null);
       }
-      const semi = rounds.find(r => r[0].n === 2 && !r.some(m => m.frei));
+      const semi = rounds.find(r => r[0].n === 2);
       const third = S.cfg.bronze && semi ? mark({ id: 'k3', ph: 'k', n: 1, a: semi[0].r?.l || null, b: semi[1].r?.l || null, best: S.cfg.koBest, dbl: S.cfg.dbl >= 1, label: 'Spiel um Platz 3' }) : null;
-      rounds.forEach(r => { if (r[0].n === 1 && third) k.push(third); k.push(...r.filter(m => !m.frei)); });
+      rounds.forEach(r => { if (r[0].n === 1 && third) k.push(third); k.push(...r); });
       return { g, k, rounds, third };
     }
     return { g, k, rounds, third: null };
@@ -63,21 +63,18 @@ const T = (() => {
   const ranking = (S, M) => S.groups.flatMap((_, gi) => table(S, M, gi)).sort((a, b) =>
     a.pos - b.pos || b.w / (b.p || 1) - a.w / (a.p || 1) || b.d / (b.p || 1) - a.d / (a.p || 1) || a.rest / (a.p || 1) - b.rest / (b.p || 1) || a.gi - b.gi);
   const seedOrder = n => { let a = [1]; while (a.length < n) { const L = a.length * 2 + 1; a = a.flatMap(x => [x, L - x]); } return a; };
-  // Geht die Zahl der K.-o.-Plätze nicht auf, haben die Bestgesetzten in der ersten Runde ein Freilos: Gegner 'frei',
-  // gespeichert als fertiges Resultat. So kennen auch die Funktionen in der Datenbank die nächste Runde.
-  const freilose = ko => Object.fromEntries(ko.flatMap((id, i) => id === 'frei' && ko[i - 1] ? [[`k${ko.length / 2}_${(i - 1) / 2}`, { w: ko[i - 1], l: 'frei', wl: 0, ll: 0, rest: 0 }]] : []));
   const bracket = (S, M) => {
     const q = ranking(S, M).slice(0, S.cfg.ko), pairs = [], o = seedOrder(q.length);
-    for (let i = 0; i < o.length; i += 2) pairs.push([q[o[i] - 1], q[o[i + 1] - 1] || { id: 'frei' }]);
+    for (let i = 0; i < o.length; i += 2) pairs.push([q[o[i] - 1], q[o[i + 1] - 1]]);
     // Gruppengegner in der ersten Runde trennen
-    pairs.forEach(p => { if (p[0].gi !== p[1].gi) return; const s = pairs.find(x => x !== p && x[1].id !== 'frei' && x[1].gi !== p[0].gi && p[1].gi !== x[0].gi); if (s) [p[1], s[1]] = [s[1], p[1]]; });
+    pairs.forEach(p => { if (p[0].gi !== p[1].gi) return; const s = pairs.find(x => x !== p && x[1].gi !== p[0].gi && p[1].gi !== x[0].gi); if (s) [p[1], s[1]] = [s[1], p[1]]; });
     return pairs.flat().map(x => x.id);
   };
   // Baum während der Gruppenphase: Besetzung nach aktueller Rangliste, offen für alle ohne gespieltes Spiel
   const preview = (S, M) => {
     const da = S.phase === 'group' ? new Set(ranking(S, M).filter(r => r.p).map(r => r.id)) : new Set();
-    const ko = da.size ? bracket(S, M).map(id => da.has(id) || id === 'frei' ? id : null) : seedOrder(S.cfg.ko).map(x => x > S.cfg.ko ? 'frei' : null);
-    return model({ ...S, res: freilose(ko), groups: [], ko });
+    const ko = da.size ? bracket(S, M).map(id => da.has(id) ? id : null) : Array(S.cfg.ko).fill(null);
+    return model({ ...S, res: {}, groups: [], ko });
   };
   const open = (S, M) => matches(S, M).filter(m => !m.r && m.a && m.b).map((m, i) => [m, i]).sort((x, y) => (S.hold[x[0].id] || 0) - (S.hold[y[0].id] || 0) || x[1] - y[1]).map(x => x[0]);
   // Freie Boards mit dem nächsten Spiel belegen; niemand spielt doppelt
@@ -97,7 +94,7 @@ const T = (() => {
     shuffle(S.players).forEach((p, i) => S.groups[i % S.cfg.groups].push(p.id));
     S.tid = Math.random().toString(36).slice(2, 10); S.phase = 'group'; S.res = {}; S.hold = {}; S.bonus = {}; S.ko = []; S.live = []; S.seit = {}; S.e180 = null; return S;
   };
-  const startKo = S => { S.ko = bracket(S, model(S)); Object.assign(S.res, freilose(S.ko)); S.phase = 'ko'; S.live = []; S.hold = {}; return S; };
+  const startKo = S => { S.ko = bracket(S, model(S)); S.phase = 'ko'; S.live = []; S.hold = {}; return S; };
   const add = (S, n) => { const id = 'p' + (Math.max(0, ...S.players.map(p => +p.id.slice(1))) + 1); S.players.push({ id, n }); S.groups.reduce((a, b) => b.length < a.length ? b : a).push(id); return S; };
   // Ausbullen: Wer zuerst gewinnt, steht zuoberst; spätere Sieger landen darunter, aber vor den Verlierern
   const bull = (S, id) => { S.bonus[id] = Math.min(1, ...Object.values(S.bonus)) / 2; return S; };
@@ -138,10 +135,10 @@ const T = (() => {
     const gr = sizes(n, c.groups);
     const games = gr.reduce((s, x) => s + x * (x - 1) / 2, 0), max = Math.max(...gr), rounds = max % 2 ? max : max - 1;
     const legs = b => b === 1 ? 1 : b === 3 ? 2.5 : 4;
-    let t = Math.max(Math.ceil(games / c.boards), rounds) * legs(c.grpBest), koGames = c.ko - 1 + (c.bronze && c.ko > 3 ? 1 : 0);
-    for (let k = seedOrder(c.ko).length / 2, x = c.ko - k; k >= 1; k /= 2, x = k) t += Math.ceil(x / c.boards) * legs(c.koBest);
+    let t = Math.max(Math.ceil(games / c.boards), rounds) * legs(c.grpBest), koGames = c.ko - 1 + (c.bronze && c.ko > 2 ? 1 : 0);
+    for (let k = c.ko / 2; k >= 1; k /= 2) t += Math.ceil(k / c.boards) * legs(c.koBest);
     return { games, koGames, minutes: Math.round(t * c.min / 5) * 5, sizes: gr };
   };
-  return { clone, empty, suggest, fair, model, matches, table, ranking, preview, open, fill, start, startKo, add, bull, merge, ergaenze, estimate, letter, roundName, freiZahl: ko => seedOrder(ko).length - ko };
+  return { clone, empty, suggest, fair, model, matches, table, ranking, preview, open, fill, start, startKo, add, bull, merge, ergaenze, estimate, letter, roundName };
 })();
 if (typeof module !== 'undefined') module.exports = T;
