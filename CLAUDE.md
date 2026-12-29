@@ -3,7 +3,7 @@ Website und App «dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 
 ## Dateien
 - `turnier.js`: reine Turnierlogik ohne Oberfläche (Spielplan, Tabelle, Setzliste, Board-Belegung, Zeitschätzung)
-- `index.html`: Website (Seiten über `#start`, `#turnier` mit Regeln, `#spielplan`, `#gruppen`, `#ko` (im Menü «Turnierbaum»), `#resultate`, `#board`, `#leitung`, `#beamer`; `#live` und `#regeln` leiten weiter) und Datenspeicher
+- `index.html`: Website (Seiten der Website über `#start`, `#turniere`, `#kontakt`, für den Betreiber `#verwalten`; Seiten eines Turniers über `#turnier` mit Regeln, `#spielplan`, `#gruppen`, `#ko` (im Menü «Turnierbaum»), `#resultate`, `#board`, `#leitung`, `#beamer`; `#live` und `#regeln` leiten weiter) und Datenspeicher
 - `speicher.js`: öffentlicher Speicher über Supabase (Lesen, Schreiben, Anmeldung), nur aktiv mit ausgefüllter `konfig.js`
 - `konfig.js`: Adresse und öffentlicher Schlüssel von Supabase, Link für den QR-Code
 - `supabase.sql`: Tabellen und Zugriffsregeln
@@ -23,7 +23,7 @@ Website und App «dartduell» für ein Dartturnier mit 30–40 Spielern und bis 
 - Jede Spielerzahl ist möglich. `T.suggest()` wählt 1, 2, 4 oder 8 Gruppen und doppelt so viele K.-o.-Plätze: Aus jeder Gruppe kommen 2 weiter, Gruppen unterscheiden sich höchstens um eine Person. `T.fair()` beurteilt auch eigene Einstellungen (angezeigt unter `#leitung`)
 
 ## Mehrere Turniere
-Jedes Turnier hat die Adresse `?t=NAME` und eigene Zeilen in `turnier`: `t-NAME`, `logo-NAME`, `sponsoren-NAME`. Das erste heisst `aktuell` (`logo`, `sponsoren`). Die Zeile `seite` enthält das Impressum. Ohne `?t` ist die Seite das Portal (`portal()`), `#turniere` ist die Verwaltung für den Betreiber. Ein Wechsel lädt die Seite neu; `localStorage` trägt bei weiteren Turnieren den Namen als Vorsatz (`NS`).
+Jedes Turnier hat die Adresse `?t=NAME` und eigene Zeilen in `turnier`: `t-NAME`, `logo-NAME`, `sponsoren-NAME`. Das erste heisst `aktuell` (`logo`, `sponsoren`). Die Zeile `seite` enthält das Impressum. Ohne `?t` ist die Seite das Portal (`portal()`), `#turniere` zeigt alle Turniere, `#kontakt` wirbt für eigene Turniere (Anfrage per `mailto:`), `#verwalten` ist die Verwaltung für den Betreiber. Ein Wechsel lädt die Seite neu; `localStorage` trägt bei weiteren Turnieren den Namen als Vorsatz (`NS`).
 Rechte: `chef` ist der Betreiber (Tabelle `leitung`), `edit` heisst, dass das Gerät dieses eine Turnier leitet. Veranstalter erhalten dafür den geheimen Link `?t=NAME#leitung=SCHLÜSSEL`; geschrieben wird über `leitung_speichert()`. `multi` ist `false`, solange `supabase-turniere.sql` nicht ausgeführt ist, dann läuft alles wie mit einem Turnier.
 Jeder Stand aus dem Netz geht durch `T.sauber()`: Veranstalter könnten sonst über Kennungen oder Einstellungen fremden Code einschleusen. Freier Text ist nur in `name`, `info` und Spielernamen erlaubt und wird mit `esc()` ausgegeben. Neue Textfelder dort nachtragen.
 
@@ -80,4 +80,4 @@ Bei Änderungen an JavaScript-Dateien die Nummer `?v=` in `index.html` und in `s
 Beide Speicher haben dieselbe Schnittstelle: `ref.set()` und `ref.onSnapshot()`. `S.rev` zählt Änderungen, `S.w` kennzeichnet das schreibende Gerät.
 
 ## Design
-Marke «dartduell», immer und überall klein geschrieben, auch am Satzanfang. Zeichen `marke()`: zwei verschobene Halbkreise (zwei D, geteilte Dartscheibe). Schrift Geist, enge Titel. Schwarzer Kopf mit geteilter Scheibe `duell()`, Rot `#e0162b` als Akzent, helle Board-Karten (schwarz nur am Beamer), Grün nur für Sieger, Weiterkommen und «Läuft jetzt». Hell und Dunkel über `light-dark()`. Die Startseite gehört dartduell («Dein Dartturnier») und verlinkt den Anlass nur in der Liste «Aktuelle Turniere». Sein Name (`S.name`) steht gross auf `#turnier`. Die Beamer-Ansicht muss bei 1920×1080 mit 8 Boards und Fünfergruppen ohne Scrollen passen.
+Marke «dartduell», immer und überall klein geschrieben, auch am Satzanfang. Zeichen `marke()`: zwei verschobene Halbkreise (zwei D, geteilte Dartscheibe). Schrift Geist, enge Titel. Schwarzer Kopf mit geteilter Scheibe `duell()`, Rot `#e0162b` als Akzent, helle Board-Karten (schwarz nur am Beamer), Grün nur für Sieger, Weiterkommen und «Läuft jetzt». Hell und Dunkel über `light-dark()`. Die Startseite gehört dartduell und zeigt höchstens ein Turnier, alle stehen auf `#turniere`. Die Bilder `icons/zeigt-*.webp` sind Bildschirmfotos mit erfundenen Namen; bei grösseren Änderungen am Aussehen neu aufnehmen. Sein Name (`S.name`) steht gross auf `#turnier`. Die Beamer-Ansicht muss bei 1920×1080 mit 8 Boards und Fünfergruppen ohne Scrollen passen.
